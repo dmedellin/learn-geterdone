@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 8 · Defensive Programming</p>
       <h1>Exceptions and Barricades</h1>
       <p class="lesson-lede">Validate data where it crosses into the program and assert it inside: the barricade decides which checks are error handling and which are assertions.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:25</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:03</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#code-complete-high-quality-code--exceptions-and-barricades">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then a boundary classified</h2><div class="prose reading"><p>&ldquo;Routines inside the barricade should use assertions, because the data passed to them is supposed to be sanitized before it’s passed across the barricade.&rdquo; That sentence is from section 8.5 (p. 205), and it is the rule this lesson applies. The lesson reads sections 8.4 to 8.8, pages 198 to 213. Read them in your own copy first.</p><p>The previous lesson ended on a question: which checks are error handling and which are assertions? Before it answers, the chapter adds a mechanism. Section 8.4 is on exceptions, which let code that does not know what to do about an error throw it to code up the calling chain that might. Their great benefit, it says, is that an error cannot be silently ignored; their cost is that callers must know what a routine may throw, which weakens encapsulation. Java goes further than most languages here: a checked exception must be declared, and caught or passed on, or the code does not compile.</p><p>The section's guidelines follow from that trade. Throw only for conditions that are truly exceptional, and do not use an exception to pass the buck on an error you could handle locally. Throw at the level of abstraction of the routine's interface: the book's example is an employee class whose tax-id routine lets an end-of-file exception escape, which tells every caller how employees are stored. Put the facts that led to the exception in its message; do not write an empty <span class="math" data-say="catch">catch</span> block, or if one is truly right, say why; standardise how the project uses exceptions; and consider the alternatives, since a language having exceptions is not a reason to use them.</p><p>Section 8.5 is the barricade. Like the watertight compartments of a hull or a building's firewalls, it confines damage: choose certain interfaces as the boundary of a safe area, make the code there check and clean whatever crosses it, and let the code inside assume the data is good. The book draws it in Figure 8-2, with the validation classes between the external sources and the internal classes, and compares it to an operating room: everything is sterilised before it goes in. Convert input to its proper type as it arrives. The same idea works for one class, whose public routines check and whose private ones assume. And it makes section 8.2's rule clean-cut: outside, error handling; inside, assertions; bad data found inside is an error in the program, not in the data.</p><p>Sections 8.6 to 8.8 turn to development and production. Do not let the production version's limits bind the development version: give it debugging aids, introduce them early, and program offensively, making asserts abort and failures loud so that they are fixed, then plan to remove the aids without editing the code by hand. In production, keep the checks for important errors and drop the trivial ones, take out what crashes hard, and keep what lets a program fail gracefully; engineers on the Mars Pathfinder, the book reports, diagnosed a fault after landing with debug code they had left in. Make the messages you leave in friendly; McConnell's own once called a user &ldquo;Dog Breath&rdquo;. And be defensive about defensive programming: code that checks everything everywhere is fat and slow, and its own checks can be wrong.</p><p>Now the count. The lab's barricade view takes records <span class="math" data-say="value, side, handling">value, side, handling</span>: where each value comes from, <span class="math" data-say="outside">outside</span> or <span class="math" data-say="inside">inside</span>, and what the design does with it, <span class="math" data-say="validate">validate</span>, <span class="math" data-say="assert">assert</span> or <span class="math" data-say="none">none</span>. It prints the number of values and four lists that the rule picks out: outside and unchecked, outside and only asserted, inside and unchecked, and inside and validated. The preset <code>mixed</code> has six values and prints 6, then 1: uploadName, 1: feedPrice, 1: customerId and 0: none.</p></div></div>
@@ -2512,6 +2538,55 @@ too much defence is a defect source</div><figcaption>Sections 8.4 to 8.8 in five
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/code-complete-high-quality-code/exceptions-and-barricades/", "videos": {"long": {"chapters": [{"t": 0, "title": "The question"}, {"t": 13.7, "title": "Exceptions"}, {"t": 64.0, "title": "The barricade"}, {"t": 111.5, "title": "Development and production"}, {"t": 142.2, "title": "Apply the rule"}, {"t": 189.0, "title": "Where people slip"}, {"t": 217.2, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
