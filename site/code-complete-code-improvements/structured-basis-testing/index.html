@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 22 · Developer Testing</p>
       <h1>Structured Basis Testing</h1>
       <p class="lesson-lede">A routine needs at least one test for each way through its decisions, and running every line once is not the same thing.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:27</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:01</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#code-complete-code-improvements--structured-basis-testing">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>Developer testing, then the counting rule</h2><div class="prose reading"><p><strong>Code Complete, Chapter 22, p. 533.</strong> &ldquo;Writing test cases before the code takes the same amount of time and effort as writing the test cases after the code, but it shortens defect-detection-debug-correction cycles.&rdquo; Read Chapter 22 from page 499 to the end of structured basis testing on page 509 in your own copy first; the rest of the chapter is the next lesson.</p><p>You have a routine whose tests all pass, and a coverage tool reports that they ran every line. Is it tested? Chapter 22 is about the testing you do on your own code, and its first section (p. 500) begins by putting it in its place. Testing is often a project's only quality technique, which the chapter calls unfortunate; it tries to break what every other activity tries to build; it can never prove that no errors remain; and by itself it does not improve anything. McConnell's comparison is that trying to improve software by testing more is like trying to lose weight by weighing yourself more often.</p><p>Section 22.2 (p. 503) sets out the approach the book recommends: test each relevant requirement and each design concern, add basis tests and then data-flow tests to exercise the code, and keep a checklist of the errors you have made before. It argues for writing test cases first. Doing so, it says, takes no more effort than writing them after, finds defects sooner, makes you think about the requirements before you code, and exposes a poor requirement early, because a test for one is hard to write. McConnell calls test-first programming one of the most beneficial practices to emerge in the decade before the book, and adds that it is no panacea, because it has developer testing's limits.</p><p>Those limits come next (p. 504). Developers tend to write clean tests, checking that the code works, rather than dirty ones, looking for the ways it breaks. They believe their tests cover more of the code than they do. And most of them, the book says, regard running every statement once as adequate. It is a good start, McConnell writes, but a better standard is branch coverage, with every condition tested at least once true and once false.</p><p>Section 22.3 (p. 505) begins from the fact that testing everything is impossible: even a program that stores a name, an address and a telephone number has so many possible inputs, the book calculates, that trying them all is out of the question. So the art is choosing the few tests that tell you different things. The first technique, structured basis testing, despite what the book calls its hairy name, comes with a counting rule (p. 506). Start with 1 for the straight path through the routine. Add 1 for each <code>if</code>, <code>while</code>, <code>repeat</code> and <code>for</code>, and for each <code>and</code> and <code>or</code>, in Java <span class="math" data-say="and">&amp;&amp;</span> and <span class="math" data-say="or">||</span>. Add 1 for each case of a <code>case</code> statement, and 1 more if it has no default. It is the decision-point count of “Nesting and Complexity”, plus one for a missing default, which the complexity count does not add; the book calls the two procedures similar.</p><div class="defbox"><span class="label">Definition &middot; Basis test cases</span><p>The number the rule gives is the fewest test cases that can make every decision in the routine come out true once and false once. It is a minimum: the book warns that any set of that many tests will not do, only one chosen so that each decision goes each way.</p></div><pre class="codeblock" data-say="line 1, double overtime pay of array of employee staff, int count. line 2, double pay is set to 0.0. line 3, int i is set to 0. line 4, while i is less than count and staff at index i is not equal to null. line 5, employee e is set to staff at index i. line 6, if e dot is exempt. line 7, comment, exempt staff earn no overtime. line 8, else if e dot hours is greater than 40. line 9, pay is set to pay plus, open bracket, e dot hours minus 40, close bracket, times e dot rate times 1.5. line 11, i is set to i plus 1. line 13, return pay" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">double overtimePay(Employee[] staff, int count) {</span>
@@ -2838,6 +2864,55 @@ make each decision true once, false once</div><figcaption>Counting basis tests</
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/code-complete-code-improvements/structured-basis-testing/", "videos": {"long": {"chapters": [{"t": 0, "title": "The question"}, {"t": 32.4, "title": "Tests first"}, {"t": 62.1, "title": "The developer's blind spots"}, {"t": 86.0, "title": "The counting rule"}, {"t": 114.7, "title": "Count a routine"}, {"t": 163.3, "title": "The missing default"}, {"t": 201.4, "title": "Where people slip"}, {"t": 218.9, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

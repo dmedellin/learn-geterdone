@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 25 · Code-Tuning Strategies</p>
       <h1>Code-Tuning Strategies</h1>
       <p class="lesson-lede">A program is only as much faster as the time the changed code took, so measure where the time goes before changing anything.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:23</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:54</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#code-complete-code-improvements--code-tuning-strategies">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s strategy, then the arithmetic of a profile</h2><div class="prose reading"><p><strong>Code Complete, Chapter 25, p. 608.</strong> &ldquo;Most programs spend most of their time in a small fraction of their code. You won’t know which code that is until you measure it.&rdquo; Read Chapter 25, pages 587 to 608, in your own copy first.</p><p>Your program is slow, and you have a suspect: the formatting routine, with its string building, which you have always thought wasteful. Chapter 25 asks you first whether the code is the place to look at all. Section 25.1 (p. 588) separates performance from code speed. McConnell's example is his own: a camera whose software made him upload pictures one at a time, replaced by a card reader that let him copy them all at once. He did not care whether the reader's code was faster, because his throughput was. Before code, the section lists six other places to look: the program's requirements, where a performance target is often stated that nobody needs; its design; the design of classes and routines; its dealings with the operating system; the compiler; and the hardware. Code tuning is last.</p><p>Section 25.2 (p. 591) defines code tuning as changing correct code, a few lines or a routine at a time, to run more efficiently, and admits its appeal. Then the Pareto principle. The book reports Barry Boehm's figure, that 20 percent of a program's routines consume 80 percent of its time (1987), and Donald Knuth's, that less than 4 percent of a program usually accounts for more than half of its run time (1971). Knuth found it with a profiler that counted the lines executed, and the book draws the consequence: measure to find the hot spots, and put your effort there. These are their programs' figures, from 1971 and 1987; your profile is what applies to yours.</p><p>The section then takes apart four beliefs it calls old wives' tales: that fewer lines of source run faster; that some operations are probably faster than others, when the answer changes with every compiler and machine; that you should optimise as you go; and that speed matters as much as correctness. Against optimising as you go it cites Knuth's warning about premature optimisation, and points out that nobody can tell which small part of a program will be the bottleneck until the program works. M. A. Jackson's rules of optimisation, which the chapter quotes in its margin, make the point drily: the first is don't, and the second, for experts only, is not yet. Good compilers, it adds, optimise straightforward code better than tricky code.</p><p>Section 25.3 (p. 597) names the usual sources of slowness, among them input and output, paging, system calls, interpreted languages and errors, and notes that the relative cost of common operations changed between the book's editions. Section 25.4 (p. 603) insists on measurement, with a story against himself. McConnell once rewrote a matrix-summing routine with pointers, sure he had saved thousands of multiplications, and measured it to enjoy the result: no improvement at all, at any size, because the compiler was already doing the same thing. What tuning without measurement reliably produces, he concludes, is harder code. Section 25.5 (p. 605) adds that gains come from many changes in combination, and Section 25.6 (p. 606) gives the approach: save a working version, measure, decide whether the problem is design or code, tune the bottleneck, measure each change, and revert any that does not help.</p><div class="defbox"><span class="label">Definition &middot; Speedup from tuning one routine</span><p>If a routine took t of a program's total time T and is made k times faster, the new total is T minus t plus t over k, and the speedup is T over the new total. The saving can never exceed t, however large k is.</p></div><p>The lab takes a profile, routine by routine, with a factor for each: 1 for unchanged, 10 for ten times faster. The profile is the lesson's illustration, not the book's: parse 600 ms, compute 250, format 100, write 50. The <code>tune-format</code> preset makes format ten times faster. Time before is 1,000 ms; Time after is 910, since 100 ms became 10; Speedup is 100/91, about 1.10; Saved is 9%. Your suspect was ten times faster and the program 9 percent faster.</p></div></div>
@@ -2439,6 +2465,55 @@ keep a change only if it measures faster</div><figcaption>Tuning in five lines</
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/code-complete-code-improvements/code-tuning-strategies/", "videos": {"long": {"chapters": [{"t": 0, "title": "The suspect"}, {"t": 46.9, "title": "Where the time goes"}, {"t": 74.4, "title": "Old wives' tales"}, {"t": 123.5, "title": "The arithmetic"}, {"t": 176.4, "title": "The approach"}, {"t": 191.6, "title": "Where people slip"}, {"t": 209.2, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
