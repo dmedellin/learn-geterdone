@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 14 · Web Presentation Patterns</p>
       <h1>Template View and Transform View</h1>
       <p class="lesson-lede">Template View writes the page and marks where data goes, Transform View walks the data and writes the page, and in either the logic belongs in code outside the page.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:26</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:04</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-web-presentation--template-and-transform-view">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The section and the two patterns, then the count</h2><div class="prose reading"><p>&ldquo;This clearly provides a lot of power and flexibility; sadly, it also leads to very messy code that's difficult to maintain.&rdquo; Fowler is writing in Chapter 4 about server pages, which let a page hold a complete programming language. You may know the result from a template of your own that began as HTML with a few markers and now has a condition for every special case. This lesson reads View Patterns in Chapter 4, and Template View and Transform View in Chapter 14. Read them in your own copy first.</p><p>View Patterns sets out the choices. There are three view patterns, Fowler says, and they give two decisions: Template View or Transform View, and either one in a single stage or as a Two Step View, which is the next lesson. Template View lays the presentation out as the page itself, with markers where the changing content goes; Transform View uses a transform style of program, usually XSLT, applied by the input controller to XML taken from the model. A procedural script can be written in either style or a mix of the two. If you use server pages, the section warns, it takes real discipline to keep the program out of the page, often with a helper object.</p><p>Template View, read as a pattern, starts from the difficulty of writing a program that produces a page of HTML, and the ease of writing a static page in an editor. So write the page as a static page, with markers that are replaced by computed results when it is served. The page can then be laid out, often in a visual editor, by people who are not programmers. Server pages go further and allow scriptlets, and in Fowler's view that is a big problem: designers can no longer edit the page, a page is a poor module for a program, and domain logic creeps in and gets duplicated across pages. The worst code he had seen in recent years, he says, was server page code.</p><p>His answer is a helper object for each page, a regular class that holds all the real programming logic, so that the page holds only calls to it. Two cases are hard. Conditional display tempts you towards a general conditional tag, which turns the template into a programming language; Fowler calls purely conditional tags a bad smell. The helper can return an empty string when there is nothing to show, or generate the markup itself, which takes the choice of markup away from the designer; where the designer must keep it, he prefers a focused tag, and in every case a condition that asks the helper one true-or-false question. Iteration over a collection is the other hard case, and a general loop tag is hard to avoid but usually fits well enough.</p><p>Template View's strength, he says, is that you compose the page by looking at its structure, which most people find easier, and which lets a graphic designer lay out the page while a programmer writes the helper. Its two weaknesses are that the usual tools make it all too easy to let complicated logic into the page, and that it is hard to test outside a web server.</p><p>Transform View is organised the other way round. Where a template is organised around the output, a transform view is organised around the input: a program walks the domain data and, as it recognises each kind of element, writes out the HTML for it, and the order in which its rules are written makes no difference to the page. It can be written in any language; the dominant choice when the book was written was XSLT, a functional language with an awkward XML syntax. The choice between the two, Fowler says, comes down mostly to what the team prefers and the tools it has. A transform is easier to keep focused on rendering and easy to test without a web server; a change to the whole site's appearance can mean changing many transforms, which is where Two Step View comes in. The examples, a JSP as a view with a separate controller, an ASP.NET server page, and a simple transform, are worth reading in the book.</p><p>Now the code, written for the lesson. The routine below builds one row of a concert's ticket table, and decides inline whether to mark the seats as few and whether to label them as resale. The lab reads Java, so the row stands in for a server page whose scriptlets make the same two decisions.</p></div></div>
@@ -2862,6 +2888,55 @@ moved decisions still count somewhere</div><figcaption>The two views in five lin
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-web-presentation/template-and-transform-view/", "videos": {"long": {"chapters": [{"t": 0, "title": "The problem"}, {"t": 22.7, "title": "Two decisions"}, {"t": 33.5, "title": "Template View"}, {"t": 84.6, "title": "Transform View"}, {"t": 122.7, "title": "Count the decisions"}, {"t": 188.0, "title": "Where people slip"}, {"t": 208.5, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

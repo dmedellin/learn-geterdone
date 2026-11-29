@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 6 · Session State</p>
       <h1>The Value of Statelessness</h1>
       <p class="lesson-lede">A server object that keeps nothing between requests can serve anyone, so a few of them can do the work of one each for many idle users.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:26</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:55</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-concurrency-and-session-state--the-value-of-statelessness">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The section&#x27;s argument first, then the arithmetic</h2><div class="prose reading"><p>&ldquo;The shift from stateless to stateful is much more than three or four letters at the end of the word.&rdquo; The sentence is from The Value of Statelessness, the first section of Chapter 6, Session State, which Fowler wrote alone. This lesson reads the chapter's short opening and that section; it is a narrative, read as an argument. Read it in your own copy first.</p><p>You may have written a handler that keeps something in a field between calls: the last few pages a user looked at, a half-filled form, a cart. It works until there are two servers, or a thousand users, and then the field is the problem. Chapter 6 opens by tying this to the last chapter. The difference between business and system transactions, Fowler says, also decides where to keep the data a business transaction uses but has not yet committed, and the stateless-against-stateful debate often hides the real issue: some sessions are stateful by nature, and the question is what to do with their state.</p><p>What is a stateless server? Not an object with no fields; such objects are rare, and arguably a bad design, since an object combines data and behaviour. What people mean is an object that keeps no state between requests. It may fill its fields while building one page, say a product's details looked up from the database, and then those values are useless; the next request starts afresh. Make it remember every product a client has viewed, a list that must outlive the request, and it is stateful.</p><p>Many people, Fowler says, regard stateful servers as a disaster, and he explains why: the main issue is resources. He makes the case with a thought experiment he calls completely unrealistic but helpful. A hundred people want to know about books; handling a request takes one second; each person sends one request every ten seconds, perfectly balanced. With a stateful object per user, a hundred objects are needed and 90 percent of the time they sit idle. With stateless objects, ten can do all the work, busy all the time. Without state between calls it does not matter which object serves a request, so they can be pooled; the more idle users, the more statelessness is worth, and it fits the web, whose protocol is stateless.</p><p>So should everything be stateless? Fowler's answer is that it should where it can, and that many interactions are stateful by nature. The shopping cart must be remembered for the whole session; that is a stateful business transaction, so the session is stateful. A visitor who only browses has a stateless session; one who buys has a stateful one, and the only way to avoid the state, Fowler remarks, is to stay poor. The good news, he says, is that a stateless server can carry a stateful session; and he adds that we may not want it to, which the next lesson takes up.</p><p>The snippet is a stateless handler for a stateful session. <span class="math" data-say="cart handler">CartHandler</span> has a field, <span class="math" data-say="store">store</span>, set once when it is built, and nothing else: each call to <span class="math" data-say="handle">handle</span> loads the cart its id names, adds the item, saves the cart and returns a summary. Between two calls the handler holds no cart, so any handler in a pool can take the next request. The session's state has not gone; it lives wherever <span class="math" data-say="cart store">CartStore</span> keeps it, which is the next lesson's subject.</p><pre class="codeblock" data-say="line 1, comment, Stateless what a request needs arrives with it or is read. line 2, comment, from the database, so any server object can serve it.. line 3, class cart handler. line 4, private final cart store store. line 6, cart handler of cart store store. line 7, this dot store is set to store. line 10, string handle of string cart id, string sku. line 11, cart cart is set to store dot load of cart id. line 12, cart dot add of sku. line 13, store dot save of cart. line 14, return cart dot summary" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// Stateless: what a request needs arrives with it or is read</span>
@@ -2479,6 +2505,55 @@ a stateful session can use stateless servers</div><figcaption>The section in fiv
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-concurrency-and-session-state/the-value-of-statelessness/", "videos": {"long": {"chapters": [{"t": 0, "title": "The field"}, {"t": 22.1, "title": "What stateless means"}, {"t": 40.5, "title": "The thought experiment"}, {"t": 104.5, "title": "When users wait less"}, {"t": 133.8, "title": "Stateful by nature"}, {"t": 187.7, "title": "Where people slip"}, {"t": 206.2, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
