@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 3 · Mapping to Relational Databases</p>
       <h1>Building the Mapping</h1>
       <p class="lesson-lede">Build a Domain Model first only within short iterations, and when one kind of data has two sources, map it in two steps so the shared conversions are written once.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:57</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-data-source--building-the-mapping">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The narrative&#x27;s three situations, then the count</h2><div class="prose reading"><p>&ldquo;Although building the model first is a reasonable way of thinking about it, this advice only applies within short iterative cycles.&rdquo; Chapter 3's Building the Mapping gives that advice and its limit in one sentence. This lesson reads the section as an argument, with the part of Chapter 8 that sums it up. Read both in your own copy first.</p><p>Fowler sorts the work into three situations: you choose the schema; you map to an existing schema that cannot change; or you map to an existing one whose changes are negotiable. The simplest is the first with little to moderate domain logic, a Transaction Script or a Table Module. Then design the tables around the data in the usual way of database design, and keep the SQL apart from the domain code with a Row or a Table Data Gateway.</p><p>With a Domain Model the advice turns round. Beware a model that looks like a database design: build the model without regard to the database, so as to make the domain logic as simple as it can be, and treat the database as the way its data persists. A Data Mapper gives the most room for that; an Active Record suits a database shaped like the model. Then the quotation's limit. A model built for months with no database and only then persisted is highly risky, he says: by then the design may be too slow in ways that would take more rework than anyone can afford. Grow the database with the model instead, in iterations of six weeks at most and shorter if you can, the book's figure, so that what the database does to the design shows up early.</p><p>With a schema that already exists, the options do not change but the order of work does. Simple logic sits on gateways shaped like the tables. Complex logic needs a Domain Model, which will almost never fit tables designed before it, so it grows a piece at a time with Data Mappers writing it to the old schema. Chapter 8's Down to the Data Source Layer pairs the patterns the same way: a Row or Table Data Gateway for a Transaction Script, a Table Data Gateway for a Table Module, and for a Domain Model an Active Record while it is a couple of dozen classes close to the database, the book's illustration of simple, then a Data Mapper as it grows.</p><p>The section ends with double mapping: one kind of data with several origins. They may be several databases holding the same data with small schema differences left by copy-and-paste reuse; Fowler observes that the smaller the difference, the more it annoys. Or the data may arrive sometimes from tables and sometimes in messages. The simplest answer is a mapping layer for each source, which duplicates a lot when the data is similar. The other is a two-step mapping. Fowler's first step converts the in-memory objects to a logical schema designed to make the sources look alike; his second maps the logical schema to each physical store, and holds the differences. He adds that the extra step pays for itself only when there are many commonalities, and that the second step can be treated as a Gateway.</p><p>The lesson's first snippet maps one customer from two sources: a row of a table, read through JDBC's <span class="math" data-say="result set">ResultSet</span>, and an XML message, read through the attributes of a DOM <span class="math" data-say="element">Element</span>. Each reads three values and then converts them the same way.</p><pre class="codeblock" data-say="line 1, comment, The same customer arrives from a table and from a message.. line 2, customer from row of result set rs throws SQL exception. line 3, string name is set to rs dot get string of name. line 4, string postcode is set to rs dot get string of postcode. line 5, long limit is set to rs dot get long of credit limit. line 6, customer c is set to new customer of name dot trim, postcode dot to upper case. line 7, c dot set credit limit of limit. line 8, return c. line 11, customer from message of element msg. line 12, string name is set to msg dot get attribute of name. line 13, string postcode is set to msg dot get attribute of post code. line 14, long limit is set to long dot parse long of msg dot get attribute of limit. line 15, customer c is set to new customer of name dot trim, postcode dot to upper case. line 16, c dot set credit limit of limit. line 17, return c" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// The same customer arrives from a table and from a message.</span>
@@ -2854,6 +2880,55 @@ or two steps through a logical schema</div><figcaption>Building the Mapping in f
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-data-source/building-the-mapping/", "videos": {"long": {"chapters": [{"t": 0, "title": "Three situations"}, {"t": 31.5, "title": "Model first"}, {"t": 77.8, "title": "An existing schema"}, {"t": 97.9, "title": "Double mapping"}, {"t": 148.9, "title": "Two steps"}, {"t": 197.1, "title": "Where people slip"}, {"t": 213.4, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

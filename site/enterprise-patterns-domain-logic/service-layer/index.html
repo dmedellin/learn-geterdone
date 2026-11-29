@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 9 · Domain Logic Patterns</p>
       <h1>Service Layer</h1>
       <p class="lesson-lede">Randy Stafford&#x27;s boundary of application operations, which holds the transactions and notifications each kind of client would otherwise repeat.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:25</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:51</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-domain-logic--service-layer">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>Two authors on one layer, then the count</h2><div class="prose reading"><p>&ldquo;But as soon as you envision a second kind of client, or a second transactional resource in use case responses, it pays to design in a Service Layer from the beginning.&rdquo; The words are Randy Stafford's, from his Service Layer pattern in Chapter 9 of Fowler's book. This lesson reads Chapter 2's section on the layer, which is Fowler's argument, and then Stafford's pattern. Read both in your own copy first.</p><p>Chapter 2 describes a common approach: split the domain layer in two and put a Service Layer over a Domain Model or a Table Module, so that the presentation talks to the domain only through it, as an API for the application. It is also a good place for transaction control and security. The key decision, Fowler says, is how much behaviour it holds. At one extreme it is a facade that forwards every call to the objects below; at the other, most of the business logic is in Transaction Scripts inside it, over simple domain objects. Between them is the controller-entity style, which he has never liked much: its use-case controllers invite duplicate code, as scripts do.</p><p>His own preference is as thin a Service Layer as possible, and none if he can manage without one; he assumes he does not and adds it when the application seems to need it. Then he concedes the point at once. Many good designers, he says, always use a Service Layer with a good deal of logic, and Stafford has done well with a rich layer, which is why Fowler asked him to write the pattern. So the book holds two answers to how thick the layer should be, and says so.</p><p>Stafford's pattern defines the layer as an application's boundary: a set of available operations, seen from the clients' side, each of which coordinates the application's response. His motivation is that enterprise applications have several kinds of interface, such as data loaders, user interfaces and integration gateways, which need the same interactions with the application, and coding them again in each interface duplicates them. His section Kinds of &ldquo;Business Logic&rdquo; then divides the logic into domain logic, about the problem domain, and application logic, about the application's responsibilities, such as notifying administrators and integrated systems. Putting the second kind in domain classes makes them less reusable across applications, and harder to move into a workflow tool.</p><p>He gives two ways to build the layer: a domain facade, thin classes over a Domain Model that does all the business logic, and an operation script, thicker classes that carry out the application logic and delegate the domain logic. The operations come from the use cases and the screens; many are plain create, read, update and delete, but what the application must do around them, notifying people and other systems, is often far from dull, and the operation coordinates it and makes it atomic. Its interface is coarse-grained, so it could be called remotely, but his advice is to start with a local layer and add a Remote Facade only if you need one. When to Use It turns the quotation round: with one kind of client and no response that spans several transactional resources, you probably do not need the layer.</p><p>Now the code. In the listing below a web page and a nightly import both place orders, and each does the whole response itself. On the preset <code>orders-twice</code> the lab finds 1 repeated block, 10 lines in all the copies, at lines 4–8 and lines 13–17: five lines in each client, from <span class="math" data-say="db dot begin">db.begin()</span> to the confirmation mail. Only the line that builds the order differs, from the form in one and from the imported row in the other.</p></div></div>
@@ -2855,6 +2881,55 @@ Stafford: a rich layer serves well</div><figcaption>Service Layer in six lines</
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-domain-logic/service-layer/", "videos": {"long": {"chapters": [{"t": 0, "title": "Two answers"}, {"t": 11.7, "title": "The layer"}, {"t": 61.6, "title": "Two kinds of logic"}, {"t": 100.3, "title": "Counting the repeat"}, {"t": 139.6, "title": "One operation"}, {"t": 171.4, "title": "When to add it"}, {"t": 187.3, "title": "Where people slip"}, {"t": 209.1, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

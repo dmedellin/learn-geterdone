@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 18 · Base Patterns</p>
       <h1>Money</h1>
       <p class="lesson-lede">An amount with its currency, held as whole cents, and a way of splitting a sum that neither loses nor gains a penny.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:22</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:52</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-domain-logic--money">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The pattern first, then the conundrum worked</h2><div class="prose reading"><p>&ldquo;There's no general rounding scheme I can apply to both that will avoid losing or gaining a penny.&rdquo; That is the end of Matt Foemmel's conundrum, as Fowler tells it in the Money pattern of Chapter 18, and this lesson works it. Read the pattern in your own copy first; its example class is by Foemmel and Fowler, and is better read there.</p><p>Fowler is puzzled that money is not a first-class type in any mainstream language, because its absence causes two kinds of trouble. The obvious one is currencies: adding dollars to yen. The subtle one is rounding: amounts are usually rounded to the smallest unit, and it is easy to lose pennies doing it. His answer is a Money class with an amount and a currency. The amount is an integral type or a fixed decimal, and he says to avoid any floating point type absolutely, because it brings back the rounding problems Money exists to avoid. The book's example shows the effect; the reason, in one sentence of this lesson's own: binary floating point cannot hold most decimal fractions exactly, so ten cents is stored as a number very near ten cents, and the error shows in totals.</p><p>Money is a Value Object, so its equality and hash code rest on the amount and the currency. Its arithmetic is currency-aware: adding two currencies is, most simply, an error, and Ward Cunningham's money bag, an object holding several currencies at once, is the more elaborate answer. Multiplying by a rate is ordinary. Converting between currencies goes through a convertor object, because some conversion rules, like the fixed euro rates, round in their own way. Comparison is currency-aware too, and Money can print and parse itself. When to Use It is broad: Fowler reaches for Money in nearly every calculation an object-oriented program does, chiefly to keep the rounding in one place.</p><p>Then the conundrum, which the book credits to Matt Foemmel. A rule says a sum must be split 70% to one account and 30% to another, and the sum is 5 cents. The exact shares are 3.5 and 1.5 cents. Rounding both to nearest gives 4 and 2, a penny gained; rounding both down gives 4 cents in all, a penny lost; rounding both up gives 6. Fowler lists the ways out he has seen: ignore it, which worries accountants; give the last share whatever is left, which keeps the total but can pile pennies onto the last share; let the caller choose a rounding for each share, which gets complicated across ten accounts; and his favourite, an allocator that takes the ratios and returns shares with no penny dropped. Its faults, he says, are that you must remember to use it, and that it is hard to guarantee which share gets each spare penny.</p><p>The lab works the split exactly. It takes an amount in cents, the ratios and a rule, computes each exact share as the amount times its ratio over the sum of the ratios, and prints five tiles: the shares, their total, the total less the amount, the exact shares, and the largest gap between a share and its exact value. Its <span class="math" data-say="allocator">allocator</span> rounds every share down and gives the cents left over one each to the shares in order from the first, which is what the Foemmel and Fowler example does; the panel says the book allows other ways of placing them. On Foemmel's 5 cents at 70 30, the book's illustration, <code>nearest</code> prints 4, 2, a total of 6, +1, exact shares 7/2 = 3.50 and 3/2 = 1.50, and a largest gap of 1/2 = 0.50. <code>round-down</code> prints 3, 1, a total of 4, −1.</p></div></div>
@@ -2509,6 +2535,55 @@ allocate: floor, then hand out the rest</div><figcaption>Money in five lines</fi
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-domain-logic/money/", "videos": {"long": {"chapters": [{"t": 0, "title": "The missing type"}, {"t": 27.2, "title": "The pattern"}, {"t": 76.2, "title": "Foemmel's conundrum"}, {"t": 107.7, "title": "The ways out"}, {"t": 139.4, "title": "More shares"}, {"t": 188.9, "title": "Where people slip"}, {"t": 211.9, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

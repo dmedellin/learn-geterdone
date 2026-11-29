@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 10 · Data Source Architectural Patterns</p>
       <h1>Data Mapper</h1>
       <p class="lesson-lede">A Data Mapper moves data between the objects and the database and keeps each ignorant of the other; it reverses a dependency and adds one.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:44</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-data-source--data-mapper">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The pattern, its base pattern, then the count</h2><div class="prose reading"><p>&ldquo;With Data Mapper the in-memory objects needn't know even that there's a database present&rdquo;, Chapter 10 says, and goes on: no SQL interface code in them, and no knowledge of the schema. This lesson reads Data Mapper and the base pattern behind it, Chapter 18's Mapper, as tools. Read them in your own copy first; the pattern's examples are worth reading in the book.</p><p>The problem comes first. Objects have collections and inheritance, and relational databases do not, so a model rich in business rules ends up with a schema of its own that does not match the tables. Data must still move between the two, and if the objects know the database's structure, a change on one side tends to ripple to the other. The mapper is a layer that does the moving and keeps the two apart. The schema was always ignorant of the objects; now the objects are ignorant of the schema, and, since a Data Mapper is a kind of Mapper, of the mapper too.</p><p>Mapper, in Chapter 18, says what that costs in design. A mapper sits between two subsystems neither of which knows it, so the hard part is how to invoke it: a third subsystem drives it, or it listens to events on one side. Gateway is by far the more common choice, because it is simpler to write and to use; a Mapper is for when neither side may depend on the interaction, which in enterprise applications mostly means the database.</p><p>How it works, in brief: a client asks the mapper to find an object, the mapper checks an Identity Map for it and loads it if it is not there, and a save reads the object's values and writes them to its rows. Knowing what changed, what is new and what is gone is a Unit of Work's job; how much of a graph of objects to load at once is the mapper's design, with Lazy Load to stop it pulling back the whole database. The next course reads those three patterns. The whole layer can be substituted, for testing or for another database.</p><p>The pattern does not claim the objects can be wholly unaware. They may need to call a finder, and Fowler would rather they did not depend on the mapper to do it, so the finders they need go in an interface placed in the domain package, a Separated Interface. Its When to Use It is plain: use a Data Mapper when the schema and the object model must evolve independently, most often with a Domain Model; its price is the extra layer Active Record does not have, and he would not choose one without a Domain Model. A simple model over tables its own team controls can use Active Record instead.</p><p>The lesson's snippet is the mapper for the <span class="math" data-say="account">Account</span> of the last lesson, which now has a constructor and no SQL. <span class="math" data-say="find">find</span> runs the SELECT, moves to the one row with <span class="math" data-say="next">next</span>, and builds the account from its columns. <span class="math" data-say="account">Account</span> knows neither the table nor <span class="math" data-say="account mapper">AccountMapper</span>.</p><pre class="codeblock" data-say="line 1, comment, The mapper knows the table and the class Account knows neither.. line 2, class account mapper. line 3, private final connection db. line 5, account mapper of connection db. line 6, this dot db is set to db. line 9, account find of long id throws SQL exception. line 10, prepared statement s is set to db dot prepare statement. line 11, SELECT balance, overdraft FROM account WHERE id ?. line 12, s dot set long of 1, id. line 13, result set rs is set to s dot execute query. line 14, rs dot next. line 15, return new account of id, rs dot get long of 1, rs dot get long of 2" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// The mapper knows the table and the class; Account knows neither.</span>
@@ -2530,6 +2556,55 @@ its price: one more layer</div><figcaption>Data Mapper in five lines</figcaption
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-data-source/data-mapper/", "videos": {"long": {"chapters": [{"t": 0, "title": "The mismatch"}, {"t": 30.3, "title": "The layer"}, {"t": 67.6, "title": "How it works"}, {"t": 99.8, "title": "What a change reaches"}, {"t": 145.4, "title": "When to use it"}, {"t": 180.2, "title": "Where people slip"}, {"t": 197.9, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
