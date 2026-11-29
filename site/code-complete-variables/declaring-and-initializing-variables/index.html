@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 10 · Using Variables</p>
       <h1>Declaring and Initializing Variables</h1>
       <p class="lesson-lede">Most initialisation errors are a variable holding a value you did not expect, and reading a routine line by line for a read before a set, a set twice and a set never used finds the commonest of them.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:59</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#code-complete-variables--declaring-and-initializing-variables">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s opening sections, then three versions of one routine</h2><div class="prose reading"><p>&ldquo;Data initialization is prone to errors, so use the initialization techniques described in this chapter to avoid the problems caused by unexpected initial values.&rdquo; That is the first of the Key Points with which Chapter 10, General Issues in Using Variables, closes on page 258. This lesson reads the chapter's first three sections, pages 237 to 244; read them in your own copy first. The rest of the chapter, from Section 10.4 on scope, is the next lesson.</p><p>Section 10.1 begins with a self-test: a list of data-type terms to score yourself against, with a scoring table and a short reading list. Three of the terms are made up, and the scoring table has a word for the reader who claims to know all of them. The point under the joke is the section's own: you cannot use data well without knowing which kinds of data there are.</p><p>Section 10.2 is about declarations. Some languages declare a variable for you the first time you use it, and McConnell counts implicit declaration among the most dangerous features a language can have: type <span class="math" data-say="acct no">acctNo</span> where you meant <span class="math" data-say="acct num">acctNum</span> and you have a second variable, silently initialised, and a bug. In a language that requires declarations the same slip takes two mistakes, a wrong name and a declaration to match it. Java is such a language, so this half of the advice is done for you; for the others the section says to turn implicit declarations off where the compiler allows it, to declare everything anyway, to adopt naming conventions for suffixes such as <span class="math" data-say="num">Num</span> and <span class="math" data-say="no">No</span>, and to read the compiler's list of the variables each routine uses.</p><p>Section 10.3 is the heart of the lesson. Improper initialisation, McConnell says, is among the richest sources of error in programming, and every case comes down to a variable holding an initial value you did not expect: it was never assigned, so it holds whatever was there; or its value is out of date; or part of it was assigned and part was not. His guidelines follow from that. Initialise each variable as it is declared, which he calls cheap insurance. Where you cannot, initialise it close to where it is first used, not in a block of initialisations at the top: a loop is later built around the code, the initialisation is left outside it, and the second pass starts with the first pass's value. That is his Principle of Proximity, keeping related actions together. Use <span class="math" data-say="final">final</span> for anything that should not change once set. Pay special attention to counters and accumulators, which are easy to forget to reset before their next use. Check input parameters before you use them, and read your compiler's warnings.</p><div class="defbox"><span class="label">Definition &middot; Three data-flow anomalies</span><p>Chapter 22, in Section 22.3 on data-flow testing (pages 509 and 510), names the patterns of what happens to a variable that deserve suspicion. This lesson's lab looks for three of them in a local variable: entered and used, a read with no set before it; defined and defined again, a set followed by another set with no read between; and defined and exited, a set that nothing reads.</p></div><p>Now the code. Here is a routine that averages an array of prices, written with its counter declared and never given a value. It is the <code>count-unset</code> preset in the lab below.</p></div></div>
@@ -2850,6 +2876,55 @@ javac rejects any local read before set</div><figcaption>Initialisation in six l
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/code-complete-variables/declaring-and-initializing-variables/", "videos": {"long": {"chapters": [{"t": 0, "title": "The problem"}, {"t": 25.8, "title": "Declarations"}, {"t": 56.3, "title": "Unexpected initial values"}, {"t": 115.0, "title": "Three anomalies"}, {"t": 189.1, "title": "Where people slip"}, {"t": 210.4, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

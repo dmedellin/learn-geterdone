@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 13 · Unusual Data Types</p>
       <h1>Structures, Pointers and Global Data</h1>
       <p class="lesson-lede">Global data couples every routine that writes it to every routine that touches it, and access routines do not remove that coupling but put each global&#x27;s representation behind one name.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:12</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#code-complete-variables--structures-pointers-and-global-data">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>Chapter 13 section by section, then six routines and three globals</h2><div class="prose reading"><p>&ldquo;If you can’t avoid global variables, work with them through access routines. Access routines give you everything that global variables give you, and more.&rdquo; That is the last of Chapter 13's Key Points, on page 344. This lesson reads the whole chapter, Unusual Data Types, pages 319 to 344; read it in your own copy first.</p><p>Section 13.1 is about structures, data built from other data, which in Java is a class with public fields and no routines. McConnell would usually rather you wrote a class, but gives reasons a structure still helps: it shows which data belongs together, as an employee's name and address do and a supervisor's title does not; it lets you copy or pass a group of values as one; it shortens parameter lists; and it means that adding or removing a field changes only the code that cares about that field.</p><p>Section 13.2 is about pointers, which McConnell calls one of the most error-prone areas of programming. Java has no pointer type, and most of the section's detail is for C and C++; the course does not teach it. Its general advice carries over. A pointer error's symptoms are usually unrelated to its cause, so the strategy is to avoid installing such errors and to detect them soon after; and the first technique is to isolate pointer operations in a few routines, so that there are few places to get them wrong. That is the same move Section 13.3 makes for global data.</p><p>Section 13.3 opens with what experienced programmers agree on: global data is riskier than local data, and access to data from several routines is useful. The problems it lists are inadvertent changes, where one routine changes a global another assumed was untouched, which the book calls a side effect; aliasing, where a global passed as a parameter is changed under two names; code that more than one thread runs; code that cannot be reused without its globals; initialisation order between files in C++; and, last, the damage to modularity, because you can no longer understand one routine at a time.</p><p>The section is fair to the other side. Some purists, it says, would forbid global data, but a database and a configuration file are global data, and so are named constants, though they are not global variables. Used with discipline, globals serve for values that apply to the whole program, to emulate named constants and enumerated types in a language without them, for data so common it would be in every parameter list, and to eliminate tramp data passed through routines that do not use it. Even so, make each variable local first, class data next, and global only as a last resort.</p><p>Its answer to the globals you keep is access routines. Hide the data in a class, make it <span class="math" data-say="static">static</span> so there is one copy, write routines to read and change it, and require every other piece of code to use them. The section lists what that buys: centralised control, so a change of representation stays inside the class; a place to check every change, such as a stack overflow; information hiding; and a level of abstraction, so that a test reads as whether the page is full instead of as a comparison of a line count. Do not pour every global into one class, and do not disguise global data as one enormous object passed to every routine. Here is a minimal access routine for one global.</p><pre class="codeblock" data-say="line 1, class current record. line 2, private static input record current. line 4, static input record get. line 5, return current. line 8, static void set of input record next. line 9, current is set to next" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">class CurrentRecord {</span>
@@ -2547,6 +2573,55 @@ they do not remove it</div><figcaption>Global data in five lines</figcaption></f
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/code-complete-variables/structures-pointers-and-global-data/", "videos": {"long": {"chapters": [{"t": 0, "title": "The question"}, {"t": 25.8, "title": "Structures and pointers"}, {"t": 61.4, "title": "The trouble with globals"}, {"t": 110.3, "title": "Access routines"}, {"t": 140.9, "title": "Count the coupling"}, {"t": 205.4, "title": "Where people slip"}, {"t": 226.6, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
