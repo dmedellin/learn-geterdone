@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 11 · Object-Relational Behavioral Patterns</p>
       <h1>Unit of Work</h1>
       <p class="lesson-lede">Keep a record of what a business transaction created, changed and deleted, and write it all at commit, once per object.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:23</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:50</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-objects-and-tables--unit-of-work">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s problem first, then the pattern</h2><div class="prose reading"><p>&ldquo;Instead of the application programmer invoking explicit save methods, the programmer tells the unit of work to commit.&rdquo; That sentence is from Chapter 3, The Behavioral Problem, and it is the whole of the pattern this lesson reads: Unit of Work, in Chapter 11. Read the section and the pattern in your own copy first.</p><p>You have probably written a save that runs as it goes: load the order, change its status, write it; add a line, write it; change your mind about the line, delete it. Each step is correct, and the database sees every one of them. Chapter 3's argument starts there. When people talk about object-relational mapping, Fowler says, they talk about structure, how tables relate to objects, but the harder part is behavior: once you have loaded a number of objects and changed some, you must know which ones to write back. With a couple of records that is easy. With many, some of them new, it becomes an exercise, because a new row's key may be needed before the rows that refer to it can be written.</p><p>His answer is an object that does the remembering. A Unit of Work keeps track of the objects read and the objects created, changed or deleted, and at commit it works out the database work itself: it starts a transaction, runs any concurrency check (the offline locks of a later course), and writes the changes out. Chapter 3 calls it the controller of the database mapping, behavior that without it lives scattered through the domain layer.</p><p>Unit of Work is a pattern to look up as well as an argument, and Chapter 11 gives its choices. With <em>caller registration</em> the code that changes an object must remember to register it, and an object nobody registered is silently not written; Fowler thinks that causes more confusion than it is worth. With <em>object registration</em> a load registers the object as clean and its setters register it as dirty, which still leaves the object's author a call to remember. The <em>unit of work controller</em> handles every read, keeps a copy of each object, and compares at commit, which costs time at commit but lets it update only the fields that changed. The pattern also gives the commit a place to order the writes for the database's keys, which is the subject of Identity Field and Foreign Keys, and to send them as one batch. The pattern's worked example, with object registration, is David Rice's, and is better read in the book.</p><p>Its When to Use It sets out the alternatives. The simplest is to save each object whenever you alter it, and the book's illustration of what that costs is one object altered at three points in a piece of work: three writes where a single write of its last state would do. Keeping the changed objects in variables works for a few, and works with a Transaction Script, but soon becomes unmanageable; a dirty flag on each object works if you can find all the dirty ones, which in a Domain Model's network of objects is hard. The great strength of the pattern, Fowler concludes, is that it keeps all this in one place.</p><p>Here is a Unit of Work written for this lesson. It holds one map from object to mark (line 4), and <span class="math" data-say="mark">mark</span> on lines 5 to 10 decides what a new mark does to the old one: a NEW or REMOVED object keeps its mark (line 7), a NEW object then removed becomes GONE (line 8), and anything else takes the mark asked for. The commit on lines 11 to 19 walks the map once and writes an INSERT, an UPDATE or a DELETE for each mark; GONE matches no case and writes nothing. A loaded object never marked is not in the map at all.</p><pre class="codeblock" data-say="line 1, comment, Remembers what changed writes it all at commit. GONE never written.. line 2, class unit of work. line 3, enum mark new, dirty, removed, gone. line 4, private final map of entity and mark pending is set to new linked hash map. line 5, void mark of entity e, mark asked. line 6, mark now is set to pending dot get of e. line 7, boolean kept is set to now equals mark dot new or now equals mark dot removed. line 8, boolean undone is set to now equals mark dot new and asked equals mark dot removed. line 9, pending dot put of e, undone, if so, mark dot gone, otherwise, kept, if so, now, otherwise, asked. line 11, void commit of mapper db. line 12, for map dot entry of entity and mark p in pending dot entry set. line 13, switch p dot get value. line 14, case new, db dot insert of p dot get key, break. line 15, case dirty, db dot update of p dot get key, break. line 16, case removed, db dot delete of p dot get key, break" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// Remembers what changed; writes it all at commit. GONE: never written.</span>
@@ -2506,6 +2532,55 @@ loaded only: clean, nothing written</div><figcaption>Unit of Work in six lines</
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-objects-and-tables/unit-of-work/", "videos": {"long": {"chapters": [{"t": 0, "title": "Saving as you go"}, {"t": 34.7, "title": "The idea"}, {"t": 61.2, "title": "How it learns"}, {"t": 80.5, "title": "The code"}, {"t": 100.4, "title": "The count"}, {"t": 174.4, "title": "Where people slip"}, {"t": 203.6, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 13 · Object-Relational Metadata Mapping Patterns</p>
       <h1>Metadata Mapping, Query Object and Repository</h1>
       <p class="lesson-lede">Hand-written mapping is simple and repetitive; hold the mapping as data, read by one finder, and build queries and collections on top of it.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:48</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-objects-and-tables--metadata-query-object-repository">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s diagnosis first, then the three patterns</h2><div class="prose reading"><p>&ldquo;With simple and repetitive mapping this can lead to code that's simple and repetitive—and repetitive code is a sign of something wrong with the design.&rdquo; Chapter 3's Using Metadata says it of the book's own hand-written examples, and this lesson reads it with Chapter 13's three patterns: Metadata Mapping, Query Object and Repository. Read the section and the patterns in your own copy first.</p><p>You have probably written the same finder twice: prepare a statement, bind the key, run it, step to the row, make the object, copy each column into a field, return it. Chapter 3's diagnosis is that the repetition is a design problem. Some of it can be factored out with inheritance and delegation, honest object-oriented practice; the more sophisticated answer is to boil the mapping down to metadata, a statement of which column maps to which field, and let code generation or reflection do the rest. That, Fowler notes, is why commercial mapping tools use metadata, and why the book still teaches the hand-written versions first: they are easier to understand.</p><p>Metadata Mapping's first decision is how the metadata becomes running code. A generator reads it and writes mapper classes during the build, classes nobody edits by hand; a reflective program reads field names from the metadata and sets the fields as it runs. Fowler usually counsels against reflection, as slow and hard to debug, but finds it quite appropriate here, and the slowness small beside the database call it sits in. Even so, generated code is easier to follow in a debugger, so he usually prefers generation, which he says makes him unsophisticated.</p><p>Its warning is about the cases left over. By the pattern's rough guide, plain metadata covers about 90 percent of a mapping, and the odd cases that remain can make the generic code much harder to follow. For those, Fowler suggests hand-written subclasses that take over from it. Metadata can also interfere with refactoring, since a field renamed in the code is still named in the data. And a good Layer Supertype, Fowler adds, can reduce hand-coding a long way before metadata is needed at all.</p><p>Query Object and Repository build on the metadata. A Query Object is an interpreter of criteria written in terms of classes and fields, which can turn itself into SQL; it needs the metadata to know which column a field is. Its own When to Use It is cautious: most projects with a hand-built data source layer do without one, it is really needed only with a Domain Model and a Data Mapper, and serious use needs Metadata Mapping as well. That is why the lab does not count one. Repository, Edward Hieatt and Rob Mee's pattern, sits above the mappers and looks like a collection of domain objects: the client builds criteria and asks for the matching objects, never for a query to be run.</p></div></div>
@@ -2858,6 +2884,55 @@ repository: a collection of objects</div><figcaption>Mapping by metadata in six 
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-objects-and-tables/metadata-query-object-repository/", "videos": {"long": {"chapters": [{"t": 0, "title": "The same finder twice"}, {"t": 43.3, "title": "The count"}, {"t": 68.6, "title": "Metadata Mapping"}, {"t": 144.0, "title": "Query Object"}, {"t": 166.9, "title": "Repository"}, {"t": 186.5, "title": "Where people slip"}, {"t": 204.4, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

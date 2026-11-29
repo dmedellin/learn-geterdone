@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 14 · Web Presentation Patterns</p>
       <h1>Page Controller</h1>
       <p class="lesson-lede">A Page Controller handles the request for one page or action, and the decisions it makes about which view to show can move to a helper where they are tested without a web server.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:48</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-web-presentation--page-controller">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The section and the pattern, then the count</h2><div class="prose reading"><p>&ldquo;Things get a lot more messy when you have to make decisions based on the input, such as different display formats for classical and jazz albums.&rdquo; Fowler writes that of server pages in Chapter 4's opening, and you may have seen it happen to a controller of your own: it began by finding one record and showing it, and grew a branch for every case the page had to handle. This lesson reads Input Controller Patterns in Chapter 4 and Page Controller in Chapter 14. Read them in your own copy first.</p><p>Input Controller Patterns is a short section with one argument. The most common design, Fowler says, gives every page on the site its own input controller. In the simplest case that controller is the server page itself, playing view and controller at once; often it is easier to split it out as a separate object that creates the models and picks the view. The match is not quite one controller to one page, though. The more precise thought, he says, is a controller for each action, a button or a link, because a link can lead to different pages depending on some condition.</p><p>Any input controller, the section goes on, does two things: it deals with the HTTP request, and it decides what should happen as a result. It often makes sense to separate them, with a server page handling the request and a helper object deciding. Front Controller, the next lesson, takes that separation further.</p><p>Page Controller, in Chapter 14, is read as a pattern. It starts from the simplest model of the web, one path leading to one file, and gives each logical page of the site its own controller, either a script or a server page. A server page that is also the controller works well as a view and less well as a controller: once there is logic in reading the request or choosing the view, the page fills with awkward scriptlets. Fowler's two ways out are a helper object that the page calls first to handle the logic, and a script that is the controller and forwards to a server page for the view.</p><p>The pattern gives the controller three jobs. It decodes the URL and any form data. It creates and calls the model objects, passing them all the data they need from the request so that the model needs no connection to the request itself. And it decides which view shows the result and forwards the model's information to it. A controller need not be one class; helpers are a good place for code several controllers would otherwise repeat. Fowler also sees no reason to handle every URL the same way: a URL with little logic is best a server page, one with more a script, and teams that insist on one or the other end up, he says, with scriptlet-laden pages or with many trivial pass-through scripts.</p><p>When to use it is set against Front Controller. Page Controller is the more familiar of the two and gives a natural structure, one action to one page or script, and it works particularly well where most of the controller logic is simple; there, Fowler says, a Front Controller adds a lot of overhead. The two mix without much trouble, and a site being moved from one to the other often has both. The pattern's three examples, a servlet controller with a JSP view, a JSP as the handler, and a C# page handler with a code-behind, are worth reading in the book.</p><p>Now the code, written for the lesson. <span class="math" data-say="request">Request</span> and <span class="math" data-say="response">Response</span> stand for a servlet-like API: <span class="math" data-say="req dot param">req.param</span> reads a parameter and <span class="math" data-say="res dot forward">res.forward</span> hands the response to a view with the object it should show. The controller below finds a concert on line 3 and spends lines 4 to 12 choosing one of four views.</p><pre class="codeblock" data-say="line 1, comment, The page controller for one page read input, choose a view.. line 2, void do get of request req, response res throws IO exception. line 3, concert c is set to concerts dot find of req dot param of id. line 4, if c equals null. line 5, res dot forward of missing.jsp, null. line 6, else if c dot is sold out. line 7, res dot forward of waitlist.jsp, c. line 8, else if c dot is seated and c dot has seat map. line 9, res dot forward of seats.jsp, c. line 10, else. line 11, res dot forward of tickets.jsp, c" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// The page controller for one page: read input, choose a view.</span>
@@ -2861,6 +2887,55 @@ a helper decides; a page forwards</div><figcaption>Page Controller in five lines
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-web-presentation/page-controller/", "videos": {"long": {"chapters": [{"t": 0, "title": "The mess"}, {"t": 20.7, "title": "One per action"}, {"t": 49.2, "title": "Three jobs"}, {"t": 84.2, "title": "Count the decisions"}, {"t": 114.9, "title": "Sort them"}, {"t": 167.2, "title": "Where people slip"}, {"t": 200.1, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

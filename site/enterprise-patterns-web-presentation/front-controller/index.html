@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 14 · Web Presentation Patterns</p>
       <h1>Front Controller</h1>
       <p class="lesson-lede">A Front Controller sends every request through one handler that does the common work and passes the rest to a command, and Fowler holds that it needs real advantages to be worth its extra complexity.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:27</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:05</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-web-presentation--front-controller">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The pattern and its reasons, then the count</h2><div class="prose reading"><p>&ldquo;Only one Front Controller has to be configured into the Web server; the Web handler does the rest of the dispatching.&rdquo; That is the first advantage Fowler lists for Front Controller in Chapter 14, and he lists them because he thinks the pattern needs them: it is a more complicated design than Page Controller. Where should the code that every request needs live, if not in every page? This lesson reads his answer. Read Front Controller in your own copy first, with Input Controller Patterns from Chapter 4.</p><p>Chapter 4's argument was that an input controller has two jobs: dealing with the request, and deciding what should come of it. Front Controller, it says, pulls the two further apart: a single object receives every request, reads the URL to tell which kind it is, and makes another object to carry it out. All the HTTP handling is then in one place, and the web server need not be reconfigured whenever the site's set of actions changes.</p><p>The pattern, read as a tool, begins with a problem. A complex site does similar things on every request, such as security, internationalisation and particular views for certain users, and if input-controller behaviour is spread across many objects, much of it ends up duplicated and is hard to change at run time. Front Controller puts every request through one handler object, which does the common work and then dispatches to a command for the part particular to the request. The handler is a class, not a server page, because it renders no page of its own; the commands need not know about the web at all, though they are often passed the request.</p><p>The handler can choose its command statically, by parsing the URL with conditional logic, which makes the logic plain to read, lets the compiler check the dispatch and leaves the URLs free in their shape; or dynamically, by taking part of the URL and creating a command class from it, which lets you add commands without changing the handler. A useful companion, Fowler says, is Intercepting Filter, as the book cites Alur, Crupi and Malks: decorators wrapped round the handler in a chain, for authentication, logging and locale. He also tells of a variation Rob Mee showed him, a handler split in two, a thin web part that pulls the data out of the request and a dispatcher that knows nothing of the web server, so that tests can drive the dispatcher directly. Whichever way it is built, the commands choose the view; once the handler has chosen the command, it plays no further part in the request.</p><p>Fowler's case for using it is a list of four advantages. Only one handler is configured into the web server, which helps where the server is awkward to configure and eases porting; with dynamic commands, new ones are added without changing anything. A new command object is created for each request, so the command classes need not be thread-safe, though you must still make sure they share no other objects, such as the model objects. And because there is one controller, decorators can be added to it at run time. The advantage most often claimed, factoring out the code page controllers duplicate, he treats more coolly: much of that, he says to be fair, a superclass Page Controller can do.</p><p>That claim can be counted. The lab finds repeated code by a stated rule: it compares statement lines as text, with spacing collapsed, and reports every run of two or more consecutive lines that appears more than once. Its tiles are the repeated blocks, the lines in all the copies, and where they are. The preset <code>pages-repeat</code> is two page controllers written for the lesson, and the lab prints 1 block, 6 lines, at lines 2–4 and lines 9–11: each page reads the session's user, redirects to the login page if there is none, and writes an audit record, before it does its own work.</p></div></div>
@@ -2852,6 +2878,55 @@ repeated: identical lines, two or more</div><figcaption>Front Controller in five
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-web-presentation/front-controller/", "videos": {"long": {"chapters": [{"t": 0, "title": "The question"}, {"t": 28.3, "title": "One handler"}, {"t": 93.8, "title": "Four advantages"}, {"t": 122.7, "title": "Count the copies"}, {"t": 178.6, "title": "What the count can't see"}, {"t": 198.8, "title": "Where people slip"}, {"t": 216.0, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 3 · Mapping to Relational Databases</p>
       <h1>Database Connections and Registry</h1>
       <p class="lesson-lede">A connection is opened, tied to a transaction and closed; it is found by a parameter or a thread-scoped Registry; and statements batched into one call share one wait.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:25</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:03</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-data-source--database-connections">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The narrative, the pattern, then the arithmetic</h2><div class="prose reading"><p>&ldquo;Many environments give you the ability to batch multiple SQL queries into a single database call.&rdquo; That sentence is from Chapter 3's Some Miscellaneous Points, and Fowler adds that his examples do not do it but production code should. This lesson reads the connection that every statement goes through, the Registry that finds it, and then counts what batching saves. Read the sections in your own copy first.</p><p>Database Connections starts from what a connection is: the link between the code and the database, opened before any command runs and held open while the command, and any transaction it belongs to, takes place. Connections are often expensive to create, so environments pool them, and Fowler notes that most platforms now do the pooling for you; if you must do it yourself, check first that it helps, since creating a new connection keeps getting cheaper. A pool behind an interface that looks like opening a fresh connection is, he says, a good thing: the choice to pool is properly encapsulated.</p><p>Then the management. Close a connection as soon as you are done, and keep every command of one transaction on the same connection. That raises two problems: having the connection wherever it is needed, and not forgetting to close it. Passing it as a parameter adds it to all sorts of calls whose only use for it is to hand it on, which is where a thread-scoped Registry comes in. Closing by hand is easy to forget, he admits of himself, and the garbage collector closes too late to rely on, though it makes a backup. His preference is to tie the connection to the transaction: open it when the transaction begins and close it at commit or rollback, a job a Unit of Work fits naturally.</p><p>Some Miscellaneous Points adds three habits. Do not use <span class="math" data-say="select star">SELECT *</span> with positional column indices, since a reordered column then breaks the code; column names are clearer, if perhaps slower, and as usual he says to measure. Prefer static SQL that can be precompiled, and avoid putting queries together by string concatenation. And batch statements into one call where the platform allows it, which is the quotation and the one point this lesson's lab counts.</p></div></div>
@@ -2484,6 +2510,55 @@ a batch removes waits, not work</div><figcaption>Connections and batching in fiv
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-data-source/database-connections/", "videos": {"long": {"chapters": [{"t": 0, "title": "The connection"}, {"t": 41.3, "title": "Keeping it, closing it"}, {"t": 70.1, "title": "The Registry"}, {"t": 106.6, "title": "Three habits"}, {"t": 153.3, "title": "The arithmetic"}, {"t": 198.1, "title": "Where people slip"}, {"t": 216.4, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

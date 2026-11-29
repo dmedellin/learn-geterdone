@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 12 · Object-Relational Structural Patterns</p>
       <h1>Embedded Value and Serialized LOB</h1>
       <p class="lesson-lede">A small value goes into its owner&#x27;s row as columns; a whole tree of objects can go into one column, read at once and invisible to SQL.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:25</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:30</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-objects-and-tables--embedded-value-and-serialized-lob">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>Two patterns for objects without tables</h2><div class="prose reading"><p>&ldquo;If you use it too much, it ends up turning your database into little more than a transactional file system.&rdquo; That is Chapter 3's caution about Serialized LOB, in Structural Mapping Patterns, and this lesson reads it with the companion pattern, Embedded Value, both in Chapter 12. Read them in your own copy first.</p><p>The chapter's question is which objects deserve a table. Its first answer is about small values. A date range or an amount of money is a Value Object, a pattern from Organizing Domain Logic: it has no identity, only a value, so nobody needs to find it by key, and Chapter 12's Embedded Value thinks a table of nothing but amounts absurd. Its fields go into the owner's row instead, and the owner loads and saves them. Because a value has no identity it needs no Identity Map either: you can make a new one on every read.</p><p>Embedded Value's grey area is the reference object, a shipping record on an order, say. The questions Fowler asks are whether it means anything outside the order, whether it is always loaded with it, and whether anyone queries it separately through SQL. He uses the pattern for a reference object mostly where the link is one-to-one. Its great advantage over a LOB, he says, is that SQL can still query the embedded values.</p><p>Here is an embedded value written for this lesson. A lease's term is a <span class="math" data-say="date range">DateRange</span>, built on lines 3 to 5 from two columns of the lease's own row, <span class="math" data-say="term start">term_start</span> and <span class="math" data-say="term end">term_end</span>. The range has no key and no table; line 6 hands it to the lease with the lease's own key.</p><pre class="codeblock" data-say="line 1, comment, The lease&#x27;s term has no table of its own it is two columns.. line 2, lease load of result set rs throws SQL exception. line 3, date range term is set to new date range. line 4, rs dot get date of term start dot to local date. line 5, rs dot get date of term end dot to local date. line 6, return new lease of rs dot get long of id, term" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// The lease&#x27;s term has no table of its own: it is two columns.</span>
@@ -2499,6 +2525,55 @@ level by level: depth + 1 queries</div><figcaption>Two ways to skip a table, in 
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-objects-and-tables/embedded-value-and-serialized-lob/", "videos": {"long": {"chapters": [{"t": 0, "title": "Not worth a table"}, {"t": 9.6, "title": "Embedded Value"}, {"t": 72.0, "title": "Serialized LOB"}, {"t": 106.6, "title": "The count"}, {"t": 135.9, "title": "The cost"}, {"t": 169.1, "title": "Where people slip"}, {"t": 186.9, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
