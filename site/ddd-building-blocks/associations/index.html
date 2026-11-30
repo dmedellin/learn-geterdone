@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 5 · A Model Expressed in Software</p>
       <h1>Associations</h1>
       <p class="lesson-lede">Every link the model draws is a mechanism in the code, so impose a direction, add a qualifier, and remove the links the job does not need.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:25</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:56</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#ddd-building-blocks--associations">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The section&#x27;s argument, then the three moves, then the count</h2><div class="prose reading"><p>&ldquo;It is important to constrain relationships as much as possible. A bidirectional association means that both objects can be understood only together.&rdquo; That is Evans in the Associations section of Chapter 5, A Model Expressed in Software. The chapter's opening sets out its plan: connect the model and the code at the level of detail, starting with associations, then the three kinds of model element that carry the model, Entities, Value Objects and Services, and last Modules. This lesson reads the opening and the first section.</p><p>The section starts from a correspondence. For each association the model says can be traversed, the code needs a mechanism that behaves the same way. A link between a customer and a sales representative is, on one side, a relationship between two people that the team judged relevant, and on the other, a pointer, or a method that looks the other up in a database. A one-to-many link may be a collection in a field, or a query that builds the objects when asked; both carry the same model, and the design must choose one whose behaviour matches the association.</p><p>The trouble is that the world is full of many-to-many links, many of them naturally two-way, and so are early models, while the brainstorm is still going. Those general associations are hard to implement and to maintain, and they say little about the relationship. Evans gives at least three ways to make them tractable: impose a traversal direction, add a qualifier to reduce the multiplicity, and eliminate associations that are not essential.</p><p>His example of the first is a country and its presidents, a link that is one-to-many and could be followed either way, though almost nobody starts from a person and asks which country he led. Making it one-way, from country to president, is both a simpler design and an insight: one direction matters more, and the person no longer depends on the far lesser idea of a presidency. The second move comes from looking harder at the same link. A country has one president at a time, so qualified by the date the association is one-to-one, and the rule is now in the model. A direction imposed on a many-to-many link, he adds, reduces its implementation to one-to-many.</p><p>Constraining associations wherever the domain allows has a second benefit: the two-way links that remain now mean something, since each says that both directions matter to the domain or the application. The last move is the simplest, to remove an association altogether when neither the job nor the meaning of the objects needs it. Evans closes with a brokerage account, written first as plain fields and then as database lookups, both consistent with one model; qualifying its investments by stock turns a set into a map, a rule that he notes would not hold for every business, and that once found belongs in the model and the code.</p><p>Now the count, on a school timetable. The lab takes each association as a record of its two classes, its ends (one to one, one to many, many to one or many to many, typed 1-1, 1-n, n-1 and n-n), its direction (both, or a-b when only the first navigates to the second) and whether it is qualified, and a second list for the model after the moves. The preset <code>timetable</code> starts with five associations, all two-way: a school's teachers, teachers and courses, a room's courses, students and courses, and a student's locker. It counts 10 navigable directions, 2 many-to-many associations and 6 many ends. A two-way link is two references to keep in step, which is what the code below has to do.</p></div></div>
@@ -2583,6 +2609,55 @@ keep both ways only when they mean it</div><figcaption>Associations in five line
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/ddd-building-blocks/associations/", "videos": {"long": {"chapters": [{"t": 0, "title": "Links cost"}, {"t": 49.7, "title": "Three moves"}, {"t": 91.9, "title": "Both ways in code"}, {"t": 106.4, "title": "A timetable"}, {"t": 181.5, "title": "What counts can't say"}, {"t": 194.6, "title": "Where people slip"}, {"t": 210.2, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 5 · A Model Expressed in Software</p>
       <h1>Entities</h1>
       <p class="lesson-lede">An object that is the same thing through every change to its attributes, and must be told apart from another that looks exactly like it.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:22</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:55</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#ddd-building-blocks--entities">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The section&#x27;s story and argument, then the count</h2><div class="prose reading"><p>&ldquo;The model must define what it means to be the same thing.&rdquo; That is the last sentence of the pattern Entities, also called Reference Objects, in Chapter 5. This lesson reads it with the two sections that follow, Modeling Entities and Designing the Identity Operation.</p><p>Evans opens with a story from his own life, and it is worth reading in the book. Sued for damage to a flat he had never seen, he was taken for a former tenant of the same name; what saved him was an old phone book showing two listings side by side, his and his namesake's. People can resolve a mistaken identity with resourcefulness. A system that confuses two people corrupts its data.</p><p>The argument is that many things are defined by identity rather than by any attribute. A person's name, address and finances can all change, and yet the person persists, and the question that matters to a model is whether the application's users care that it is the same person. A customer in a receivables system may also live in a sales team's contact software and in an archive, in different forms, and when the phone rings it matters whether this is the customer with the overdue account. Two records may need matching though their attributes differ, and two others telling apart though their attributes agree.</p><p>Put as a rule to apply: if an object matters for who it is, let identity lead its definition, keep the class about remaining the same thing over its life, give it a way to be told apart that survives any change of storage or shape, and distrust any requirement to match such objects on their fields. The identity is an operation that never gives two objects the same answer, often a symbol attached for the purpose, and it must follow the distinctions the model draws. Evans warns that the language's own identity, Java's <code>==</code>, only says two references point at one object in memory; that means little in most domains, and it is lost whenever an object is stored and read back or sent across a network.</p><p>Identity, he insists, is not part of the things themselves; it is imposed on them because it is useful. Two equal deposits to one account on one day are still two transactions, and a cheque number is how a bank statement and a cheque register match the same transaction entered by different people on different days. A stadium's seats are entities when tickets are for numbered seats, and not when the event is general admission, where only the count of seats matters.</p><p>Modeling Entities asks that the class be kept spare: the attributes that identify the object or are commonly used to find and match it, the behaviour essential to the concept, and the rest moved to associated objects, other entities or the value objects of the next lesson. Designing the Identity Operation then lists the ways to get an identifier. Some attributes, or combinations of them, can be guaranteed unique and serve as a key, though Evans warns that such keys have exceptions; otherwise the system attaches an identifier that is unique within the class and, once assigned, never changes. It may be hidden from users, as in a contacts program that must tell two people of the same name apart, or given to them, as a parcel's tracking number is. Identifiers issued outside, a national number or a phone number, can be missing, shared or reassigned, which is why matching often ends with a person deciding.</p><p>Now the count, on a clinic whose front desk and laboratory each hold patient records. The lab takes objects as records of a name, an identifier and attributes, compares every pair, and reports the pairs the same by identity, the pairs the same by attributes, and where the two disagree. On the preset <code>patients</code> there are four records and 6 pairs. One pair is the same by identity, the desk's and the lab's record of patient P-1047, and one pair is the same by attributes, the desk's Ana Ruiz and another patient with the same name, birth year and town. They disagree on both: the first is a changed pair, since she has moved and only the lab knows, and the second a look-alike pair.</p></div></div>
@@ -2576,6 +2602,55 @@ an identifier that never changes</div><figcaption>Entities in six lines</figcapt
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/ddd-building-blocks/entities/", "videos": {"long": {"chapters": [{"t": 0, "title": "Mistaken identity"}, {"t": 25.0, "title": "Identity, not attributes"}, {"t": 68.5, "title": "Imposed, because useful"}, {"t": 85.4, "title": "Designing it"}, {"t": 126.7, "title": "A clinic's patients"}, {"t": 196.8, "title": "Where people slip"}, {"t": 211.9, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
