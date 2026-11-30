@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 10 · Supple Design</p>
       <h1>Side-Effect-Free Functions</h1>
       <p class="lesson-lede">Put the logic in operations that return a result and change nothing, keep the commands that change state small, and let value objects carry the calculations.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:26</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:17</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#ddd-supple-design--side-effect-free-functions">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The argument, the pattern, then a shared value</h2><div class="prose reading"><p>&ldquo;Place as much of the logic of the program as possible into functions, operations that return results with no observable side effects.&rdquo; That is the first sentence of the pattern Side-Effect-Free Functions, the second in Chapter 10. Read the section in your own copy first.</p><p>Evans starts with a division. Queries get information from the system, perhaps by reading a variable, perhaps by computing from it. Commands, also called modifiers, change the system. In computing a side effect is any effect on state, and he narrows it further to a change that will affect operations that come later. He asks why a word for unintended consequences was taken for intended changes, and suggests an answer: operations call operations, which call others, and a client cannot foresee what the second and third tiers do. Their effects become side effects in the everyday sense too.</p><p>The cost is predictability. Once rules and calculations combine, the developer calling an operation has to understand its implementation and everything it delegates to, and the abstraction of its interface is worth little. Functions avoid this: called again, a function returns the same value; it can call other functions at any depth without worry; and it is far easier to test. Evans concludes that functions lower risk.</p><p>Commands cannot be avoided, so he offers two mitigations. First, keep commands and queries in separate operations, after Bertrand Meyer: a method that changes state returns no domain data and is as simple as it can be, and every calculation happens in methods with no observable effect. Second, look for a model in which nothing existing needs to change at all, and answer with a new Value Object holding the result. A value can be made in answer to a question, handed on and forgotten, which an Entity cannot, since its life cycle is closely controlled.</p><p>The pattern, as a tool: put the logic in functions; keep commands very simple and returning no domain information; and where a concept fits the responsibility, move complex logic into a value object. Evans sets the order. Splitting an operation that both calculates and changes state is a refactoring from Fowler's <em>Refactoring</em> (1999), and it applies to entities. After it, consider a second refactoring that moves the calculation into a value, which often removes the side effect altogether. In the book's paint example he makes colour an explicit immutable value, named for how paint mixes rather than how light does, and mixing returns a new colour; the entity's command shrinks to a few lines.</p><p>The Value Objects lesson in the course The Building Blocks of a Model-Driven Design counted the holders of one shared value. Here the same count shows what a function buys. The code below is a clinic's dose, written two ways: as a class that changes in place, and as a value whose operation returns a new dose.</p><pre class="codeblock" data-say="line 1, comment, A dose that changes in place every holder of it sees the change.. line 2, class mutable dose. line 3, private int milligrams. line 4, mutable dose of int milligrams this dot milligrams is set to milligrams. line 5, void scale by of int factor milligrams is set to milligrams times factor. line 6, int milligrams return milligrams. line 9, comment, A dose as a value the function returns a new one and changes nothing.. line 10, final class dose. line 11, private final int milligrams. line 12, dose of int milligrams this dot milligrams is set to milligrams. line 13, dose times of int factor return new dose of milligrams times factor. line 14, int milligrams return milligrams" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// A dose that changes in place: every holder of it sees the change.</span>
@@ -2578,6 +2604,55 @@ a new value instead of a changed one</div><figcaption>Side-Effect-Free Functions
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/ddd-supple-design/side-effect-free-functions/", "videos": {"long": {"chapters": [{"t": 0, "title": "Commands and queries"}, {"t": 50.7, "title": "Functions lower risk"}, {"t": 72.4, "title": "Two mitigations"}, {"t": 107.9, "title": "A shared dose"}, {"t": 165.4, "title": "Splitting the entity"}, {"t": 204.9, "title": "Where people slip"}, {"t": 228.8, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
