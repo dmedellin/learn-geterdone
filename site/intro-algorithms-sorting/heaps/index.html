@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 6 · Heapsort</p>
       <h1>Heaps and Building a Heap</h1>
       <p class="lesson-lede">A heap is a nearly complete binary tree stored in an array with every parent at least as large as its children, and the whole array can be made into one in linear time.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:21</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:40</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-sorting--heaps">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the count</h2><div class="prose reading"><p>&ldquo;This upper bound, though correct, is not asymptotically tight.&rdquo; The authors say it in Section 6.3 of the obvious price of building a heap, and the rest of that section is the counting argument that replaces it. This lesson reads the opening of Chapter 6 and sections 6.1 to 6.3: what a heap is, how its defining property is restored below one node, and why turning a whole array into a heap costs only linear time.</p><p>The chapter opens by placing heapsort among the sorts of Part I. Like merge sort it runs in <span class="math" data-say="big O of n times log base 2 of n">O(n lg n)</span> time; like insertion sort it sorts in place, keeping only a constant number of elements outside the input array at any moment. It also introduces a new design technique: let a data structure manage the information an algorithm needs. The structure is the heap, and the authors note that it reappears as a priority queue later in the book. They also set aside the other meaning of the word, garbage-collected storage, which has nothing to do with this one.</p><div class="defbox"><span class="label">Definition &middot; Binary heap</span><p>An array <span class="math" data-say="A">A</span> with a length and a heap-size, where only <span class="math" data-say="A from 1 to heap-size">A[1..heap-size]</span> belongs to the heap. The root is <span class="math" data-say="A at 1">A[1]</span>; node <span class="math" data-say="i">i</span> has parent <span class="math" data-say="the floor of i over 2">⌊i/2⌋</span>, left child <span class="math" data-say="2 i">2i</span> and right child <span class="math" data-say="2 i plus 1">2i + 1</span>, each computable with a shift. A <strong>max-heap</strong> satisfies <span class="math" data-say="A at the floor of i over 2, is at least A at i">A[⌊i/2⌋] ≥ A[i]</span> for every node other than the root.</p></div><p>Section 6.1 adds two facts the analysis will need, both left to exercises. An n-element heap has height <span class="math" data-say="the floor of log base 2 of n">⌊lg n⌋</span> (Exercise 6.1-2), because the tree is nearly complete. And in the array layout the leaves are exactly the nodes <span class="math" data-say="the floor of n over 2, plus 1">⌊n/2⌋ + 1</span> to <span class="math" data-say="n">n</span> (Exercise 6.1-7): the second half of the array has no children. Heapsort uses max-heaps; the min-heap, with the inequality reversed, is the one priority queues usually use.</p><p>Section 6.2 gives MAX-HEAPIFY, the procedure everything else is built on. It is called on a node whose two subtrees are already max-heaps but whose own value may be smaller than a child's. It finds the largest of the node and its two children; if that is a child, it exchanges the two values and continues from the child's position, because the smaller value may now break the property one level down. The value sinks until it is at least as large as both children or reaches a leaf. Each level costs a constant, and a child's subtree holds at most <span class="math" data-say="2 n over 3">2n/3</span> of the nodes, which happens when the bottom level is exactly half full; the recurrence <span class="math" data-say="T of n is at most T of the quantity 2 n over 3, plus theta of 1">T(n) ≤ T(2n/3) + Θ(1)</span> gives <span class="math" data-say="big O of log base 2 of n">O(lg n)</span> by the master theorem, or <span class="math" data-say="big O of h">O(h)</span> on a node of height h.</p><p>Section 6.3 builds a heap from an arbitrary array. The leaves are one-element heaps already, so BUILD-MAX-HEAP calls MAX-HEAPIFY on the internal nodes only, from <span class="math" data-say="the floor of n over 2">⌊n/2⌋</span> down to 1. The order is the correctness argument, and the authors give it as a loop invariant: before every iteration, every node numbered above i is the root of a max-heap. It holds at the start because those nodes are leaves; it is maintained because i's children are numbered above i, so they are heap roots and MAX-HEAPIFY's precondition is met; and when i reaches 0 it says node 1 is the root of a max-heap.</p><div class="thm"><span class="label">Theorem &middot; The build is linear</span><p>An n-element heap has at most <span class="math" data-say="the ceiling of n over 2 to the power h plus 1">⌈n/2ʰ⁺¹⌉</span> nodes of height h, and MAX-HEAPIFY at height h costs <span class="math" data-say="big O of h">O(h)</span>. So BUILD-MAX-HEAP costs at most the sum of <span class="math" data-say="the ceiling of n over 2 to the power h plus 1, times big O of h">⌈n/2ʰ⁺¹⌉ · O(h)</span> over h from 0 to <span class="math" data-say="the floor of log base 2 of n">⌊lg n⌋</span>, which is <span class="math" data-say="big O of the quantity n times the sum of h over 2 to the power h">O(n · Σ h/2ʰ)</span>, and the infinite series <span class="math" data-say="the sum of h over 2 to the power h">Σ h/2ʰ</span> converges to 2 (Appendix A). The build is <span class="math" data-say="big O of n">O(n)</span>.</p></div><p>The loose bound charged every one of the roughly n/2 calls the height of the whole tree. The tight one charges each call the height of its own node, and the point of the theorem is how few nodes are high: half the nodes are leaves and cost nothing, a quarter sit at height 1, an eighth at height 2, and only the root is at height <span class="math" data-say="the floor of log base 2 of n">⌊lg n⌋</span>. The node count halves at each level while the cost per node grows by one, and a halving beats an increment.</p><div class="mathblock" data-say="the sum at n equals 20, height the floor of log base 2 of 20, equals 4. h, nodes, at most the ceiling of 20 over 2 to the power h plus 1, h times nodes. a table, shown on the page. 21, against n times the floor of log base 2 of n, equals 80" tabindex="0" role="region" aria-label="Mathematical notation">the sum at n = 20, height ⌊lg 20⌋ = 4
@@ -3242,6 +3268,55 @@ most nodes are low, so the build is O(n)</div><figcaption>Sections 6.1 to 6.3 in
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-sorting/heaps/", "videos": {"long": {"chapters": [{"t": 0, "title": "A new technique"}, {"t": 15.1, "title": "A tree in an array"}, {"t": 53.6, "title": "Max-heapify"}, {"t": 88.4, "title": "Building a heap"}, {"t": 115.2, "title": "Why it's linear"}, {"t": 169.9, "title": "In the lab"}, {"t": 184.1, "title": "Common slips"}, {"t": 199.2, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

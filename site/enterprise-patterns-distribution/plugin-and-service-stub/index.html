@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 18 · Base Patterns</p>
       <h1>Plugin and Service Stub</h1>
       <p class="lesson-lede">Choose an interface&#x27;s implementation in one place at configuration time, and give the tests a small, fast stand-in for a service they should not depend on.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:27</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:58</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-distribution--plugin-and-service-stub">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The two patterns first, then the count</h2><div class="prose reading"><p>&ldquo;Use Service Stub whenever you find that dependence on a particular service is hindering your development and testing.&rdquo; The words are David Rice's, in his Service Stub, one of Chapter 18's Base Patterns. This lesson reads it with Plugin, which Rice wrote with Matt Foemmel, both as patterns, tools to look up and use, because each needs the other: a stub is no use unless something chooses it for the tests and the real service for production.</p><p>Plugin starts from Separated Interface, where code running in several environments needs a different implementation in each: files on a local disk for unit tests and a shared document store in production, say. The usual answer is a factory method with a conditional on the environment, and once there are a few such factories, Rice and Foemmel say, you have a mess: a new deployment configuration means editing conditionals in several factories, rebuilding and redeploying. The configuration belongs in one place, and changing it should not mean building again.</p><p>So the Plugin factory states its linking instructions at a single, external point, such as a text file mapping each interface to an implementation, and links them at run time. It works best with reflection, because the factory can then build an implementation without depending on it at compile time. Without reflection a central point of configuration is still worth having, with a conditional in the factory for each implementation, and the authors suggest putting that factory in its own package so that layer dependencies can still be checked. Use it whenever behaviour needs different implementations in different runtime environments.</p><p>Service Stub starts from the services an enterprise system leans on and does not control, such as credit scoring and pricing engines. Their features arrive unpredictably, and being remote they can be slow and unreliable. Developers wait, or hack around them, and worse, tests cannot run, which Rice says breaks the development process. A stand-in that runs locally, fast and in memory fixes that.</p><p>The steps are the two earlier patterns. Reach the service through a Gateway, and make the Gateway a Separated Interface, not a class, so that one implementation calls the real service and another is the stub. Load the right one with a Plugin. Then keep the stub as simple as possible, a few lines, since a complicated stub defeats the point; a stub that tests can configure may need a setup method on the interface, which Rice accepts for the sake of the tests. He notes that many practitioners of Extreme Programming call this a Mock Object, and that he kept Service Stub because the name is older.</p><pre class="codeblock" data-say="line 1, comment, The interface the signup depends on, and a stub for its tests.. line 2, interface address check. line 3, boolean deliverable of string postcode. line 5, class address check stub implements address check. line 6, public boolean deliverable of string postcode. line 7, return not postcode dot starts with of ZZ. line 11, comment, The plugin one switch on the environment, read once at startup.. line 12, class address checks. line 13, static address check for environment of string environment. line 14, switch environment. line 15, case test, return new address check stub. line 16, case live, return new post office check. line 17, default, throw new illegal argument exception of environment" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// The interface the signup depends on, and a stub for its tests.</span>
@@ -2533,6 +2559,55 @@ a stub tests the caller, not the service</div><figcaption>Plugin and Service Stu
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-distribution/plugin-and-service-stub/", "videos": {"long": {"chapters": [{"t": 0, "title": "The problem"}, {"t": 19.4, "title": "Plugin"}, {"t": 60.9, "title": "Service Stub"}, {"t": 108.1, "title": "The code"}, {"t": 139.9, "title": "Count the reach"}, {"t": 191.4, "title": "Where people slip"}, {"t": 207.7, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

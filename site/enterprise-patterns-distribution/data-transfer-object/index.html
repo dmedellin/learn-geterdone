@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 15 · Distribution Patterns</p>
       <h1>Data Transfer Object</h1>
       <p class="lesson-lede">An object with no domain behaviour that carries everything one call needs across a process boundary, built from the domain by an assembler.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:26</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:50</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-distribution--data-transfer-object">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The pattern first, then the count</h2><div class="prose reading"><p>&ldquo;Due to the latency costs of remote calls, its better to err on the side of sending too much data than have to make multiple calls.&rdquo; The sentence is from How It Works in Chapter 15's Data Transfer Object, and it is the pattern's argument in one line. A Remote Facade needs coarse methods; this lesson reads the coarse object those methods take and return, as a pattern, a tool to look up and use.</p><p>Each call to a remote interface is expensive, so each call has to carry more data. Many parameters would do it for an update, awkwardly, but Java returns only one value. So the pattern gathers everything the call needs into one object. It must be serializable to cross the connection, and an assembler on the server usually moves data between it and the domain objects. Fowler admits it is the kind of object you were brought up not to write, a bag of fields and accessors, whose whole value is that it moves many pieces of information in one call.</p><p>What goes in it is decided by the client, not the domain. A transfer object usually carries more than the remote object asked for, data from the order, the customer, the lines and the delivery, everything the client will want for a while. Domain objects themselves usually cannot be sent: they are tied into a web of references that is hard to serialize, and you would not want the domain classes on the client. So the fields are primitives, strings, dates and other transfer objects, arranged as a simple hierarchy. Transfer objects are often shaped for one web page or screen; whether to have one for a whole interaction or one per request, and one for request and response or two, Fowler says has no blanket rule. A Record Set is the transfer object for a SQL database, and suits Table Module.</p><p>Serializing the Data Transfer Object weighs the forms. Use the platform's built-in serialization when there is one. Text forms such as XML are easy to read and to generate, but need more bandwidth for the same data, XML especially, and can be markedly slower. A direct binary form is fragile: a change as small as adding an optional field can break an out-of-date client, where XML, or a binary form written through a dictionary, can be made to tolerate it. Chapter 6, Session State, gives the book's illustration of the size: one application's session data, sent as XML, came to about a megabyte, which one of Fowler's team likened to three Shakespeare plays.</p><p>Assembling a Data Transfer Object from Domain Objects keeps the two apart. The transfer object is deployed on both sides of the wire, so it must not depend on the domain; and the domain should not depend on it, because its shape changes with the interface. A separate assembler builds one from the other. When to Use It is brief: whenever several items of data must cross between two processes in one call, and in particular to hide an XML document behind an explicit interface. One naming note: much of the J2EE world called this pattern a value object, which in this book is something else, the small immutable object read in the Value Object lesson of the second course.</p><pre class="codeblock" data-say="line 1, comment, Everything the order screen shows, in one serializable bundle.. line 2, class order dto implements serializable. line 3, long id. line 4, string customer name. line 5, string status. line 6, long total cents. line 7, list of string line summaries is set to new array list of string" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// Everything the order screen shows, in one serializable bundle.</span>
@@ -2487,6 +2513,55 @@ extra bytes against saved round trips</div><figcaption>Data Transfer Object in s
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-distribution/data-transfer-object/", "videos": {"long": {"chapters": [{"t": 0, "title": "The argument"}, {"t": 17.8, "title": "The bag of fields"}, {"t": 98.3, "title": "Count it"}, {"t": 133.7, "title": "The encoding"}, {"t": 176.1, "title": "Where people slip"}, {"t": 193.6, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

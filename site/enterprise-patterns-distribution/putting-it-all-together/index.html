@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 8 · Putting It All Together</p>
       <h1>Putting It All Together</h1>
       <p class="lesson-lede">Fowler&#x27;s summary of the book: the domain-logic choice first, the data source and presentation it leads to, the platforms of 2002, and the other layering schemes mapped onto the patterns.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:27</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:24</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-distribution--putting-it-all-together">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the count</h2><div class="prose reading"><p>&ldquo;Use this advice to prod your thinking, but don't use it as a replacement for your thinking.&rdquo; Fowler writes that near the start of Chapter 8, Putting It All Together, after borrowing Frodo's warning that the Elves will say both no and yes. He even wonders whether the chapter was needed, since it repeats earlier advice; he keeps it to put the discussion in context, and reminds you that you know your own project far better than he can. Read the chapter in your own copy first.</p><p>He also says your decisions are not cast in stone. Architectural refactoring is hard and its full costs are unknown, but it is possible, and he asks you to consider seriously three practices, even if you dislike the rest of extreme programming: continuous integration, test-driven development and refactoring. They are no panacea, he says, but they make it easier to change your mind. You will need to change it, he adds, unless you are luckier or more skilful than anyone he has met.</p><p>Starting with the Domain Layer repeats Chapter 2, with a second force added. The strongest force is still the complexity of the domain logic, which nobody can yet measure; the second is the difficulty of the connection to the database. Transaction Script is the simplest and is easy to build on a relational database, but it handles complex logic badly and invites duplication. Domain Model handles really complex logic better than anything, Fowler says, but is hard to learn and hard to map to tables. Table Module sits between them and fits a relational database, and tools that work with Record Sets, very well. He calls this the central decision, and lets it shape the rest.</p><p>Down to the Data Source Layer follows each choice. A Transaction Script takes a Row Data Gateway or a Table Data Gateway, with Optimistic Offline Lock when one request loads data for editing and a later one saves it. A Table Module takes a Table Data Gateway. A Domain Model that is fairly simple, the book's illustration is a couple of dozen classes close to the database, can use Active Record; a more complex one needs Data Mapper, ideally with a mapping tool, and then most of the object-relational patterns, Unit of Work above all.</p><p>The Presentation Layer prefers an HTML browser to a rich client where you can get away with it, with Model View Controller underneath, Page Controller for a document-oriented site and Front Controller for complex navigation, and Template View or Transform View as the team's skills decide, with Two Step View for several looks. Then the sentence this course turns on: run everything in one process if you can, and if you cannot, wrap the domain layer in a Remote Facade and talk to the web server with Data Transfer Objects.</p><p>Some Technology-Specific Advice applies all this to Java and .NET, and Fowler dates it himself: he is writing in early 2002, and technologies change faster than patterns. For J2EE he says you do not need Enterprise Java Beans to build a good application, wraps a Domain Model in session beans acting as Remote Facades, and keeps entity beans local, since they need fine-grained interfaces. For .NET, Table Module is the default, and there is no real reason to split web server and domain into separate processes. Stored procedures are an optimisation for clear performance problems, not an architectural principle. Web services are for integrating applications, not for building one: expose parts of an application as Remote Facades, and remember the First Law.</p><p>Other Layering Schemes compares the three layers with five others. The Brown model adds two mediating layers, which Fowler reads as Application Controller and Data Mapper. Core J2EE, after Alur, Crupi and Malks, splits the presentation into the part on the client and the part on the server. Microsoft DNA, after Kirtland, passes record sets up through every layer, which Fowler reads as a Record Set acting as a Data Transfer Object over Table Modules. Marinescu and Nilsson split the domain into a services layer over a domain layer, which is Stafford's Service Layer over a Domain Model; Fowler finds that split occasionally useful, and says designers he respects disagree. Every mediating layer, to him, is an optional extra, added when one of the three gets too complex.</p><pre class="codeblock" data-say="line 1, comment, One request through every layer the service runs the domain. line 2, comment, logic inside a unit of work, and the mappers do the SQL.. line 3, string place order of string cart id throws SQL exception. line 4, unit of work uow is set to new unit of work. line 5, cart cart is set to carts dot find of cart id. line 6, order order is set to cart dot check out. line 7, uow dot mark new of order. line 8, uow dot mark changed of cart. line 9, uow dot commit of mapper. line 10, return Order plus order dot number plus placed" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// One request through every layer: the service runs the domain</span>
@@ -2497,6 +2523,55 @@ advice prods thinking; it is no recipe</div><figcaption>Chapter 8 in five lines<
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-distribution/putting-it-all-together/", "videos": {"long": {"chapters": [{"t": 0, "title": "Advice, not a recipe"}, {"t": 35.9, "title": "Domain first"}, {"t": 105.3, "title": "Dated, by Fowler"}, {"t": 123.5, "title": "Price one request"}, {"t": 194.6, "title": "Other schemes"}, {"t": 216.1, "title": "Where people slip"}, {"t": 233.6, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
