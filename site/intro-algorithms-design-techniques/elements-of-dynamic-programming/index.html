@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 15 · Dynamic Programming</p>
       <h1>Elements of Dynamic Programming</h1>
       <p class="lesson-lede">Dynamic programming needs two things, optimal substructure and overlapping subproblems, and a problem that looks like a shortest path can lack the first, as the longest simple path does.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:25</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:57</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-design-techniques--elements-of-dynamic-programming">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>Two ingredients, one subtlety, and the memo</h2><div class="prose reading"><p>&ldquo;Whenever a problem exhibits optimal substructure, we have a good clue that dynamic programming might apply.&rdquo; The authors choose the words carefully: a clue, and <em>might</em>. Section 15.3 is about the two ingredients an optimization problem needs before dynamic programming is worth trying, and about how to check each one instead of hoping.</p><p>The first ingredient is optimal substructure, and the authors describe the pattern you will find yourself following to discover it. Show that a solution consists of a choice, a first piece or a split point, that leaves subproblems. Suppose you are handed the choice an optimal solution makes, without worrying yet how to find it. Work out which subproblems follow and how to describe their space. Then prove, by the cut-and-paste argument, that the parts of an optimal solution that solve those subproblems must be optimal for them.</p><p>Keep the subproblem space as simple as possible and widen it only when forced. For rod cutting, one length per subproblem was enough. For the matrix chain, subproblems of the form <span class="math" data-say="A sub 1 and so on A sub j">A₁⋯Aⱼ</span> are not: a split leaves a suffix <span class="math" data-say="A sub k plus 1 and so on A sub j">Aₖ₊₁⋯Aⱼ</span> that does not start at 1, so both ends must vary. Problems also differ in how many subproblems an optimal solution uses and how many choices are tried for each, and informally the running time is the product of the number of subproblems and the choices per subproblem: <span class="math" data-say="theta of n">Θ(n)</span> subproblems with n choices for rod cutting, <span class="math" data-say="theta of n squared">Θ(n²)</span> with <span class="math" data-say="n minus 1">n − 1</span> for the chain. The subproblem graph tells the same story with vertices and arcs.</p><p>The authors set greedy algorithms against this in a paragraph. Both rely on optimal substructure, but dynamic programming solves the subproblems first and then chooses with their answers in hand, while a greedy algorithm makes the choice that looks best now and solves only the one subproblem left. That it sometimes works is Chapter 16's subject.</p><p>Then the subtlety. Unweighted shortest paths have optimal substructure: if a shortest path from u to v passes through w, its two parts are shortest paths from u to w and from w to v, or one could be replaced by a shorter one. The longest simple path, the path with the most arcs and no repeated vertex, looks just as decomposable, and is not. Here is a small directed graph of this lesson's own, four vertices and six arcs, none of them two-way.</p><div class="mathblock" data-say="arcs, u to v, u to w, v to w, w to x, x to u, x to v. longest simple path u to v, u to w to x to v, 3 arcs, the only one. its prefix u goes to w has 1 arc, longest u to w, u to v to w, 2 arcs. its suffix w goes to x goes to v, 2 arcs, longest w to v, w to x to u to v, 3 arcs. splice the two longest pieces, u to v to w to x to u to v, repeats u and v" tabindex="0" role="region" aria-label="Mathematical notation">arcs:  u→v   u→w   v→w   w→x   x→u   x→v
@@ -3769,6 +3795,55 @@ memoize: top-down, still each once</div><figcaption>Section 15.3 in six lines</f
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-design-techniques/elements-of-dynamic-programming/", "videos": {"long": {"chapters": [{"t": 0, "title": "A clue, not a guarantee"}, {"t": 18.7, "title": "Optimal substructure"}, {"t": 63.9, "title": "A problem that fails"}, {"t": 119.6, "title": "Overlapping subproblems"}, {"t": 157.4, "title": "Counting the memo"}, {"t": 192.1, "title": "Common slips"}, {"t": 210.2, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

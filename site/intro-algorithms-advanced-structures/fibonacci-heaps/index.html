@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 19 · Fibonacci Heaps</p>
       <h1>Fibonacci Heaps</h1>
       <p class="lesson-lede">A Fibonacci heap inserts and unites in constant time by only adding roots to a list, and pays for the delay when the minimum is extracted, with a potential that charges one unit for every root waiting to be tidied.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:27</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:55</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-advanced-structures--fibonacci-heaps">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the count</h2><div class="prose reading"><p>&ldquo;The mergeable-heap operations on Fibonacci heaps delay work as long as possible.&rdquo; That sentence opens Section 19.2, and the whole chapter is an account of what the delay buys and who pays for it. This lesson reads the chapter opening and sections 19.1 and 19.2: the operations a mergeable heap supports, the trees and lists a Fibonacci heap is made of, the potential function, and the three operations that leave all the work to the fourth.</p><p>The chapter opens with a comparison. A binary heap, the structure of Chapter 6, inserts, extracts and decreases keys in <span class="math" data-say="theta of log base 2 of n">Θ(lg n)</span> worst-case time, but uniting two of them means concatenating the arrays and rebuilding, <span class="math" data-say="theta of n">Θ(n)</span>. A Fibonacci heap inserts, unites and decreases a key in <span class="math" data-say="theta of 1">Θ(1)</span> amortized time, and extracts or deletes in <span class="math" data-say="big O of log base 2 of n">O(lg n)</span> amortized. The authors name two cautions of their own. These are amortized bounds, not per-operation ones; and the constant factors and the programming effort make the structure, in their words, &ldquo;predominantly of theoretical interest.&rdquo; Its appeal is greatest where extractions are few beside the other operations, as in graph algorithms that may decrease a key once per edge (Chapters 23 and 24).</p><div class="defbox"><span class="label">Definition &middot; Fibonacci heap</span><p>A collection of rooted trees, each obeying the min-heap property, whose roots form a circular, doubly linked root list. Each node keeps a parent pointer, a pointer to one child, its siblings in a circular child list, its degree (the number of children) and a boolean mark. The heap keeps H.min, the root with the least key, and H.n, the number of nodes. Siblings and roots may appear in any order.</p></div><p>Section 19.1 sets up the analysis. With <span class="math" data-say="t of H">t(H)</span> trees in the root list and <span class="math" data-say="m of H">m(H)</span> marked nodes, the potential is <span class="math" data-say="t of H plus 2 times m of H">t(H) + 2m(H)</span>; the marks play no part until the next lesson, and here every mark is false. The analysis also needs a bound <span class="math" data-say="D of n">D(n)</span> on the largest degree a node can have in a heap of n nodes. When only the mergeable-heap operations are used, <span class="math" data-say="D of n is at most the floor of log base 2 of n">D(n) ≤ ⌊lg n⌋</span> (Problem 19-2 asks for the proof); the next lesson shows <span class="math" data-say="D of n equals big O of log base 2 of n">D(n) = O(lg n)</span> in general.</p><p>Section 19.2's first three operations are short. FIB-HEAP-INSERT makes the new node a one-node tree, adds it to the root list beside H.min, and updates H.min if the new key is smaller; t rises by one, so the amortized cost is the constant actual cost plus 1. Finding the minimum reads H.min and changes nothing. FIB-HEAP-UNION splices two root lists and keeps the smaller minimum; the trees and marks of the result are those of the two heaps together, so the potential does not change at all. None of the three ever looks at a tree's shape.</p><p>FIB-HEAP-EXTRACT-MIN is where the delayed work is done. It moves every child of the minimum node z into the root list, removes z, and calls CONSOLIDATE, which takes the roots one at a time and keeps an array A indexed by degree. When a root x arrives and <span class="math" data-say="A at d">A[d]</span> already holds a root y of the same degree d, the two are linked: FIB-HEAP-LINK makes the one with the larger key a child of the other, clears its mark, and raises the survivor's degree to <span class="math" data-say="d plus 1">d + 1</span>, and the step repeats at the new degree. The authors prove the inner loop with an invariant, that at the start of each iteration d is x's degree. At the end at most one root of each degree is left, and the root list is rebuilt from A.</p><div class="thm"><span class="label">Theorem &middot; Extraction is O(D(n)) amortized</span><p>The actual cost is <span class="math" data-say="big O of D of n plus t of H">O(D(n) + t(H))</span>: at most D(n) children are moved, and CONSOLIDATE handles at most <span class="math" data-say="D of n plus t of H minus 1">D(n) + t(H) − 1</span> roots, each link removing one. Afterwards at most <span class="math" data-say="D of n plus 1">D(n) + 1</span> roots remain and no node has been marked, so the potential falls from <span class="math" data-say="t of H plus 2 times m of H">t(H) + 2m(H)</span> to at most <span class="math" data-say="D of n plus 1 plus 2 times m of H">D(n) + 1 + 2m(H)</span>. Scaling the unit of potential to cover the constant in <span class="math" data-say="big O of t of H">O(t(H))</span>, the amortized cost is <span class="math" data-say="big O of D of n">O(D(n))</span>.</p></div><p>The lab does not scale the unit: it charges one step for the minimum, one for each child moved, and one for each root CONSOLIDATE takes, and one unit of potential for each root. On those terms the sum can be done exactly. With c children and t roots before and <span data-say="t prime">t′</span> after, the actual cost is <span class="math" data-say="1 plus c plus t minus 1 plus c">1 + c + (t − 1 + c)</span> and the potential changes by <span class="math" data-say="t prime minus t">t′ − t</span> when no node is marked, so the amortized cost is <span class="math" data-say="2 c plus t prime">2c + t′</span>: the children counted twice and the surviving roots once, both bounded by the degree bound, and the t roots that were waiting cost nothing net.</p></div></div>
@@ -2592,6 +2618,55 @@ extraction is O(D(n)) amortized</div><figcaption>Sections 19.1 and 19.2 in six l
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-advanced-structures/fibonacci-heaps/", "videos": {"long": {"chapters": [{"t": 0, "title": "The bargain"}, {"t": 19.7, "title": "Why bother"}, {"t": 55.9, "title": "What it's made of"}, {"t": 84.7, "title": "Three lazy operations"}, {"t": 111.4, "title": "Extract-min does the work"}, {"t": 141.9, "title": "The numbers"}, {"t": 191.2, "title": "Where people slip"}, {"t": 211.1, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
