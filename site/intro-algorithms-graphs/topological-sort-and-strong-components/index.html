@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 22 · Elementary Graph Algorithms</p>
       <h1>Topological Sort and Strongly Connected Components</h1>
       <p class="lesson-lede">Sort a dag by decreasing finish time, then use the same order on the reversed graph to peel any digraph into its strongly connected components.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:46</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-graphs--topological-sort-and-strong-components">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The sections&#x27; argument first, then the two passes</h2><div class="prose reading"><p>&ldquo;We now consider a classic application of depth-first search: decomposing a directed graph into its strongly connected components.&rdquo; That sentence opens Section 22.5, but Section 22.4 has already shown the first application. Both rest on one observation about the finish times from the lesson before: along an arc that is not a back arc, the tail finishes after the head.</p><p>Section 22.4 starts from a dag, a directed graph with no cycle, and asks for a linear order of its vertices with every arc pointing forward. Such orders model precedence: tasks before the tasks that need them. The authors' TOPOLOGICAL-SORT is three lines of prose in effect: run DFS, and as each vertex finishes put it at the front of a list. The list then holds the vertices in decreasing finish time. Depth-first search costs <span data-say="theta of the quantity V plus E">Θ(V + E)</span> and each insertion at the front costs O(1), so the sort is <span data-say="theta of the quantity V plus E">Θ(V + E)</span>.</p><p>The correctness proof needs Lemma 22.11: a digraph has no cycle exactly when one depth-first search of it finds no back edge. One direction is direct, since a back edge closes a cycle with the tree path it returns to. For the other, take the first vertex of a cycle the search discovers; at that moment the rest of the cycle is a white path from it, so by the white-path theorem the vertex just before it on the cycle becomes its descendant, and the arc back is a back edge. With that, Theorem 22.12 shows that for every arc from <span class="math" data-say="u">u</span> to <span class="math" data-say="v">v</span> in a dag, <span class="math" data-say="v, f is less than u, f">v.f < u.f</span>: when the arc is explored, <span class="math" data-say="v">v</span> cannot be grey, and white or black both finish it before <span class="math" data-say="u">u</span>.</p><p>Section 22.5 drops the requirement that the graph be acyclic. Any digraph splits into strongly connected components, and the authors' procedure STRONGLY-CONNECTED-COMPONENTS finds them with two depth-first searches. The first runs on the graph and records finish times. The second runs on the transpose, with its outer loop taking vertices in decreasing order of those finish times. Each tree of the second forest is one component. Two searches and one transpose: <span data-say="theta of the quantity V plus E">Θ(V + E)</span> in all.</p><p>Why that order? The section extends finish times to sets, writing <span class="math" data-say="f of C">f(C)</span> for the latest finish of any vertex in a component <span class="math" data-say="C">C</span>, and proves Lemma 22.14: if an arc runs from component <span class="math" data-say="C">C</span> to component <span class="math" data-say="C prime">C′</span>, then <span class="math" data-say="f of C is greater than f of C prime">f(C) > f(C′)</span>. So the vertex that finishes last lies in a component with no arcs coming into it from other components: a source of the component graph. In the transpose every arc out of that component points into it instead, so a search started there cannot leave it. Corollary 22.15 carries the argument to every later tree, and Theorem 22.16 completes it by induction on the trees found.</p><p>The lab runs both passes in your browser, checks the components against mutual reachability computed straight from the definition, and draws the condensation, the component graph. It opens on its preset <code>dag</code>, four arcs on four vertices: 4 components of 1 vertex each, as an acyclic graph must give. The preset <code>three</code>, a triangle with a second cycle below it, has 3 components, the largest with 3 vertices, and 2 arcs in the condensation; <code>onebig</code> is a single cycle, 1 component of 4 vertices; <code>sourcefirst</code>, a source component above a sink, has 2 components and reports where the latest finish landed: component 1, with 0 arcs into it.</p></div></div>
@@ -3471,6 +3497,55 @@ latest finish: in a source component</div><figcaption>Sections 22.4 and 22.5 in 
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-graphs/topological-sort-and-strong-components/", "videos": {"long": {"chapters": [{"t": 0, "title": "One observation"}, {"t": 9.0, "title": "Sorting a dag"}, {"t": 58.5, "title": "The lesson's dag"}, {"t": 78.6, "title": "Strong components"}, {"t": 126.8, "title": "Why the order matters"}, {"t": 187.5, "title": "Where people slip"}, {"t": 204.2, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

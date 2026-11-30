@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 20 · van Emde Boas Trees</p>
       <h1>van Emde Boas Trees</h1>
       <p class="lesson-lede">When keys are integers below u, a structure that splits each key into a cluster number and a position, and recurses into a universe of size <span data-say="the square root of u">√u</span> at most once per level, answers every dynamic-set query in O(lg lg u) time.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:26</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:09</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-advanced-structures--van-emde-boas-trees">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the count</h2><div class="prose reading"><p>&ldquo;Clearly, we need to modify the proto-vEB structure to get each operation down to making at most one recursive call.&rdquo; The authors write it at the end of Section 20.2, having built a recursive structure that has exactly the right shape and still runs too slowly, and Section 20.3 is the modification. This lesson reads Chapter 20: why integer keys allow a faster priority queue, the recurrence that sets the target, the structure that misses it, and the tree that meets it.</p><p>The chapter opens with a limit. Binary heaps, red-black trees and Fibonacci heaps all spend <span class="math" data-say="theta of log base 2 of n">Θ(lg n)</span> on some operation, and they must: a structure that only compares keys and could both insert and extract the minimum in <span class="math" data-say="little o of log base 2 of n">o(lg n)</span> time could sort n keys with <span class="math" data-say="little o of n log base 2 of n">o(n lg n)</span> comparisons, which Section 8.1 forbids. Counting sort escaped that bound by using the keys as array indices, and van Emde Boas trees escape it the same way: if the keys are distinct integers from 0 to <span class="math" data-say="u minus 1">u − 1</span>, with u a power of 2, each dynamic-set operation takes <span class="math" data-say="big O of log base 2 of log base 2 of u">O(lg lg u)</span> time in the worst case. From here on n counts the elements and u the universe, and MEMBER replaces SEARCH, since only keys are stored.</p><p>Section 20.1 tries three warm-ups. A bit vector of u bits inserts, deletes and tests membership in constant time, but its minimum and successor may scan <span class="math" data-say="theta of u">Θ(u)</span> bits. A binary tree of bits laid over the vector, each internal bit the logical or of its children, brings every operation to <span class="math" data-say="big O of log base 2 of u">O(lg u)</span>, one walk up and one down. A tree of degree <span class="math" data-say="the square root of u">√u</span> laid over it instead has height 2: a summary of <span class="math" data-say="the square root of u">√u</span> bits, one per cluster, over the clusters themselves, and its queries take <span class="math" data-say="big O of the square root of u">O(√u)</span>. That looks like a step backwards, and the authors say so; but it is the split the rest of the chapter makes recursive.</p><div class="defbox"><span class="label">Definition &middot; high, low and index</span><p>For a universe of size u, <span class="math" data-say="high of x equals the floor of x over the square root of u">high(x) = ⌊x/√u⌋</span> is x's cluster number, the upper half of its <span class="math" data-say="log base 2 of u">lg u</span> bits; <span class="math" data-say="low of x equals x mod the square root of u">low(x) = x mod √u</span> is its position inside the cluster, the lower half; and <span class="math" data-say="index of x and y equals x times the square root of u plus y">index(x, y) = x·√u + y</span> puts them back together, so <span class="math" data-say="x equals index of high of x and low of x">x = index(high(x), low(x))</span>. Inside a cluster or a summary the same functions are taken with that structure's own, smaller u.</p></div><p>Section 20.2 sets the target before building anything. A structure that spends constant time at a level and then recurses once into a universe of <span class="math" data-say="the square root of u">√u</span> obeys <span class="math" data-say="T of u equals T of the square root of u plus big O of 1">T(u) = T(√u) + O(1)</span>, and the change of variables <span class="math" data-say="m equals log base 2 of u">m = lg u</span> gives <span class="math" data-say="S of m equals S of the quantity m over 2, plus big O of 1">S(m) = S(m/2) + O(1)</span>, so <span class="math" data-say="big O of log base 2 of m">O(lg m)</span>, which is <span class="math" data-say="big O of log base 2 of log base 2 of u">O(lg lg u)</span>. The other way to see it: the number of bits in the universe size halves at each level, from <span class="math" data-say="log base 2 of u">lg u</span> down to 1, and halving <span class="math" data-say="log base 2 of u">lg u</span> reaches 1 after <span class="math" data-say="log base 2 of log base 2 of u">lg lg u</span> steps.</p><div class="mathblock" data-say="the levels below a universe of u equals 2 to the power 2 to the power k. u, the square root of u, log base 2 of u, log base 2 of log base 2 of u. a table, shown on the page" tabindex="0" role="region" aria-label="Mathematical notation">the levels below a universe of u = 2^(2^k)
@@ -2604,6 +2630,55 @@ one call that recurses, per level</div><figcaption>Chapter 20 in six lines</figc
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-advanced-structures/van-emde-boas-trees/", "videos": {"long": {"chapters": [{"t": 0, "title": "The limit"}, {"t": 34.3, "title": "Split the key"}, {"t": 61.6, "title": "The target"}, {"t": 91.8, "title": "A near miss"}, {"t": 141.5, "title": "The fix: min and max"}, {"t": 177.7, "title": "The counts"}, {"t": 209.6, "title": "Where people slip"}, {"t": 224.3, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 23 · Minimum Spanning Trees</p>
       <h1>Minimum Spanning Trees: Kruskal and Prim</h1>
       <p class="lesson-lede">Grow a spanning tree one safe edge at a time, where a light edge across any cut that respects the edges so far is always safe.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:22</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:31</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-graphs--minimum-spanning-trees">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the cut</h2><div class="prose reading"><p>&ldquo;The greedy strategy advocates making the choice that is the best at the moment.&rdquo; Chapter 23 of CLRS recalls Chapter 16's greedy strategy on its first page, notes that it does not in general find an optimum, and then proves that for this problem it does. The problem is to connect every vertex of a weighted, connected, undirected graph using edges of least total weight. The cheapest such set has no cycle, so it is a tree that spans the graph, with exactly <span data-say="the size of V, minus 1">|V| − 1</span> edges.</p><p>Section 23.1 states a generic method before either algorithm. Keep a set A of edges with one invariant: A lies inside some minimum spanning tree. Start with A empty, which satisfies it trivially. While A is not yet a spanning tree, find an edge that is safe for A, meaning A plus that edge is still inside some minimum spanning tree, and add it. The loop runs <span data-say="the size of V, minus 1">|V| − 1</span> times, and at every moment A is a forest. Everything depends on finding a safe edge without knowing the tree.</p><p>Theorem 23.1 gives the rule. Take any cut that respects A and any light edge crossing it; that edge is safe for A. The proof is an exchange. Let T be a minimum spanning tree containing A. If T already holds the light edge, done. If not, adding it to T closes a cycle, and that cycle must cross the cut somewhere else, at an edge of T that A cannot contain, since no edge of A crosses. Swap that edge out for the light one: the result is still a spanning tree, and no heavier, so it is minimum too, and it contains A and the light edge.</p><p>Corollary 23.2 is the form both algorithms use: a light edge joining one tree of the forest A to a different tree is safe, taking the cut around that one tree. Exercise 23.1-2 warns against the converse: a safe edge crossing a cut that respects A need not be light for that cut.</p><p>Section 23.2 gives two ways to find such an edge quickly. Kruskal's algorithm sorts all the edges by weight and takes them in order, keeping each edge whose ends lie in different trees of the forest and skipping each edge whose ends are already connected; the authors' MST-KRUSKAL decides that with the disjoint-set forest of Chapter 21, one FIND-SET per end and a UNION per edge kept. Sorting costs O(E lg E), the set operations are cheaper, and since E is less than <span data-say="V squared, log base 2 of E">V², lg E</span> is O(lg V): O(E lg V) in all.</p><p>Prim's algorithm grows a single tree from a root. Each vertex outside the tree carries a key, the weight of its lightest edge to the tree, in a min-priority queue; the procedure MST-PRIM repeatedly extracts the vertex of least key, adds it with that edge, and lowers the keys of its neighbours. With a binary heap the <span data-say="the size of V">|V|</span> extractions and up to <span data-say="the size of E">|E|</span> key decreases cost O(E lg V); with a Fibonacci heap, whose decrease-key is O(1) amortized, O(E + V lg V). Each step adds a light edge across the cut around the tree, so Corollary 23.2 again calls it safe.</p><p>The lab tests the theorem rather than stating it. You type a weighted graph and the set S on one side of a cut; it lists the crossing edges, finds the lightest, enumerates every spanning tree of the graph (it can, up to seven vertices), and reports whether the light edge is in some minimum tree and in every one. It opens on its preset <code>distinct</code>, seven edges with distinct weights: 2 edges cross, 1 minimum tree of weight 17, and the light edge is in every minimum tree. The preset <code>tie</code> has 2 crossing edges tied at the lightest, 2 minimum trees of weight 7; <code>cycle</code> shows a cycle's heaviest edge left out of the 1 minimum tree, of weight 6.</p></div></div>
@@ -3760,6 +3786,55 @@ both O(E lg V) with binary heaps</div><figcaption>Sections 23.1 and 23.2 in seve
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-graphs/minimum-spanning-trees/", "videos": {"long": {"chapters": [{"t": 0, "title": "The problem"}, {"t": 25.5, "title": "A generic method"}, {"t": 76.6, "title": "Two algorithms"}, {"t": 111.1, "title": "Test the theorem"}, {"t": 156.1, "title": "By hand"}, {"t": 173.4, "title": "Where people slip"}, {"t": 191.7, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

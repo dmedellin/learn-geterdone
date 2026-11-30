@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 22 · Elementary Graph Algorithms</p>
       <h1>Depth-First Search</h1>
       <p class="lesson-lede">One walk that goes deeper whenever it can, a clock that ticks twice per vertex, and four classes of edge decided by the times alone.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:25</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:42</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-graphs--depth-first-search">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The section&#x27;s argument first, then the walk</h2><div class="prose reading"><p>&ldquo;The strategy followed by depth-first search is, as its name implies, to search &lsquo;deeper&rsquo; in the graph whenever possible.&rdquo; So Section 22.3 of CLRS opens. Breadth-first search, in the lesson before, spreads out from one source a layer at a time; depth-first search follows one edge after another from the vertex it reached last, and only when that vertex has nothing new to offer does it back up to the vertex it came from. When everything reachable from the first source is done, it starts again from any vertex still untouched, so its result is a forest rather than one tree.</p><p>The authors' procedure, DFS with its recursive helper DFS-VISIT, keeps three colours as breadth-first search does: white for undiscovered, grey for discovered but not finished, black for finished. What it adds is a clock. Each time a vertex turns grey the clock ticks and the vertex records the time as <span class="math" data-say="d">d</span>; each time one turns black the clock ticks again and it records <span class="math" data-say="f">f</span>. Every vertex is discovered once and finished once, so the times run from 1 to <span data-say="2 times the size of V">2|V|</span> and <span class="math" data-say="d is less than f">d < f</span> for every vertex. The section notes that the result depends on the order in which the outer loop tries vertices and the order of each adjacency list, and that any such order serves.</p><p>The running time is an aggregate count, as for breadth-first search. DFS-VISIT is called exactly once per vertex, because the first thing it does is turn its vertex grey and it is only ever called on a white one. Inside the call, the loop over the adjacency list runs once per entry, and the lists hold <span data-say="theta of E">Θ(E)</span> entries in all. Add the <span data-say="theta of V">Θ(V)</span> of the outer loops and the total is <span data-say="theta of the quantity V plus E">Θ(V + E)</span>. The count is exact, not just a bound: one call per vertex, one look per adjacency entry.</p><p>Then the properties. The predecessor subgraph is a forest whose shape mirrors the recursive calls, and a vertex is a descendant of <span class="math" data-say="u">u</span> exactly when it was discovered while <span class="math" data-say="u">u</span> was grey. From that comes the parenthesis theorem: two intervals either do not meet or one contains the other, and containment means descent. The proof is two cases on which vertex was discovered first and whether the second was discovered before the first finished. Corollary 22.8 restates it as a test: <span class="math" data-say="v">v</span> is a proper descendant of <span class="math" data-say="u">u</span> if and only if <span class="math" data-say="u, d is less than v, d is less than v, f is less than u, f">u.d < v.d < v.f < u.f</span>.</p><p>The white-path theorem, Theorem 22.9, says which vertices end up below <span class="math" data-say="u">u</span>: exactly those that, at the moment <span class="math" data-say="u">u</span> is discovered, can be reached from <span class="math" data-say="u">u</span> along a path of vertices that are all still white. Reachability alone is not enough. A path that runs through a grey or black vertex at that moment does not make its far end a descendant, and that is the misconception this lesson's graph is built to break.</p><p>Last, the classification. The four classes are defined from the forest, and the section shows the search can assign them as it goes: when an edge is first explored, a white head makes it a tree edge, a grey head a back edge (the grey vertices are always the chain of open calls, so a grey head is an ancestor), and a black head a forward edge if the tail was discovered first and a cross edge otherwise. For an undirected graph Theorem 22.10 shows that forward and cross edges never occur: every edge is a tree edge or a back edge.</p><p>Now the lab. It runs the walk in your browser, classifies every arc from the two times at its ends, and checks the parenthesis theorem on every pair of vertices. It opens on its own preset <code>dag</code>, five arcs on four vertices: 0 back arcs and 1 forward arc, and with no back arc the graph is acyclic, which the next lesson turns into an algorithm. The preset <code>nested</code>, a five-cycle with an extra arc back to 1, has 2 back arcs and all 10 pairs of intervals nested; <code>diamond</code> has 3 tree arcs, 0 forward and 1 cross, and switching the reading to undirected shows the cross arc become a tree arc.</p></div></div>
@@ -3523,6 +3549,55 @@ running time: Θ(V + E)</div><figcaption>Section 22.3 in seven lines</figcaption
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-graphs/depth-first-search/", "videos": {"long": {"chapters": [{"t": 0, "title": "Deeper whenever possible"}, {"t": 32.8, "title": "A clock"}, {"t": 61.0, "title": "Nesting intervals"}, {"t": 89.8, "title": "Four kinds of edge"}, {"t": 116.0, "title": "The lesson's graph"}, {"t": 159.6, "title": "Graph or walk?"}, {"t": 182.6, "title": "Where people slip"}, {"t": 198.8, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
