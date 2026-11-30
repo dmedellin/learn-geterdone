@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 13 · Red-Black Trees</p>
       <h1>Red-Black Insertion and Deletion</h1>
       <p class="lesson-lede">An insertion adds a red leaf and repairs the one property it can break by recolouring up the tree and at most two rotations; a deletion that removes a black node pushes an extra black up the tree and settles it with at most three rotations.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:25</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:02</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-data-structures--red-black-insertion-and-deletion">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the count</h2><div class="prose reading"><p>RB-INSERT, the authors conclude in Section 13.3, &ldquo;never performs more than two rotations, since the while loop terminates if case 2 or case 3 is executed.&rdquo; The recolouring may climb the whole height of the tree, but the structural change is bounded by a constant. This lesson reads sections 13.3 and 13.4: how insertion and deletion keep the five properties, and what each costs.</p><p>RB-INSERT begins as TREE-INSERT does, with <span class="math" data-say="T, nil">T.nil</span> in place of NIL, hangs the new node z as a leaf with two <span class="math" data-say="T, nil">T.nil</span> children, and colours it red. Red is the safe colour. A black z would add a black node to every path through it and break property 5 at every ancestor; a red z leaves the black counts alone, and properties 1, 3 and 5 still hold. Only two things can go wrong: z is the root, which breaks property 2, or z's parent is red, which breaks property 4. RB-INSERT-FIXUP removes whichever it is.</p><p>The fix-up loops while z's parent is red, and the book proves it with a loop invariant in the three parts of Chapter 2. At the start of each pass z is red, z's parent is black if it is the root, and the only violation is one of the two above. Initially z is the new node, so this holds. At termination z's parent is black, so property 4 holds, and the last line colours the root black, which repairs property 2. Maintenance is the case analysis. Since z's parent is red it is not the root, so the grandparent exists, and it is black.</p><div class="defbox"><span class="label">Definition &middot; The three cases, with z&#x27;s parent a left child</span><p>Case 1, the uncle is red: colour the parent and the uncle black and the grandparent red, and make the grandparent the new z, two levels up. Case 2, the uncle is black and z is a right child: left-rotate at the parent, which turns the situation into case 3 with the roles of z and its parent swapped. Case 3, the uncle is black and z is a left child: colour the parent black and the grandparent red, and right-rotate at the grandparent. The loop then ends. When the parent is a right child, the three mirror cases exchange left and right.</p></div><p>Case 1 keeps property 5 because it moves one black from the grandparent down onto both its children, so every path through the grandparent still passes the same number of blacks; the only new risk is the red grandparent's own parent, which the next pass handles. Cases 2 and 3 keep property 5 because rotations change no colours and case 3's recolouring is matched by its rotation. After case 3 the subtree's top is black, so the loop stops.</p><p>The analysis follows. The descent costs <span class="math" data-say="big O of log base 2 of n">O(lg n)</span> because the tree's height is <span class="math" data-say="big O of log base 2 of n">O(lg n)</span> by Lemma 13.1. Only case 1 repeats the loop, and each time it moves z up two levels, so the loop runs <span class="math" data-say="big O of log base 2 of n">O(lg n)</span> times. Cases 2 and 3 end it, which is the sentence quoted above: at most two rotations per insertion, whatever the tree. In recolourings, case 1 changes three colours and case 3 two, and the final colouring of the root changes one more when the root has turned red.</p><p>Section 13.4 is longer, because deletion can break more. RB-TRANSPLANT is Chapter 12's TRANSPLANT with the sentinel, and RB-DELETE follows TREE-DELETE while tracking three things: the node y that is removed or moved (z itself when z has fewer than two children, z's successor otherwise), y's colour before anything changed, and the node x that takes over y's old position, possibly <span class="math" data-say="T, nil">T.nil</span>. If y was red, nothing breaks: no black count changes, no two reds become adjacent, and y was not the root. If y was black, three properties are at risk: 2 if a red child of y becomes the root, 4 if x and its new parent are both red, and 5 on every path that used to pass through y.</p><p>The book repairs property 5 at once by bookkeeping: x carries an extra black, so the counts are right, and the loop in RB-DELETE-FIXUP moves that extra black up the tree. If x is red-and-black it is simply coloured black; if x reaches the root the extra black is dropped. Otherwise x is a doubly black non-root, and the cases look at x's sibling w. Case 1, w is red: recolour w and the parent and rotate at the parent, which gives x a black sibling and leads to one of the other cases. Case 2, w is black with two black children: colour w red and move the extra black up to the parent. Case 3, w is black with a red child on the near side and a black one on the far side: swap colours and rotate at w, giving case 4. Case 4, w is black with a red child on the far side: recolour and rotate at the parent, and the extra black is gone.</p><p>Only case 2 repeats, and it moves x up one level without rotating, so the loop runs <span class="math" data-say="big O of log base 2 of n">O(lg n)</span> times. Case 1 leads into case 2, 3 or 4; a case 2 reached from case 1 leaves x red-and-black, because the parent was red, so the loop stops; and cases 3 and 4 end it at once. Past the climbing case 2 there are a constant number of recolourings, and the worst path, 1 then 3 then 4, rotates three times. RB-DELETE therefore takes <span class="math" data-say="big O of log base 2 of n">O(lg n)</span> with at most three rotations. Here is one deletion by hand, from the tree the worked example below ends with.</p><div class="mathblock" data-say="delete 10 from 20 B of 10 B 40 B of 30 R 50 R. 10 has no children, y equals 10, black, x equals T, nil. x is doubly black, sibling w equals 40, black. w&#x27;s far child 50 is red, case 4. 50 black, rotate left at 20, x equals root. result, 40 B of 20 B of the quantity negative 30 R, 50 B, bh 2" tabindex="0" role="region" aria-label="Mathematical notation">delete 10 from 20B(10B 40B(30R 50R))
@@ -2524,6 +2550,55 @@ deletion: O(lg n), at most 3 rotations</div><figcaption>Sections 13.3 and 13.4 i
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-data-structures/red-black-insertion-and-deletion/", "videos": {"long": {"chapters": [{"t": 0, "title": "Keeping the rules"}, {"t": 13.9, "title": "Insert red"}, {"t": 46.2, "title": "Three cases"}, {"t": 102.0, "title": "In the lab"}, {"t": 133.0, "title": "Deletion"}, {"t": 202.3, "title": "Common slips"}, {"t": 219.0, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

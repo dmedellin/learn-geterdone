@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 11 · Hash Tables</p>
       <h1>Hash Functions and Universal Hashing</h1>
       <p class="lesson-lede">The division and multiplication methods are fast heuristics that some keys defeat; drawing the function at random from a universal family makes any two keys collide with probability at most 1/m, whatever the keys are.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:48</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-data-structures--hash-functions">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the count</h2><div class="prose reading"><p>&ldquo;Any fixed hash function is vulnerable to such terrible worst-case behavior.&rdquo; The authors write it in Section 11.3.3, of an adversary who knows the function and picks n keys for one slot, and it is the turn the section takes: two heuristics that work well on ordinary keys, and then a method whose guarantee does not depend on the keys at all. This lesson reads Section 11.3.</p><p>A good hash function would satisfy simple uniform hashing, but the section begins by admitting that this can rarely be checked: the distribution of the keys is usually unknown, and the keys may not be independent. What can be done is to make the hash depend on the key in a way unlikely to line up with patterns in the data, such as programs that use identifiers differing in one letter. The functions all take natural numbers, so a string is first read as a number, its characters as the digits of a large radix.</p><p>Section 11.3.1's division method takes the remainder <span class="math" data-say="k mod m">k mod m</span>. Its weakness is the modulus. If m is <span class="math" data-say="2 to the power p">2ᵖ</span>, the remainder is the lowest p bits of k and the higher bits are ignored, so keys that agree in their low bits all collide; the authors warn against <span class="math" data-say="2 to the power p minus 1">2ᵖ − 1</span> for strings too, since permuting the characters leaves the hash unchanged (Exercise 11.3-3). Their advice is a prime not near a power of 2, chosen from the number of slots the expected load calls for.</p><p>Section 11.3.2's multiplication method multiplies k by a constant A between 0 and 1, keeps the fractional part, multiplies by m and takes the floor. On a machine with w-bit words, A is taken as <span class="math" data-say="s over 2 to the power w">s/2ʷ</span> for a w-bit integer s; the product <span class="math" data-say="k times s">k·s</span> is two words, and the hash is the top p bits of the lower word when m is <span class="math" data-say="2 to the power p">2ᵖ</span>. Any A works, some better than others, and the authors report Knuth's suggestion of <span class="math" data-say="the quantity the square root of 5 minus 1, over 2 is approximately 0.618">(√5 − 1)/2 ≈ 0.618</span>, the fractional part of the golden ratio.</p><p>Both methods are fixed functions, and Section 11.3.3, starred in the book, starts from the adversary in the quotation. Its answer is the one quicksort used in Chapter 7: randomize. At the start of execution, pick the function by chance from a family designed for the purpose, independently of the keys that will be stored. Then no particular set of keys is bad every time; a bad outcome needs an unlucky draw of the function, and its probability is the same for every set of keys of the same size.</p><div class="thm"><span class="label">Theorem &middot; Theorem 11.3 and Corollary 11.4</span><p>If h is drawn from a universal family and n keys are chained in m slots, a key not in the table hashes to a list of expected length at most <span data-say="alpha">α</span>, and a key in the table lies in a list of expected length at most <span data-say="1 plus alpha">1 + α</span>. So any sequence of n insertions, searches and deletions containing <span class="math" data-say="big O of m">O(m)</span> insertions takes <span class="math" data-say="theta of n">Θ(n)</span> expected time. The expectation is over the choice of h; nothing is assumed about the keys.</p></div><p>The proof is the indicator method of Chapter 5. For a stored key k, add an indicator for each other key l that lands in k's slot; each has expectation at most 1/m by the definition, and linearity of expectation turns the sum into at most <span class="math" data-say="the quantity n minus 1, over m">(n − 1)/m</span> other keys, or n/m for a key not stored. The corollary adds this up over the operations, with <span data-say="alpha">α</span> kept <span class="math" data-say="big O of 1">O(1)</span> by the limit on insertions.</p><div class="defbox"><span class="label">Definition &middot; The family of Section 11.3.3</span><p>Choose a prime p larger than every key. For a in 1 to p − 1 and b in 0 to p − 1, let <span class="math" data-say="h sub ab of k equals A k plus b mod p mod m">h_ab(k) = ((ak + b) mod p) mod m</span>. The family has <span class="math" data-say="p times the quantity p minus 1">p·(p − 1)</span> functions, and Theorem 11.5 proves it universal.</p></div><p>The proof of Theorem 11.5 is a counting argument worth having by heart. Fix keys <span data-say="k is not equal to l">k ≠ l</span> and write r and s for <span class="math" data-say="A k plus b mod p">(ak + b) mod p</span> and <span class="math" data-say="A l plus b mod p">(al + b) mod p</span>. Because p is prime and a is not <span data-say="0, r is not equal to s">0, r ≠ s</span>, and each pair (a, b) gives a different pair (r, s): the map is one-to-one from the <span class="math" data-say="p times the quantity p minus 1">p·(p − 1)</span> choices of (a, b) onto the <span class="math" data-say="p times the quantity p minus 1">p·(p − 1)</span> ordered pairs of distinct residues. So k and l collide for exactly as many functions as there are pairs <span data-say="r is not equal to s">r ≠ s</span> with <span class="math" data-say="r is congruent to s mod m">r ≡ s (mod m)</span>, and for each r at most <span class="math" data-say="the quantity p minus 1, over m">(p − 1)/m</span> values of s qualify. The count depends on p and m and not on k and l.</p><p>Now the lab, the one from the Algorithms Subject's lesson Universal Hashing, where the family is practised further. Choose p, m and two keys x and y; the lab enumerates every (a, b), draws one cell per function, red where the pair collides, and prints the number of functions, the colliding ones, the exact rate, the bound 1/m and whether the rate is within it. A last tile picks two keys that <span class="math" data-say="k mod m">k mod m</span> sends to the same slot, the adversary's move against one fixed function, which collide with probability 1. The worked example <code>p11-m4</code>, the pair 3 and 7, gives 20 of 110 functions, the rate 2/11 against 1/4; <code>p7-m3</code>, the pair 1 and 4, gives 10 of 42, or 5/21 against 1/3; <code>p13-m5</code>, the pair 2 and 9, gives 22 of 156, or 11/78 against 1/5.</p></div></div>
@@ -3182,6 +3208,55 @@ h(k) = ((ak + b) mod p) mod m</div><figcaption>Section 11.3 in six lines</figcap
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-data-structures/hash-functions/", "videos": {"long": {"chapters": [{"t": 0, "title": "What makes a hash good"}, {"t": 27.4, "title": "The division method"}, {"t": 54.2, "title": "The multiplication method"}, {"t": 83.3, "title": "The adversary"}, {"t": 116.8, "title": "Universal families"}, {"t": 186.1, "title": "Common slips"}, {"t": 204.1, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

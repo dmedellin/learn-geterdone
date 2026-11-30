@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 11 · Hash Tables</p>
       <h1>Direct Addressing and Hashing with Chaining</h1>
       <p class="lesson-lede">A hash table computes where a key belongs instead of searching for it, keeps the keys that collide in short lists, and searches in <span data-say="theta of the quantity 1 plus alpha">Θ(1 + α)</span> expected time when keys hash uniformly.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:26</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:50</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-data-structures--hash-tables">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the count</h2><div class="prose reading"><p>&ldquo;The bottom line is that hashing is an extremely effective and practical technique.&rdquo; The authors say it at the opening of Chapter 11, and qualify it at once: the constant time is an average, and in the worst case a search takes as long as in a linked list. This lesson reads the opening and sections 11.1 and 11.2: the table that needs no hashing, the table that does, and the argument that puts the average at <span class="math" data-say="theta of the quantity 1 plus alpha">Θ(1 + α)</span>.</p><p>Section 11.1 begins where hashing is unnecessary. If keys come from a universe <span class="math" data-say="U equals the set 0, 1, and so on, m minus 1">U = {0, 1, …, m − 1}</span> and m is modest, an array with one slot per key does everything: DIRECT-ADDRESS-SEARCH, INSERT and DELETE each touch one slot in <span class="math" data-say="big O of 1">O(1)</span>. The trouble is size. The table needs a slot for every key that <em>could</em> occur, and when the universe is large and the set of keys actually stored is small, almost all of it is empty. A hash table keeps the storage at <span class="math" data-say="theta of the size of K">Θ(|K|)</span> for the stored keys K, and gives up the worst-case <span class="math" data-say="big O of 1">O(1)</span> for an average one.</p><p>Section 11.2 makes the trade. A hash function maps the universe onto slots 0 to m − 1, and the element with key k goes to slot <span class="math" data-say="h of k">h(k)</span>. Because the universe is larger than m, two keys can share a slot, and the chapter's first remedy is <em>chaining</em>: each slot holds a linked list of the elements that hash there. CHAINED-HASH-INSERT puts a new element at the head of its list in <span class="math" data-say="big O of 1">O(1)</span>, assuming it is not already present. CHAINED-HASH-SEARCH walks one list, so its cost is that list's length. CHAINED-HASH-DELETE splices the element out in <span class="math" data-say="big O of 1">O(1)</span> when the lists are doubly linked and it is handed the element, the distinction the last lesson drew.</p><div class="defbox"><span class="label">Definition &middot; Load factor</span><p>For a table of m slots holding n elements, <span class="math" data-say="alpha equals n over m">α = n/m</span>, the average number of elements per chain. It can be below, equal to or above 1 under chaining. Every average in the section is a function of <span data-say="alpha">α</span>.</p></div><p>The worst case is plain: if all n keys hash to one slot, the table is one list of length n and a search costs <span class="math" data-say="theta of n">Θ(n)</span>, plus the hashing. Hashing is useful only because of the average, and the average depends on how evenly the function spreads the keys. The authors take the simple uniform hashing assumption, under which each chain's expected length is exactly <span data-say="alpha">α</span>, and assume the hash itself costs <span class="math" data-say="big O of 1">O(1)</span>.</p><div class="thm"><span class="label">Theorem &middot; Theorems 11.1 and 11.2</span><p>Under chaining and simple uniform hashing, an unsuccessful search and a successful search each take <span class="math" data-say="theta of the quantity 1 plus alpha">Θ(1 + α)</span> time on average. An unsuccessful search examines every element of one chain, <span data-say="alpha">α</span> on average. A successful search for an element chosen uniformly from the n stored examines <span class="math" data-say="1 plus the quantity n minus 1, over 2 m">1 + (n − 1)/(2m)</span> elements on average, which is <span class="math" data-say="1 plus alpha over 2 minus alpha over 2 n">1 + α/2 − α/(2n)</span>.</p></div><p>The successful case is the interesting proof. New elements go to the head of their list, so the elements a search passes before reaching x are exactly those inserted into x's slot after x. For the i-th and j-th keys inserted, an indicator variable records whether they share a slot, with expectation 1/m. Averaging one plus the later collisions over all n elements gives <span class="math" data-say="1 plus the quantity 1 over the quantity n times m, times the sum of n minus i">1 + (1/(n·m)) · Σ (n − i)</span>, and the sum of n − i for i from 1 to n is <span class="math" data-say="n times the quantity n minus 1, over 2">n·(n − 1)/2</span> (Appendix A). The 1 is the element itself; the rest is half of the other keys' share of its slot. The consequence the section draws: if the table grows with the keys, so that n is <span class="math" data-say="big O of m">O(m)</span>, then <span data-say="alpha">α</span> is <span class="math" data-say="big O of 1">O(1)</span> and every dictionary operation runs in constant time on average.</p><p>Now the lab, which hashes keys into chains and runs every search. It is the lab of the Algorithms Subject's lesson Hashing with Chaining, where the same table is practised further. You set m, the hash rule, and the keys: drawn from a seeded stream, multiples of m, a run of consecutive numbers, or your own. The tiles are the load factor; the expected elements examined in an unsuccessful search, which is <span data-say="alpha">α</span>; an expected successful cost; the measured mean, found by searching for every stored key and counting the elements examined; the longest chain; and the empty slots. The lab adds each key at the end of its chain rather than the front, which leaves the total over a chain, and so the mean, unchanged.</p></div></div>
@@ -3222,6 +3248,55 @@ expected: Θ(1 + α), if keys hash uniformly</div><figcaption>Sections 11.1 and 
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-data-structures/hash-tables/", "videos": {"long": {"chapters": [{"t": 0, "title": "Compute, don't search"}, {"t": 21.1, "title": "Direct addressing"}, {"t": 41.6, "title": "Hashing"}, {"t": 96.0, "title": "The average"}, {"t": 155.1, "title": "In the lab"}, {"t": 184.9, "title": "Common slips"}, {"t": 198.7, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

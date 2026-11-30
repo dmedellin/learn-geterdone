@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 8 · Sorting in Linear Time</p>
       <h1>Radix Sort and Bucket Sort</h1>
       <p class="lesson-lede">Radix sort sorts multi-digit keys one digit at a time, least significant first, with a stable sort for each digit; bucket sort spreads keys from [0, 1) over n buckets and is linear on average when they are uniform.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:23</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:59</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-sorting--radix-sort-and-bucket-sort">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the count</h2><div class="prose reading"><p>&ldquo;Radix sort is the algorithm used by the card-sorting machines you now find only in computer museums.&rdquo; Section 8.3 starts from those machines, which dropped each punched card into one of several bins by the hole in one column, and asks how to sort a deck on many columns with them. This lesson reads sections 8.3 and 8.4: radix sort, which is counting sort applied digit by digit, and bucket sort, which is linear on average under an assumption about the input.</p><p>The intuitive method sorts on the most significant digit first and then sorts each bin separately, which leaves an operator with many piles to track. Radix sort does the opposite. It sorts the whole deck on the least significant digit, gathers it in order, then sorts the whole deck again on the next digit, and so on: d passes for d-digit keys, with no piles set aside. The authors insist on one condition, that each pass be stable. After the pass on a digit, keys that agree on it stay in the order the earlier passes gave them, and that order is correct on the less significant digits.</p><div class="thm"><span class="label">Theorem &middot; Lemma 8.3, in short</span><p>Given n d-digit keys in which each digit takes up to k values, radix sort with a stable <span class="math" data-say="theta of the quantity n plus k">Θ(n + k)</span> sort for each digit, counting sort for instance, sorts them in <span class="math" data-say="theta of d times the quantity n plus k">Θ(d·(n + k))</span> time.</p></div><p>Correctness is an induction on the digits sorted so far, and the authors leave its details to Exercise 8.3-3: two keys that differ in the current digit are put in order by this pass, and two keys that agree on it are left in the order the previous passes produced, which is right by the induction hypothesis, only because the pass is stable.</p><p>The digit is a choice, and Lemma 8.4 makes it. Take n keys of b bits and read them r bits at a time: <span class="math" data-say="the ceiling of b over r">⌈b/r⌉</span> digits, each with <span class="math" data-say="2 to the power r">2ʳ</span> values, so <span class="math" data-say="theta of b over r, times the quantity n plus 2 to the power r">Θ((b/r)·(n + 2ʳ))</span> time. Small r means many cheap passes; large r means few passes, each paying for a counter array of <span class="math" data-say="2 to the power r">2ʳ</span>. When b is at least <span class="math" data-say="the floor of log base 2 of n">⌊lg n⌋</span>, choosing <span class="math" data-say="r equals the floor of log base 2 of n">r = ⌊lg n⌋</span> gives <span class="math" data-say="theta of the quantity b n over log base 2 of n">Θ(bn/lg n)</span>, which is best to within a constant factor; when b is smaller, one pass with <span class="math" data-say="r equals b">r = b</span> is linear. The authors add a caution: fewer passes need not mean a faster sort, since quicksort often uses hardware caches better, and radix sort built on counting sort does not sort in place.</p><div class="mathblock" data-say="the trade-off of Lemma 8.4, n equals 1024 keys of b equals 30 bits. r, passes the ceiling of 30 over r, n plus 2 to the power r, work. a table, shown on the page" tabindex="0" role="region" aria-label="Mathematical notation">the trade-off of Lemma 8.4, n = 1024 keys of b = 30 bits
@@ -3840,6 +3866,55 @@ uniform keys: expected Θ(n)</div><figcaption>Sections 8.3 and 8.4 in six lines<
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-sorting/radix-sort-and-bucket-sort/", "videos": {"long": {"chapters": [{"t": 0, "title": "Museum machines"}, {"t": 31.0, "title": "Least significant first"}, {"t": 65.4, "title": "Why each pass must be stable"}, {"t": 106.3, "title": "Choosing the digit"}, {"t": 151.7, "title": "Bucket sort"}, {"t": 203.3, "title": "Common slips"}, {"t": 217.7, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
