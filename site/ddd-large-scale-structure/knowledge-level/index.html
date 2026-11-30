@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 16 · Large-Scale Structure</p>
       <h1>Knowledge Level</h1>
       <p class="lesson-lede">A set of ordinary domain objects that describes and constrains how another set may behave, so that a superuser can reconfigure the rules without new code.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:27</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:12</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#ddd-large-scale-structure--knowledge-level">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The pattern, its costs, then the count</h2><div class="prose reading"><p>A knowledge level is &ldquo;a group of objects that describes how another group of objects should behave.&rdquo; Evans opens the third pattern of Chapter 16 with that definition, quoted from Martin Fowler's paper on accountability. Read the pattern in your own copy first.</p><p>The pattern is Fowler's. It appears in his Analysis Patterns, first in modelling accountability in organisations and later in posting rules for accounting, and it never has a chapter there, because unlike his other patterns it does not model a domain; it structures a model. Evans brings it into this chapter for software whose behaviour must be configurable, where the roles and relationships among entities have to change when the system is installed, or even while it runs.</p><p>The problem is easy to recognise. Organisations arrange their people in different ways: one has departments under directors, another units under managers, a third reports along two lines at once. An application that assumes one arrangement fails the rest, and Evans traces what follows: users bend data-entry fields to meanings they were not built for, the application's behaviour misfires, features get switched off, and years later anyone replacing the system finds that its fields mean different things to different users.</p><p>The book works the pattern on an employer's pay and retirement-plan model, which is summarised here only. A rule that one class of employee must have a particular plan leads the team to an explicit employee-type object, which only a superuser may edit. The next morning a developer notices that the restricted objects already form a knowledge level, and seeing them that way lets a colleague spot a second concept hidden in the type and factor it out.</p><p>The general argument sits between two failures. A static model forces workarounds; a fully flexible one, allowing any relationship, is hard to use and cannot enforce the organisation's own rules. Adding options to the operational objects makes them unwieldy: they gain references to types to cover many cases, attributes that mean different things in different situations, and classes that differ only in how they may be assembled. Inside such a model, Evans says, is another model about the model. A knowledge level separates it out and makes its constraints explicit.</p><p>He relates it to Reflection, as Buschmann and his co-authors describe it in Pattern-Oriented Software Architecture: a base level that does the work and a meta level that describes the software's structure. Two differences matter. A knowledge level is about the business, not the language, so it is built from ordinary objects, never from the language's reflection tools. And it does not aim at full generality: like a Specification beside a general predicate, a narrow set of constraints says more about what the designer meant. It is not called a layer, because dependencies run both ways between the levels, which is also why it is not a special case of the Policy layer of the previous lesson.</p><p>The warnings are as strong as the pattern. Evans calls Reflection and knowledge levels intoxicating and says to use them sparingly. The indirection brings back some of the obscurity it removes; if the knowledge level grows complex, the people who configure it need a programmer's skills, and a meta-level programmer's at that, and their mistakes make the application behave wrongly. Data migration does not vanish, since operations-level objects must be dealt with when the knowledge level changes. And the design must hold up for every configuration a user might later choose. Applied where customisation is crucial, he concludes, it solves problems that are very hard to solve any other way; and like the other structures it is optional and can sit alongside them.</p><p>Now the count. A library lends to students, staff and the public, and each category has its own loan period and fines. Written with a subclass per category, a new category is a new class, a new case in the registration form, and a new branch in the fine calculator where its fines differ. Written with a knowledge level, each category is a <code>BorrowerCategory</code> object held in a table a superuser edits, and every borrower points to one:</p><pre class="codeblock" data-say="line 1, comment, Knowledge level what one kind of borrower may do.. line 2, comment, Instances are rows a superuser edits the class rarely changes.. line 3, class borrower category. line 4, private final string name. line 5, private final int loan days. line 6, private final fine policy fines. line 8, int loan days return loan days. line 9, fine policy fines return fines. line 12, comment, Operations level a real borrower, constrained by its category.. line 13, class borrower. line 14, private borrower category category. line 16, local date due date of local date borrowed. line 17, return borrowed dot plus days of category dot loan days" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// Knowledge level: what one kind of borrower may do.</span>
@@ -2601,6 +2627,55 @@ use it sparingly, where change is crucial</div><figcaption>Knowledge Level in si
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/ddd-large-scale-structure/knowledge-level/", "videos": {"long": {"chapters": [{"t": 0, "title": "A pattern about models"}, {"t": 26.6, "title": "When one arrangement fails the rest"}, {"t": 66.1, "title": "Two levels"}, {"t": 123.0, "title": "A library's borrowers"}, {"t": 205.2, "title": "Where people slip"}, {"t": 221.9, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

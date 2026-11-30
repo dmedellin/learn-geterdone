@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 15 · Distillation</p>
       <h1>Segregated Core, Abstract Core and Refactoring Targets</h1>
       <p class="lesson-lede">The core&#x27;s classes pulled into a module of their own, then its fundamental concepts made abstract so the other modules depend on it and not on each other.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:26</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:31</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#ddd-distillation--segregated-and-abstract-core">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>Two patterns and a strategy, then the count</h2><div class="prose reading"><p>&ldquo;What is done with the undifferentiated mass left behind is important, but not as important.&rdquo; Evans says it of the code left over when the core is pulled out of a model, and it sets the priority of Segregated Core. This lesson reads the end of Chapter 15: Distilling to a Declarative Style, Segregated Core with its costs and the team decision it needs, Abstract Core, Deep Models Distill and Choosing Refactoring Targets. Read them in your own copy first.</p><p>Distilling to a Declarative Style links this chapter to Chapter 10. The value of distillation is seeing what you are doing, and parts of the core can be written declaratively when the supporting design gives them a small language for stating the core's concepts and rules while hiding how they are computed or enforced. Mechanisms with intention-revealing interfaces, assertions and side-effect-free functions let the core make meaningful statements; the larger payoff comes when the core itself becomes such a language. Even then, Evans says, not everything outside the core will find a good home, which is where the next pattern begins.</p><p>Segregated Core starts from entanglement: elements that serve the core partly and support it partly, core elements tightly coupled to generic ones, a core whose cohesion is weak or invisible. Factoring out generic subdomains clears some of this, but it is hard work and leaves the core tangled in the residue. So work from the other direction: pull the core's concepts away from everything that only helps them, vague helpers included, so that the core hangs together more tightly and leans less on the rest, and push what is generic or supporting into other classes and packages, even when that pulls apart classes that were closely tied. The residue can stay roughly where it was, or go into packages named for its prominent classes, and be sorted out later.</p><p>Evans gives the steps as roughly these. Identify a core subdomain, perhaps from the distillation document; collect its classes in a new module whose name says what unites them; cut out the data and behaviour that do not express that concept and put them in other packages, without agonising over where, while making the references from the core outward explicit; simplify the new module's relationships with the others, an objective that never quite ends; and repeat with the next core subdomain.</p><p>He is plain about the costs. Segregation can leave the links with closely coupled non-core classes murkier, and it can break up a module that was nicely cohesive in another way; he counts both as worth paying for a clearer core. It is also a lot of work that can pull developers into changes all over the system, so the time for it is when a large, critical Bounded Context has its essential model hidden under supporting capability. And the whole team must move together, under one definition of the core that is not frozen, with insights shared and acted on jointly rather than by one pair alone. The book's worked example segregates the core of a cargo-shipping model and shows the small model changes that segregation tends to surface.</p><p>Abstract Core addresses what segregation can leave. Breaking a model into modules by subdomain is the usual way to make it manageable, but where the subdomains interact heavily, either many references cross the modules or the interaction is made indirect and obscure. &ldquo;Consider slicing horizontally rather than vertically.&rdquo; If most of the interaction can be expressed through polymorphic interfaces, and those interfaces are fundamental concepts of the domain rather than a technical trick, factor them into a core module of their own; the specialised modules then reference that core and not each other. Evans warns that this is not mechanical: moving every frequently referenced class into one module makes a meaningless mess, and the real thing needs deep understanding and usually considerable redesign. Deep Models Distill adds that distillation also means refining the core itself toward a deep model and supple design, where a breakthrough can change a whole project.</p><p>Choosing Refactoring Targets closes the chapter. Evans rejects the two answers the XP community tends to give to where a tangled system's refactoring should start: anywhere, since it all needs doing, which works only for teams of top programmers; and wherever it hurts, which treats symptoms and avoids the worst tangles. His alternative: when pain drives the work, check whether its root is in the core or in the core's relationship to a supporting element, and if it is, fix that first; when you are free to choose, improve the factoring of the core and its segregation, and purify supporting subdomains until they are generic.</p><p>Now the count, on the bike-share model's twelve classes and eighteen dependencies. The preset <code>mixed-and-segregated</code> packages them twice. As history left them, in <span class="math" data-say="stations">stations</span>, <span class="math" data-say="fleet">fleet</span>, <span class="math" data-say="ops">ops</span> and <span class="math" data-say="riders">riders</span>, 9 dependencies fall inside a module and 9 across, and <span class="math" data-say="stations">stations</span>, <span class="math" data-say="fleet">fleet</span> and <span class="math" data-say="riders">riders</span> lie on one cycle of module dependencies. Segregated, with <span class="math" data-say="demand forecast">DemandForecast</span>, <span class="math" data-say="rebalancing plan">RebalancingPlan</span> and <span class="math" data-say="move">Move</span> in a <span class="math" data-say="rebalancing">rebalancing</span> module, 8 fall inside and 10 across. Seven of the 18 cross the core's boundary, and the cycles now pass through the core: <span class="math" data-say="station">Station</span> still depends on <span class="math" data-say="demand forecast">DemandForecast</span>, which depends on <span class="math" data-say="station">Station</span>. The share inside went down, from a half to four ninths, which is the cost Evans names: the forecast had been comfortable in <span class="math" data-say="stations">stations</span>. The lab's most coupled pair says the same: before, <span class="math" data-say="fleet">fleet</span> and <span class="math" data-say="ops">ops</span> with 3 dependencies between them; after, <span class="math" data-say="fleet">fleet</span> and <span class="math" data-say="rebalancing">rebalancing</span> tie with <span class="math" data-say="rebalancing">rebalancing</span> and <span class="math" data-say="stations">stations</span> at 3, both pairs now through the core.</p></div></div>
@@ -2631,6 +2657,55 @@ refactor the core first</div><figcaption>The two cores in six lines</figcaption>
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/ddd-distillation/segregated-and-abstract-core/", "videos": {"long": {"chapters": [{"t": 0, "title": "Toward a declarative core"}, {"t": 17.8, "title": "Segregated Core"}, {"t": 87.4, "title": "Abstract Core"}, {"t": 122.2, "title": "Where to start refactoring"}, {"t": 143.9, "title": "Counting the bike share"}, {"t": 229.8, "title": "Where people slip"}, {"t": 244.6, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
