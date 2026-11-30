@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 14 · Maintaining Model Integrity</p>
       <h1>Shared Kernel and Customer/Supplier Teams</h1>
       <p class="lesson-lede">Share a small, agreed part of the model both ways, or let one team serve another, with tests both can run.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:27</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:04</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#ddd-model-integrity--shared-kernel-and-customer-supplier">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The section&#x27;s spectrum first, then the two patterns, then the count</h2><div class="prose reading"><p>&ldquo;This explicitly shared stuff has special status, and shouldn't be changed without consultation with the other team.&rdquo; That is from Shared Kernel, the first of the relationship patterns in Chapter 14. This lesson reads the short introduction Relationships Between Bounded Contexts, then Shared Kernel and Customer/Supplier Development Teams.</p><p>The introduction says what the patterns are for. They are targets to move a relationship toward and vocabulary to describe one that exists, and a real relationship that comes close to one can be named after it, with its differences noted. Evans names the variables that decide among them: how much control you have over the other model, how the teams cooperate, and how deeply features and data must be integrated. The patterns then run from the most cooperative to the least.</p><p>Shared Kernel starts where functional integration is limited and Continuous Integration costs more than it returns, especially when the team is too big or lacks the skill or the political organisation to integrate continuously. Teams that simply race ahead on closely related applications can end up paying more for translation and retrofits than integration would have cost. Evans's middle way borrows from shared infrastructure: choose a part of the domain model, with the code and schema behind it, that two teams hold in common by explicit agreement. That part changes only after consultation; it is integrated less often than each team's own code, perhaps weekly where the teams merge daily; and at each integration both teams' tests must pass. The kernel aims to reduce duplication, not end it, as one context would.</p><p>Customer/Supplier Development Teams covers a different shape: one subsystem feeds another, the downstream one gives little back, and every dependency runs one way. Such pairs fall naturally into two contexts, often with different skills, tools and users, and translation is simpler for running in one direction. The danger is political. An upstream team that downstream can veto is cramped, or afraid of breaking it; a downstream team at the mercy of upstream priorities is helpless.</p><p>The remedy is to make the relationship formal. In planning, the downstream team plays customer to the upstream team, its needs negotiated and budgeted so that everyone knows what is promised and when; on an Extreme Programming project the planning game already has the place for it. The two teams write automated acceptance tests of the interface downstream relies on, and the upstream team runs them in its own suite, which frees it to change without fear. Evans marks two elements as crucial: the customer's needs come first, not a poor relation's begging, and the tests exist. His example, a yield-analysis team taking data from a booking system, works because both project managers report to one person; such teams succeed, he says, when they share management or really are customer and supplier.</p><p>Now the count, on the theatre's season planning, venue, box office and café. Programming and the venue share a kernel, the calendar of performances and spaces. The box office is programming's customer, and the café, which forecasts its stock from ticket sales, is the box office's. On the preset <code>change-programming</code> the lab counts 3 relationships and finds 3 models that must change, venue, box office and café, with 0 translators and 0 contexts untouched.</p></div></div>
@@ -2581,6 +2607,55 @@ a kernel is two-way; a supplier, one-way</div><figcaption>Two cooperative patter
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/ddd-model-integrity/shared-kernel-and-customer-supplier/", "videos": {"long": {"chapters": [{"t": 0, "title": "Patterns as targets"}, {"t": 32.0, "title": "Shared Kernel"}, {"t": 77.3, "title": "Customer and supplier"}, {"t": 136.0, "title": "A theatre's chain"}, {"t": 199.1, "title": "Where people slip"}, {"t": 217.8, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

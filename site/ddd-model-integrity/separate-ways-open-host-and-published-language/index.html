@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 14 · Maintaining Model Integrity</p>
       <h1>Separate Ways, Open Host Service and Published Language</h1>
       <p class="lesson-lede">Integrate nothing where nothing needs it; where many need you, offer one protocol, ideally in a documented shared language.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:26</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:02</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#ddd-model-integrity--separate-ways-open-host-and-published-language">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The case against integrating first, then the two ways to scale it</h2><div class="prose reading"><p>&ldquo;Integration is always expensive. Sometimes the benefit is small.&rdquo; Evans sets those two sentences at the head of Separate Ways, in Chapter 14. This lesson reads that pattern and the two after it, Open Host Service and Published Language.</p><p>Separate Ways puts the case for no integration at all. Besides the cost of coordinating teams, integration forces compromise: a simple model made for one need gives way to a more abstract one that handles every situation; a technology that would make some feature easy is hard to fit in; a team may be hard to work with. If two parts of a system do not call on each other's functions, do not act on objects both touch, and do not share data while they run, integrating them, even through translation, may bring nothing. Two features meeting in one use case is no proof that they need integrating. So cut the context loose and let its developers solve its narrow problem as simply as they can; the user interface or middleware can still put the features side by side.</p><p>His example is an insurance project that had stalled after a year of analysis and infrastructure. A week of ruthless scoping found features that integration added little to; they were delivered almost at once as small, unconnected applications launched from one menu, and when the main project stalled again, those small applications were all it left behind. Evans is fair to the cost. Going separate ways closes off options, models grown apart are hard to merge, and if integration is needed later the translation may be complex.</p><p>Open Host Service turns to the opposite problem: a context many others need. A translation layer for each outside component is the cheap answer for one-off integrations, but a subsystem in demand that customises a translator for every client is soon doing the same work again and again, with more to keep and more to worry about at each change. If the subsystem is coherent, it can be described as a set of Services that cover what the others commonly need. So: describe the subsystem as Services behind one protocol any integrating team may use; grow it for common needs, and serve one team's unusual needs with its own translator, keeping what everyone shares simple. It is harder to design a protocol many teams can use, and it pays only with a coherent set of Services and many integrations. Its cost: every client is coupled to the host's dialect.</p><p>Published Language answers that cost. A domain model built for its own users carries features that only complicate exchange, and a model used as the exchange medium freezes, since it must stay stable for everyone who speaks it. Between businesses, adopting another's model is unrealistic. So: take a shared, well-documented language able to carry the domain information needed, and make it the common medium, translating into and out of it. Publishing, in Evans's sense, means only that the language is available to everyone who might use it and documented well enough that independent readings are compatible.</p><p>The language need not be new. Evans tells of letting a client's product run on a lighter database as well as its original one, by building his component on the client's own undocumented persistence abstractions. It worked, but working out what they required took much effort, the component could not be reused elsewhere, and the client's model was more entrenched than before; supporting the documented subset of the original database's interface would have been better, because that interface was already a Published Language. His other example is the Chemical Markup Language, an XML dialect for exchanging chemical structures, after Murray-Rust and colleagues, which made tools worth writing that one database alone never justified.</p><p>Now the count. The lab takes a number of contexts that must all exchange information and a scheme. Point to point, every pair needs its own translation: <span data-say="n times the quantity n minus 1, over 2">n·(n − 1)/2</span> two-way translators, or <span data-say="n times the quantity n minus 1">n·(n − 1)</span> one-way ones, and a change in one context's model touches every translator it is part of, n − 1 two-way or <span data-say="2 times the quantity n minus 1">2·(n − 1)</span> one-way. Through a Published Language each context needs one translator, to and from the language: n in all, and 1 to change when one context's model changes, as long as the language itself holds still.</p></div></div>
@@ -2490,6 +2516,55 @@ keep the language apart from the model</div><figcaption>Three patterns in seven 
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/ddd-model-integrity/separate-ways-open-host-and-published-language/", "videos": {"long": {"chapters": [{"t": 0, "title": "Integration costs"}, {"t": 24.6, "title": "Separate Ways"}, {"t": 74.1, "title": "Open Host Service"}, {"t": 111.8, "title": "Published Language"}, {"t": 147.9, "title": "Counting translators"}, {"t": 201.0, "title": "Where people slip"}, {"t": 216.1, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
