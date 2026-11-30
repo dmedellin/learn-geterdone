@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 9 · Making Implicit Concepts Explicit</p>
       <h1>Specification</h1>
       <p class="lesson-lede">A rule that has outgrown a test method becomes a small value object of its own, which says whether a given object satisfies it.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:27</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:51</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#ddd-implicit-concepts--specification">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The problem first, then the pattern, then a lot checked</h2><div class="prose reading"><p>&ldquo;In all kinds of applications, Boolean test methods appear that are really parts of little rules.&rdquo; That is how Evans opens Specification, the narrowest of the three kinds of concept Chapter 9 names and, he says, a common one. He developed the pattern with Martin Fowler. Read the pattern in your own copy first, up to Applying and Implementing Specification, which is the next lesson.</p><p>The problem is a test method that grows. A method that asks whether a bill is past its due date is a one-line rule, and it belongs on the bill. A method that asks whether the bill is delinquent starts the same way, then needs a grace period that depends on the customer's account, the payment history, policy for different product lines, and the difference between a bill due a second notice and one due for a collection agency. The object's plain meaning, a request for payment, disappears under the rules, and it picks up dependencies on classes and subsystems that have nothing to do with that meaning.</p><p>The usual rescue, Evans says, is worse. Developers move the rules out to the application layer, which leaves the domain object a bundle of data that no longer expresses the rules of the business, while the rules sit in code that is not about the model. The rules belong in the domain layer, and they do not fit in the object being tested.</p><p>Logic programming has an answer: rules written as predicates, functions that return true or false and combine with and and or. Evans notes that people have tried to build full logic programming out of objects, with mixed results, and that a full implementation is a major undertaking, general enough that it says little about intent. His proposal is narrower. Most rules fall into a few special cases, so borrow only the concept: a specialised object that evaluates to a Boolean, a little truth test factored out as a Value Object, which can be asked about another object. That object is a Specification. It says what another object's state must be, and its most basic use is to test whether a given object satisfies the criteria.</p><p>Three details follow. Many specifications are simple tests like the delinquency rule; when rules are complicated, specifications can be combined as predicates are, which Chapter 10 develops. Because the rule is a full object, a Factory can build it from information found elsewhere, such as an account or a policy table, without coupling the object being tested to those sources. And a specification can carry what it needs: Evans's delinquency rule had its evaluation date built in, because each instance was created, used on some bills and discarded. He ends by calling a pattern a starting point, not a cookbook, and suggests skimming the implementation detail until you need it.</p><p>Now a model of the lesson's own: a seed bank that sends lots of seed to growers. A lot may go out when at least 85 percent of a test sample sprouts, its moisture is at most 8 percent, it is at most 10 years old, and it is not in quarantine. The listing writes that rule as a specification; the lot itself knows its measurements and nothing about the policy, and a Factory could read the thresholds from the bank's policy table.</p><pre class="codeblock" data-say="line 1, interface lot specification boolean is satisfied by of seed lot lot. line 2, comment, The seed bank&#x27;s rule for sending a lot to growers, as a value object.. line 3, final class distributable lot implements lot specification. line 4, private final int min germination, comment, percent of seeds that sprout. line 5, private final int max moisture, comment, percent water by weight. line 6, private final int max age years. line 8, distributable lot of int min germination, int max moisture, int max age years. line 9, this dot min germination is set to min germination. line 10, this dot max moisture is set to max moisture. line 11, this dot max age years is set to max age years. line 14, public boolean is satisfied by of seed lot lot. line 15, return lot dot germination is at least min germination. line 16, and lot dot moisture is at most max moisture. line 17, and lot dot age years is at most max age years. line 18, and not lot dot in quarantine" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">interface LotSpecification { boolean isSatisfiedBy(SeedLot lot); }</span>
@@ -2733,6 +2759,55 @@ it answers: does this object satisfy it?</div><figcaption>Specification in six l
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/ddd-implicit-concepts/specification/", "videos": {"long": {"chapters": [{"t": 0, "title": "Little rules"}, {"t": 15.7, "title": "A test that grows"}, {"t": 61.0, "title": "Borrow the predicate"}, {"t": 118.0, "title": "A seed bank's rule"}, {"t": 193.0, "title": "Where people slip"}, {"t": 210.3, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

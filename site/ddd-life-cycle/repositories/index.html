@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 6 · The Life Cycle of a Domain Object</p>
       <h1>Repositories and Relational Databases</h1>
       <p class="lesson-lede">An object that lets a client treat the stored roots of one type as a collection in memory, asked in the model&#x27;s terms for the ones it wants.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:02</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#ddd-life-cycle--repositories">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The pattern&#x27;s argument, then a query counted</h2><div class="prose reading"><p>&ldquo;To do anything with an object, you have to hold a reference to it. How do you get that reference?&rdquo; Evans counts three ways in the Repositories pattern of Chapter 6. You can create the object; you can traverse an association from an object you hold; or you can search the database by attributes and rebuild what you find. He tells of a team that tried to manage with the first two alone, on an object database, and built the very tangle the last chapters warned against before giving up on it.</p><p>The third way is necessary and dangerous. A search can reach any object, so not everything has to be linked to everything. But a client that writes its own queries, gets rows back and feeds them to constructors is thinking about the technology, not the domain, and is tempted to grab exactly the data it wants, past the aggregates and past encapsulation. Rules drift into query code, and the entities become containers of data. Evans narrows the problem: transient values need no search; objects easy to reach by traversal need none; and no object inside an aggregate may be fetched except through its root. A value found by global search, he adds, may be an entity whose identity nobody has noticed.</p><p>The pattern, as the reader would apply it: when clients must look up objects of some type by their attributes, give that type one object that clients can treat as if it simply held every such object in memory. Clients put objects in and take them out through it, and ask it for the ones matching a condition, getting whole objects back; it alone talks to the store. Only aggregate roots get one, and only those that clients cannot reach by following references. Its advantages, in his list: a simple model for clients, persistence decoupled from the domain, design decisions about access made visible, and an in-memory stand-in for tests.</p><p>Querying a Repository describes a range. The easiest repository has hard-coded queries: by identity, by an attribute, by a range of dates, and summary queries such as a count or a total. Where there is a lot of querying, a framework can accept a Specification instead, which Chapter 9 develops; Evans calls this elegant and warns it may be a modest framework or prohibitively hard, pointing to Rob Mee and Edward Hieatt's discussion in Fowler's book. Even then, hard-coded queries should remain possible.</p><p>Encapsulation does not excuse ignorance. Client code can ignore how a repository works, Evans says, but its developers cannot: Kyle Brown's story is of a system that ran out of memory after hours in production because a summary was computed by fetching every object in the plant. In implementing one, abstract the type, use the freedom to cache or change strategy, and leave the commit to the client, which knows where the unit of work begins and ends. Work with your framework rather than against it, and look for affinities; his example is J2EE's entity beans and the EJB Home, with the warning that dressing the EJB Home up as a repository could cause problems of its own.</p><p>Factories and repositories meet at reconstitution. Technically a repository that rebuilds objects from rows is creating them, but Evans keeps the roles apart in the domain view: one creates what did not exist, the other finds what already does, and a repository may delegate the rebuilding to a factory. He advises against a combined find-or-create, since the difference between a new object and an existing one usually matters in the domain.</p><p>The Enterprise Application Patterns lesson Metadata Mapping, Query Object and Repository reads the same pattern from the database side, as a layer over the mapping. Evans's emphasis is on what the repository's interface says about the model: which roots can be found at all, and in what terms.</p><p>Designing Objects for Relational Databases closes the chapter. When the schema exists to store this system's objects, keep the tables close to the model, even at some cost to the model's richness or to normalization: a row holds an object, perhaps with its aggregate's inner parts, and a foreign key becomes a reference to another entity, with names that match. Keep other processes out of such a store, since they can break the objects' invariants. A legacy schema means two models in one system, which Chapter 14 takes up; and a schema deliberately separate from the model can be a sound choice, if it is chosen and not drifted into.</p><p>The bike-share's repository below answers the workshop's question with a specification: a bike is due for service if it is docked and has either done 800 kilometres since its last service or has an open fault report. Docks belong to a station's aggregate and get no repository of their own.</p><pre class="codeblock" data-say="line 1, public interface bike repository. line 2, optional of bike with number of bike number number. line 3, list of bike satisfying of bike specification spec. line 4, int count satisfying of bike specification spec. line 5, void add of bike bike. line 6, void remove of bike bike. line 9, comment, The workshop&#x27;s question docked, and either worn or reported faulty.. line 10, public class due for service implements bike specification. line 11, public boolean is satisfied by of bike b. line 12, return b dot is docked and, open bracket, b dot kilometres is at least 800 or b dot open faults is at least 1, close bracket" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">public interface BikeRepository {</span>
@@ -2718,6 +2744,55 @@ keep tables close to the model</div><figcaption>Repositories in seven lines</fig
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/ddd-life-cycle/repositories/", "videos": {"long": {"chapters": [{"t": 0, "title": "Getting a reference"}, {"t": 49.0, "title": "The pattern"}, {"t": 78.4, "title": "Querying"}, {"t": 137.3, "title": "Know what it costs"}, {"t": 164.8, "title": "Factories and tables"}, {"t": 197.1, "title": "Where people slip"}, {"t": 215.6, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
