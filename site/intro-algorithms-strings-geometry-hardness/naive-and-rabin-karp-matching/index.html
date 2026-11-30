@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 32 · String Matching</p>
       <h1>Naive and Rabin-Karp String Matching</h1>
       <p class="lesson-lede">Every shift of the pattern is a candidate; the naive matcher checks each one character by character, and Rabin-Karp first compares one number per shift.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:23</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:44</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-strings-geometry-hardness--naive-and-rabin-karp-matching">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the count</h2><div class="prose reading"><p>&ldquo;If q is large enough, then we hope that spurious hits occur infrequently enough that the cost of the extra checking is low.&rdquo; The word to notice is <em>hope</em>. Section 32.2 of Cormen, Leiserson, Rivest and Stein gives an algorithm whose worst case is no better than the naive one and whose ordinary behaviour is far better, and it is careful to say which of those claims is proved. This lesson reads the opening of Chapter 32 and sections 32.1 and 32.2, and then counts the hope on a text of its own.</p><p>The chapter states the problem precisely. A text T[1..n] and a pattern P[1..m] are arrays of characters from a finite alphabet <span data-say="the sum of">Σ</span>. The pattern occurs with shift s when T[s+1..s+m] equals P[1..m], for s between 0 and n − m, and the task is to find every such valid shift. The chapter's opening table sets the four algorithms side by side by preprocessing time and matching time, and the authors fix the notation the later sections need: the prefix and suffix relations on strings, <span data-say="P sub k">P_k</span> for the first k characters of the pattern, and a cost model in which comparing two strings costs time proportional to one more than the length of their common prefix.</p><p>Section 32.1 is short because the naive matcher is. It tries every one of the n − m + 1 shifts and, at each, compares characters until one differs or all m agree. The worst case is <span class="math" data-say="the quantity n minus m plus 1, times m">(n − m + 1)·m</span> comparisons, and the authors show it is reached: a text of n copies of one letter and a pattern of m copies of it make every shift valid and every comparison necessary. With m near n/2 that is <span class="math" data-say="theta of n squared">Θ(n²)</span>. The section's diagnosis is the one the rest of the chapter answers: the naive matcher throws away what one shift taught it about the text before it tries the next.</p><p>Section 32.2 turns the comparison of strings into the comparison of numbers. With decimal digits for characters, a window of m characters is an m-digit number, and the pattern's number p can be computed by Horner's rule in <span class="math" data-say="theta of m">Θ(m)</span> steps. The next window's number follows from the current one by removing the high-order digit, multiplying by the radix and adding the new low-order digit. That is equation (32.1), and it makes all n − m + 1 window values cost <span class="math" data-say="theta of the quantity n minus m plus 1">Θ(n − m + 1)</span> together. If the numbers could be compared in constant time, matching would be linear.</p><p>They cannot, because an m-digit number does not fit in a word. So the authors reduce everything modulo a prime q chosen so that <span data-say="d times q">d·q</span> fits in one word, with equation (32.2) as the rolling step and h, the weight of the high-order digit, precomputed as <span data-say="d to the power the quantity m minus 1, mod q">d^(m−1) mod q</span>. Now the residues fit, and the price is one-sided: different residues prove the window differs from the pattern, but equal residues do not prove it equal. Procedure RABIN-KARP-MATCHER therefore checks the characters of every window whose residue matches, and its loop invariant is simply that the residue in hand is the current window's.</p><p>The analysis comes in two strengths, and the section keeps them apart. The worst case is still <span class="math" data-say="theta of the quantity n minus m plus 1, times m">Θ((n − m + 1)·m)</span>, because a text in which every shift is valid forces a full check at every shift. The expected case rests on a heuristic assumption, which the authors label as one: that reduction modulo q behaves like a random map, so that a given window collides with probability about 1/q. Then the spurious hits number about n/q, and with few valid shifts and q larger than m the expected matching time is <span class="math" data-say="big O of the quantity n plus m">O(n + m)</span>. You will meet the same rolling hash, and the sweep over moduli used below, in the Algorithms lesson A Rolling Hash, and a Collision You Can Read.</p><p>Now the count. The lab hashes every window of a text in a chosen base and modulus and prints the windows, the hashes equal to the pattern's, the real matches beside the matches found by comparing every shift directly, the collisions, the characters compared while verifying (the lab charges m for each check, as the book's cost model does for a full match), the characters spent on collisions, and how many of the 46 primes under 200 produce at least one collision on the same text, with the largest of them.</p></div></div>
@@ -2753,6 +2779,55 @@ spurious hits: expected about n/q</div><figcaption>Sections 32.1 and 32.2 in six
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-strings-geometry-hardness/naive-and-rabin-karp-matching/", "videos": {"long": {"chapters": [{"t": 0, "title": "Every shift is a candidate"}, {"t": 24.1, "title": "The naive matcher"}, {"t": 52.0, "title": "Strings as numbers"}, {"t": 95.5, "title": "The hope"}, {"t": 124.2, "title": "Counting the hope"}, {"t": 181.2, "title": "Where people slip"}, {"t": 199.3, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

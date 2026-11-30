@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 33 · Computational Geometry</p>
       <h1>Convex Hull and the Closest Pair</h1>
       <p class="lesson-lede">Graham&#x27;s scan keeps a stack of candidate corners and pops any point that makes a non-left turn; the closest pair is found by dividing the points and checking a narrow strip.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:32</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-strings-geometry-hardness--convex-hull-and-closest-pair">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the count</h2><div class="prose reading"><p>&ldquo;Intuitively, we can think of each point in Q as being a nail sticking out from a board.&rdquo; The rubber band stretched around the nails is the convex hull, and section 33.3 gives two ways to find it with the cross product of the previous lesson as the only geometric operation. Section 33.4 then applies divide and conquer to the closest pair of points. This lesson reads both sections and runs Graham's scan by hand on points of its own.</p><p>Section 33.3 defines CH(Q) and states the two algorithms' bounds before either is given: Graham's scan runs in <span class="math" data-say="big O of n times log base 2 of n">O(n lg n)</span>, Jarvis's march in <span class="math" data-say="big O of the quantity n times h">O(n·h)</span>, where h is the number of hull vertices. It surveys other methods too, the incremental method, divide and conquer and prune and search, the last running in <span class="math" data-say="big O of n times log base 2 of h">O(n lg h)</span>, and it notes that the farthest pair of points lies on the hull, so a hull is often the first step of another algorithm.</p><p>GRAHAM-SCAN takes the point with the lowest y-coordinate, the leftmost in a tie, as p0, and sorts the others by polar angle about it, keeping only the farthest of any points at the same angle. It pushes p0 and the first two points onto a stack. Then, for each remaining point in angle order, it pops the stack while the top two entries and the new point fail to make a left turn, and pushes the new point. When the loop ends the stack holds the hull's vertices in counterclockwise order.</p><p>The correctness proof is a loop invariant: at the start of each iteration, the stack holds exactly the vertices of the convex hull of the points processed so far, in counterclockwise order. A point popped is inside the triangle formed by p0, the point below it on the stack and the new point, so it cannot be a hull vertex. The running time is an aggregate count again: each point is pushed once and popped at most once, so the whole loop is <span class="math" data-say="big O of n">O(n)</span> and the <span class="math" data-say="big O of n times log base 2 of n">O(n lg n)</span> sort dominates.</p><p>Jarvis's march wraps the set like paper. From the lowest point it repeatedly chooses the point with the smallest polar angle about the vertex just found, one pass over all n points per vertex found: angles measured from the positive x-axis build the right chain up to the highest point, and angles from the negative x-axis build the left chain back down. With h vertices that is <span class="math" data-say="big O of the quantity n times h">O(n·h)</span>, asymptotically better than Graham's scan when h grows more slowly than lg n, and worse when nearly every point is a vertex.</p><p>Section 33.4 finds the closest pair among n points in <span class="math" data-say="big O of n times log base 2 of n">O(n lg n)</span>, where testing every pair costs <span class="math" data-say="theta of n squared">Θ(n²)</span>. It divides the points by a vertical line into two halves, solves each recursively to get the smaller distance <span data-say="delta">δ</span>, and then looks for a closer pair crossing the line. Such a pair lies in the strip of width <span data-say="2 delta">2δ</span> about the line, and the authors show that at most eight points fit in a <span data-say="delta">δ</span> by <span data-say="2 delta">2δ</span> rectangle, so each strip point, taken in order of y, needs comparing with only the next seven. Presorting by x and y and splitting the sorted lists keeps each level linear, giving <span class="math" data-say="T of n equals 2 T of the quantity n over 2, plus big O of n">T(n) = 2T(n/2) + O(n)</span>. The Algorithms lessons The Convex Hull and Its Definition and The Closest Pair and the Strip run both algorithms.</p><p>Now the lab. It does not run GRAHAM-SCAN. It runs Andrew's monotone chain, a close relative: it has no p0 and no angular sort, but sorts the points by x and builds a lower and an upper chain, each with the same stack and the same pop-while-not-a-left-turn rule. Each point is pushed twice, once per chain, and the lab compares pushes and pops with 4n. Its hull is the same as GRAHAM-SCAN's; its pushes and pops are not, so trace GRAHAM-SCAN by hand, as the worked example below does. It also runs gift wrapping, Jarvis's march, and reports the vertices it returns, the points on the boundary by definition, and the work <span data-say="n times h">n·h</span> beside <span data-say="n times log base 2 of n">n·lg n</span>. A second run with floating-point turns shows what rounding does.</p></div></div>
@@ -3178,6 +3204,55 @@ in the strip, check the next 7 points</div><figcaption>Sections 33.3 and 33.4 in
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-strings-geometry-hardness/convex-hull-and-closest-pair/", "videos": {"long": {"chapters": [{"t": 0, "title": "Nails in a board"}, {"t": 25.8, "title": "Graham's scan"}, {"t": 69.7, "title": "Jarvis's march"}, {"t": 92.9, "title": "The lesson's points"}, {"t": 136.9, "title": "The closest pair"}, {"t": 169.8, "title": "Where people slip"}, {"t": 189.1, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

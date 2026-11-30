@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 33 · Computational Geometry</p>
       <h1>Line-Segment Properties and Intersection</h1>
       <p class="lesson-lede">One cross product says which way three points turn; four of them, and a check for the boundary case, say whether two segments meet.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:23</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:49</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-strings-geometry-hardness--line-segment-properties">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the count</h2><div class="prose reading"><p>&ldquo;We need neither division nor trigonometric functions, both of which can be computationally expensive and prone to problems with round-off error.&rdquo; That is the promise section 33.1 makes, and it keeps it: every question the section asks is answered with additions, subtractions, multiplications and comparisons. This lesson reads the opening of Chapter 33 and sections 33.1 and 33.2, and then does the arithmetic on segments of its own.</p><p>The chapter opens by saying what computational geometry is, with its inputs given as sets of points with real coordinates, and works in the plane throughout. Section 33.1 asks three questions: given two directed segments from a common point, is one clockwise from the other; given two consecutive segments, do they turn left or right where they join; and do two segments intersect. Each takes <span class="math" data-say="big O of 1">O(1)</span> time. The authors contrast their method with the obvious one, solving for the intersection of the two lines, which divides and is fragile when the segments are nearly parallel.</p><p>All three answers come from the cross product, which the section defines as the determinant <span data-say="x 1 times y 2 minus x 2 times y 1">x1·y2 − x2·y1</span> and reads as the signed area of a parallelogram. Positive means p1 is clockwise from p2 about the origin; negative, counterclockwise; zero, colinear. To ask about two segments from a common point p0, translate so that p0 is the origin and take the cross product of the differences. To ask which way the path p0, p1, p2 turns at p1, take <span data-say="the quantity p 2 minus p 0, times the quantity p 1 minus p 0">(p2 − p0) × (p1 − p0)</span>: negative is a left turn, positive a right turn, zero means the three points are colinear.</p><p>The intersection test combines four of these. SEGMENTS-INTERSECT computes, with a helper called DIRECTION, the orientation of each endpoint of one segment relative to the other segment. If the first pair of values have opposite signs and so do the second pair, each segment straddles the line through the other and they cross. If some value is zero, that endpoint is colinear with the other segment, and ON-SEGMENT finishes the case by checking whether the point lies within the segment's bounding box. Otherwise they do not meet.</p><p>Section 33.2 asks a larger question: do any two of n segments intersect? Testing every pair costs <span class="math" data-say="theta of n squared">Θ(n²)</span>. The sweep costs <span class="math" data-say="big O of n times log base 2 of n">O(n lg n)</span>. It assumes no segment is vertical and no three meet at one point, sorts the 2n endpoints from left to right, and keeps the segments the sweep line currently cuts in a total preorder by height, stored in a red-black tree. At a left endpoint it inserts the segment and tests it against the segments just above and below; at a right endpoint it tests those two neighbours against each other and deletes the segment. The correctness argument is that the leftmost intersection, if there is one, is between two segments that become neighbours at some event before the sweep passes it.</p><p>That procedure, ANY-SEGMENTS-INTERSECT, answers yes or no. It does not find every intersection, and the section says so; a report of all k crossings needs more work. The Algorithms lesson Do Two Segments Meet covers the pairwise test with the same lab used here, and The Sweep Line and the Work It Does Not Save runs a sweep.</p></div></div>
@@ -2919,6 +2945,55 @@ sweep: events left to right, neighbours only</div><figcaption>Sections 33.1 and 
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-strings-geometry-hardness/line-segment-properties/", "videos": {"long": {"chapters": [{"t": 0, "title": "A promise"}, {"t": 21.5, "title": "The cross product"}, {"t": 55.4, "title": "Do two segments meet?"}, {"t": 102.6, "title": "The lesson's segments"}, {"t": 153.2, "title": "Any two of n"}, {"t": 189.5, "title": "Where people slip"}, {"t": 205.4, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
