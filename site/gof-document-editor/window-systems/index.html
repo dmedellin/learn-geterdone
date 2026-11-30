@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 2 · A Case Study: Designing a Document Editor</p>
       <h1>Supporting Multiple Window Systems</h1>
       <p class="lesson-lede">An abstraction and its platform implementations kept in two class hierarchies joined by a reference, so that each can grow without the other.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:26</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:14</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#gof-document-editor--window-systems">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>Two hierarchies instead of one</h2><div class="prose reading"><p>&ldquo;The intent behind Bridge is to allow separate class hierarchies to work together even as they evolve independently.&rdquo; Section 2.6, Supporting Multiple Window Systems, reaches Bridge after first asking whether the previous section's pattern would do. Read the section in your own copy first.</p><p>The problem looks like the last one. A window system manages overlapping windows on the screen and routes keyboard and mouse input to them, and in 1995 there were several, Macintosh, Presentation Manager, Windows and X, with largely incompatible programming interfaces. Why not a factory per window system? Because Abstract Factory worked for widgets only because the authors wrote the widget classes themselves, deriving each standard's scroll bar from a common abstract one. Hierarchies from different vendors share no such base, and Lexi cannot write its own window system to supply one. What it can do is notice that window systems all do broadly the same things, and slide each one under a common interface.</p><p>That interface is the Window class Section 2.2 already used for drawing. How much should it offer? The authors reject both extremes. Offer only what every window system has, and Lexi is as weak as the weakest; offer everything any of them has, and the interface is huge, incoherent and changes with every vendor's release. They settle between: the popular windowing operations, plus the graphics operations glyphs need to draw themselves. Subclasses of Window are kinds of window, an application window, an icon, a dialog, each behaving a little differently.</p><p>Where does the platform code go? Two ways are dismissed. One is a separate version of Window and its subclasses for each platform, chosen when Lexi is built, with several classes of the same name to keep in step. The other is a platform subclass of every kind of window, which the authors call another subclass explosion, like the one embellishment would have caused. Neither lets the window system change after compiling. Their third way is the chapter's refrain, to encapsulate the concept that varies: put each window system's functionality in an object, a WindowImp, and implement Window in terms of it. A window's request to draw a rectangle becomes a call on its implementation, and the X subclass and the Presentation Manager subclass carry it out in their very different ways.</p><p>Which implementation does a window get? The section uses the previous lesson's pattern after all: an abstract factory for window-system resources, one concrete factory per window system, asked by Window's constructor for its implementation. The relationship between the two hierarchies is Bridge. Window's interface serves the application programmer; WindowImp's serves the window systems and may follow them, warts and all. The catalog lists the consequences: the implementation can be chosen at run time and changed without recompiling clients, each hierarchy can be extended on its own, and clients do not see implementation details. The catalog names no liability. The costs are visible in the section itself: a second hierarchy to maintain, a call through the implementation object for every drawing request, and an implementation interface that must be made to fit systems that do the same things differently.</p><pre class="codeblock" data-say="line 1, comment, The abstraction the library&#x27;s code uses.... line 2, abstract class notice. line 3, private final channel channel, comment, ...holds its implementation. line 4, notice of channel channel this dot channel is set to channel. line 5, protected void deliver of string subject, string body. line 6, channel dot send of subject, body. line 8, abstract void issue of member m. line 10, final class overdue extends notice. line 11, overdue of channel c super of c. line 12, void issue of member m. line 13, deliver of Overdue, m dot name plus, please return plus m dot oldest loan. line 16, comment, ...which caters to the delivery services, not to the library.. line 17, interface channel. line 18, void send of string subject, string body" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// The abstraction the library&#x27;s code uses...</span>
@@ -2592,6 +2618,55 @@ a factory picks the implementation</div><figcaption>Window systems in six lines<
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/gof-document-editor/window-systems/", "videos": {"long": {"chapters": [{"t": 0, "title": "Four window systems"}, {"t": 46.2, "title": "How much interface?"}, {"t": 77.1, "title": "Where the platform code goes"}, {"t": 113.2, "title": "Bridge"}, {"t": 153.9, "title": "Library notices"}, {"t": 219.7, "title": "Where people slip"}, {"t": 235.6, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
