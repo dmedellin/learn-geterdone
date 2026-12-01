@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 12 · Object-Relational Structural Patterns</p>
       <h1>Identity Field and Foreign Keys</h1>
       <p class="lesson-lede">Objects link by reference and tables by key, so each object keeps its row&#x27;s key, and rows must be written parents first unless the database waits to check.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:23</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:42</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-objects-and-tables--identity-field-and-foreign-keys">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The mismatch first, then the keys</h2><div class="prose reading"><p>&ldquo;Relational databases handle links by forming a key into another table.&rdquo; Chapter 3's Mapping Relationships says it of the first of two problems, and this lesson reads it with the four Chapter 12 patterns that answer them: Identity Field, Foreign Key Mapping, Association Table Mapping and Dependent Mapping. Read the section and the first two patterns in your own copy first.</p><p>The chapter's question is how an object's links survive a trip to the database. Objects hold references, which mean something only in a running program; rows hold keys. And objects hold collections, where a normalized table cannot hold a many-valued field, so the structure is reversed: an order holds its lines, but the line row holds the order's key, and the order row knows nothing of its lines. Fowler's answer to the first problem is to keep each object's key in the object, and to translate between references and keys on every load and save, with the Identity Map of Identity Map as the lookup table.</p><p>Identity Field is that key in the object, and it is a tool with choices. Fowler's first concern is meaningful against meaningless keys. A meaningful one, such as a national identity number, should be unique and immutable, and human error makes it neither: mistype it and fix the mistake, and every row that refers to it must change too. So he takes, in his words, &ldquo;a rare stand on the side of meaninglessness&rdquo;, allowing that small or very stable systems may get away with a meaningful key. He then weighs simple against compound keys, a long integer as the usual type, and keys unique to a table against keys unique across the database, which allow a single Identity Map.</p><p>Getting a new key is harder than it sounds. A field the database auto-generates is the easiest, until you insert an order and its lines and need the order's key for the lines' foreign keys before the transaction commits. A GUID is unique without asking anyone, but long, hard to type and read, and a possible strain on indexes. A database counter, such as a sequence, avoids the auto-generated field's problem, and Fowler calls it perfect where you have one, but it is nonstandard. If you roll your own, he prefers a separate key table to scanning for the largest key: a row per table with the next free value, read and updated in its own short transaction so that it does not lock out everyone else who wants a key. The pattern's examples, one of them by Matt Foemmel and Fowler, are in the book.</p><p>Foreign Key Mapping turns a reference into a key, and reverses a collection into keys held by the children; updating such a collection means deciding which children were added and which removed. A many-to-many link has no single-valued end to hold the key, so Association Table Mapping adds a table whose rows are pairs of keys. And where the children belong to one owner and nothing else refers to them, Dependent Mapping lets the owner's mapper save them too, often by deleting and reinserting them all. These two the lesson names and leaves to the book.</p><p>Then the order of writes. Chapter 3 says that where the database can defer its referential integrity checks to the end of the transaction, there is no reason not to: the order then does not matter. Otherwise the database checks every write, and the updates must go in the right order, for which one technique is a topological sort of the writes, an ordering that puts every table after the tables it depends on, and another a fixed order coded by hand. Unit of Work's discussion, in Chapter 11, makes the same point, and adds that a fixed order of tables also reduces deadlocks.</p><p>Here is a save written for this lesson, against a database that checks every statement. It takes the order's key from a key table on line 3, inserts the parent row on line 4, and only then, on line 7, inserts each line with the order's key in it. Reverse lines 4 and 7 and the first line row would name an order that is not there yet.</p><pre class="codeblock" data-say="line 1, comment, Saves a new order and its lines the parent row goes first.. line 2, void save new of order order throws SQL exception. line 3, long order id is set to keys dot next of orders. line 4, insert order of order id, order dot customer id. line 5, for line line in order dot lines. line 6, long line id is set to keys dot next of line. line 7, insert line of line id, order id, line dot sku, line dot qty" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// Saves a new order and its lines: the parent row goes first.</span>
@@ -2505,6 +2531,55 @@ prefer keys that mean nothing</div><figcaption>Keys and their order in six lines
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-objects-and-tables/identity-field-and-foreign-keys/", "videos": {"long": {"chapters": [{"t": 0, "title": "References and keys"}, {"t": 39.8, "title": "Identity Field"}, {"t": 72.1, "title": "Getting a new key"}, {"t": 93.5, "title": "Foreign keys"}, {"t": 113.0, "title": "The order of writes"}, {"t": 183.6, "title": "Where people slip"}, {"t": 197.9, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

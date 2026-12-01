@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 26 · Maximum Flow</p>
       <h1>Maximum Bipartite Matching</h1>
       <p class="lesson-lede">Give every edge of a bipartite graph capacity 1, add a source and a sink, and a maximum flow is a maximum matching, because Ford-Fulkerson&#x27;s flows are whole numbers.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:23</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:29</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-graphs--maximum-bipartite-matching">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The section&#x27;s argument first, then the pairing</h2><div class="prose reading"><p>&ldquo;Some other combinatorial problems seem on the surface to have little to do with flow networks, but can in fact be reduced to maximum-flow problems.&rdquo; Section 26.3 of CLRS takes one such problem, matching in a bipartite graph, and reduces it to the flow of the lesson before. The authors' example is machines and tasks: an edge says a machine can do a task, and a maximum matching keeps as many machines busy as possible at once.</p><p>First the definitions. A matching is a set of edges in which no vertex appears twice; a vertex in one of its edges is matched. A maximum matching has the largest number of edges any matching can have. The section restricts attention to bipartite graphs, whose vertices split into two sides L and R with every edge running between them, and assumes every vertex has at least one edge.</p><p>Then the network. Add a source <span class="math" data-say="s">s</span> with an arc to every vertex in L and a sink <span class="math" data-say="t">t</span> with an arc from every vertex in R, direct each edge from L to R, and give every arc capacity 1. Lemma 26.9 shows that a matching of size <span class="math" data-say="k">k</span> gives an integer-valued flow of value <span class="math" data-say="k">k</span>, one unit along each matched edge, and that an integer-valued flow of value <span class="math" data-say="k">k</span> gives a matching of size <span class="math" data-say="k">k</span>: each vertex of L receives at most one unit from <span class="math" data-say="s">s</span>, so it sends at most one unit on, and each vertex of R passes at most one unit to <span class="math" data-say="t">t</span>.</p><p>The gap is that a maximum flow could in principle split units in half. Theorem 26.10, the integrality theorem, closes it: with integer capacities the Ford-Fulkerson method only ever pushes whole bottlenecks, so the flow it returns is integer-valued on every arc. Corollary 26.11 concludes that the size of a maximum matching equals the value of a maximum flow in the network, and the method finds both.</p><p>The running time is the method's own bound with a small maximum. A matching has at most <span data-say="the min of the size of L, and the size of R">min(|L|, |R|)</span> edges, which is O(V), so there are O(V) augmentations, each found in O(E) time: O(VE) in all. Section 26.4, which follows, develops push-relabel algorithms, which push excess flow from vertex to vertex guided by a height function instead of following whole paths, and bounds the generic version at <span data-say="big O of V squared E">O(V²E)</span>; Section 26.5's relabel-to-front algorithm runs in <span data-say="big O of V cubed">O(V³)</span>. Both sections are starred, and their proofs are left to the book.</p><p>The lab builds the network from the pairs you type, finds a maximum flow, and reads the matching off the middle arcs. It also checks the answer three other ways that make good evidence: every subset of the pairs is tried; the cut is read back as a vertex cover, a set of vertices touching every pair, which can never be smaller than a matching; and Hall's condition, that every set of left vertices has at least as many neighbours, is tested (the section's text never uses it; it appears only in Exercise 26.3-4). Beside them it runs a greedy pass that takes pairs in typed order whenever both ends are free.</p></div></div>
@@ -3402,6 +3428,55 @@ O(V) augmentations: O(V·E)</div><figcaption>Section 26.3 in six lines</figcapti
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-graphs/maximum-bipartite-matching/", "videos": {"long": {"chapters": [{"t": 0, "title": "A problem in disguise"}, {"t": 26.8, "title": "Matchings"}, {"t": 51.6, "title": "Build the network"}, {"t": 79.0, "title": "Why whole numbers matter"}, {"t": 121.2, "title": "Four machines, four tasks"}, {"t": 170.9, "title": "Where people slip"}, {"t": 188.3, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

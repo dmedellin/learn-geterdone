@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 4 · Structural Patterns</p>
       <h1>Bridge</h1>
       <p class="lesson-lede">An abstraction and its implementation kept in two class hierarchies joined by a reference, so that each can grow without multiplying the other.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:25</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:55</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#gof-structural--bridge">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The pattern, section by section, then the count</h2><div class="prose reading"><p>&ldquo;Decouple an abstraction from its implementation so that the two can vary independently.&rdquo; That is Bridge's intent, as the book states it, and the pattern is also known as Handle/Body. The usual way to give an abstraction several implementations is inheritance: an abstract class for the interface, a concrete subclass for each way of carrying it out. The authors' objection is that inheritance fixes the pairing for good, so abstraction and implementation can no longer be changed, extended or reused apart.</p><p>The Motivation section makes the point with a portable window class in a user interface toolkit, implemented for two window systems. Add a specialised kind of window and you need a subclass of it for each system; add a third system and every kind of window needs one more subclass. Worse, a client that creates a window must name a system-specific class, so the client is tied to the platform too. The pattern's answer is two hierarchies, one for the kinds of window and one for the platform implementations, with every window operation written in terms of the implementation's interface. The reference from one to the other is the bridge.</p><p>Applicability lists six cases: you want no permanent binding between abstraction and implementation, perhaps because the implementation is chosen at run time; both sides should be extensible by subclassing; a change of implementation should leave client code untouched, not even rebuilt; in C++, clients should see nothing of the representation; the class hierarchy is already proliferating; or several objects should share one implementation, invisibly to their clients, as in Coplien's string class sharing its representation. The participants are the Abstraction, RefinedAbstraction, Implementor and ConcreteImplementor, and they collaborate in one way: whatever a client asks of the abstraction, the abstraction passes on to the implementor it holds.</p><pre class="codeblock" data-say="line 1, comment, The Abstraction what a guide does, in terms of a player&#x27;s primitives.. line 2, abstract class guide. line 3, protected final player player, comment, the bridge. line 4, guide of player player this dot player is set to player. line 5, abstract void arrive at of stop stop. line 7, final class highlights guide extends guide. line 8, highlights guide of player player super of player. line 9, void arrive at of stop stop. line 10, if stop dot is highlight. line 11, player dot show title of stop dot title. line 12, player dot play clip of stop dot short clip. line 16, comment, The Implementor a few primitives every device supplies.. line 17, interface player. line 18, void play clip of string clip id. line 19, void show title of string text" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// The Abstraction: what a guide does, in terms of a player&#x27;s primitives.</span>
@@ -2595,6 +2621,55 @@ designed in up front, not fitted later</div><figcaption>Bridge in seven lines</f
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/gof-structural/bridge/", "videos": {"long": {"chapters": [{"t": 0, "title": "Two ways to vary"}, {"t": 43.3, "title": "The window problem"}, {"t": 76.8, "title": "The code"}, {"t": 116.7, "title": "What it buys"}, {"t": 153.6, "title": "Count it"}, {"t": 184.9, "title": "When not to"}, {"t": 215.1, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

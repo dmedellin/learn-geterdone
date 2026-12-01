@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 14 · Web Presentation Patterns</p>
       <h1>Two Step View</h1>
       <p class="lesson-lede">Two Step View builds a logical screen for each page and turns every logical screen into HTML in one place, so a change of look is made once, at the price of fitting every page to the logical screen.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:27</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:48</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-web-presentation--two-step-view">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The section and the pattern, then the count</h2><div class="prose reading"><p>&ldquo;Two Step View's key value comes from the separation of first and second stages, allowing you to make global changes more easily.&rdquo; That is how When to Use It opens, in Chapter 14. If you have changed a site's look, a new header or a different style of table, and found the change waiting in every page's template, you have met the problem it answers. This lesson reads the second half of View Patterns in Chapter 4 and Two Step View in Chapter 14. Read them in your own copy first.</p><p>Chapter 4 sets the two shapes side by side. In a single-stage view there is, for the most part, one view component per screen, which turns the domain's data straight into HTML. A two-stage view breaks that into a logical screen produced from the domain data and then rendered in HTML, with one first stage for each screen and only one second stage for the application. The advantage, Fowler says, is that the decision about which HTML to use is in one place, so a global change to the HTML is one object to alter. He qualifies it at once: the gain lasts only as long as every screen keeps to one logical layout, so it works best where screens share a basic layout, and highly design-intensive sites will not find a good logical screen.</p><p>The section adds the case where the pattern works even better: one service fronted by several customers, his example being several airlines in front of one reservation system, each with its own look through its own second stage; and, in the same way, separate second stages for different devices. The limit is the same each time. Every look must fit one logical screen, and very different interfaces may not.</p><p>Two Step View, read as a pattern, makes the logical screen concrete. Its elements might be fields, headers, footers, tables and choices: presentation-oriented, and forcing the screens into a definite style, but with no HTML. The first stage, written for each screen, reads a domain-oriented model, extracts what the screen needs, and puts it into the structure. The second stage knows each kind of element and how to show it as HTML, so all the formatting decisions are made in one place. It can be built as two XSLT stylesheets, as classes for the elements rendered by themselves or by a separate renderer, or as templates written in logical tags.</p><p>When to Use It does the arithmetic in words. A single-stage site has one view module for each page; a two-step site has one first stage for each page and one second stage for the site, so a change to the site's appearance is one change. With several appearances the saving compounds. Fowler's own figures: ten screens and three appearances need thirty single-stage view modules, where two stages need thirteen, ten for the screens and three for the looks. The saving, he says, grows with both numbers.</p><p>The costs are as plain. The pattern depends on making the logical screen serve the look, and a site built on visual design, whose every page is to look unlike the others, is constrained by it, too much for many sites. Designers who lay out pages in visual editors cannot write a renderer, so programmers are involved in every design change. And it is a harder programming model to learn, Fowler concedes, though not difficult once you are used to it, and it may cut repetitive code. Its examples, a two-stage XSLT and JSP with custom tags, are worth reading in the book.</p><p>Now the code, written for the lesson. A <span class="math" data-say="field">Field</span> is the smallest logical screen there is, a label and a value. <span class="math" data-say="html renderer">HtmlRenderer</span> is a second stage: it takes any list of fields and writes them as a definition list. A first stage for a concert page would build the concert's list of fields and hand it over; so would the stages for a venue page and a tour page. To show every field on the site as a table instead, you would change <span class="math" data-say="render">render</span> and nothing else.</p><pre class="codeblock" data-say="line 1, comment, Stage one builds a logical screen stage two turns it into HTML.. line 2, class field. line 3, final string label. line 4, final string value. line 5, field of string label, string value. line 6, this dot label is set to label. line 7, this dot value is set to value. line 11, class html renderer. line 12, string render of list of field screen. line 13, string builder out is set to new string builder of dl. line 14, for field f in screen. line 15, out dot append of dt dot append of escape of f dot label dot append of dt. line 16, dot append of dd dot append of escape of f dot value dot append of dd. line 18, return out dot append of dl dot to string" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// Stage one builds a logical screen; stage two turns it into HTML.</span>
@@ -2538,6 +2564,55 @@ a change of screen: every stage</div><figcaption>Two Step View in five lines</fi
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-web-presentation/two-step-view/", "videos": {"long": {"chapters": [{"t": 0, "title": "The problem"}, {"t": 19.1, "title": "One stage or two"}, {"t": 71.9, "title": "The arithmetic"}, {"t": 97.8, "title": "The code"}, {"t": 116.9, "title": "Count the reach"}, {"t": 156.6, "title": "The cost"}, {"t": 178.8, "title": "Where people slip"}, {"t": 196.8, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

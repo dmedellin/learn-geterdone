@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 24 · Single-Source Shortest Paths</p>
       <h1>Bellman-Ford and Shortest Paths in DAGs</h1>
       <p class="lesson-lede">Relax every edge <span data-say="the size of V, minus 1">|V| − 1</span> times and the shortest paths are found unless a negative cycle is reachable; in a dag one pass in topological order is enough.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:25</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:50</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-graphs--bellman-ford-and-dag-shortest-paths">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the rounds</h2><div class="prose reading"><p>&ldquo;Shortest paths are always well defined in a dag, since even if there are negative-weight edges, no negative-weight cycles can exist.&rdquo; That sentence from Section 24.2 states the chapter's real worry. A negative edge is not a problem in itself. A negative cycle reachable from the source is, because no path through it is ever the cheapest. Chapter 24 asks for the shortest path from one source to every vertex, and its introduction sets out the vocabulary every algorithm in it uses.</p><p>First the problem. A path's weight is the sum of its arcs' weights, and <span data-say="delta of s and v">δ(s, v)</span> is the least weight over all paths from s to v. Lemma 24.1 gives the optimal substructure: any part of a shortest path is itself a shortest path between its ends. A shortest path can be taken to be simple, since removing a cycle of nonnegative weight never hurts, so it has at most <span data-say="the size of V, minus 1">|V| − 1</span> arcs. The answer is kept as a predecessor for each vertex, and the predecessors form a shortest-paths tree rooted at s.</p><p>Then the operation. INITIALIZE-SINGLE-SOURCE sets every estimate <span class="math" data-say="v, d">v.d</span> to infinity, <span class="math" data-say="s, d">s.d</span> to 0 and every predecessor to nil; RELAX on an arc from <span class="math" data-say="u">u</span> to <span class="math" data-say="v">v</span> lowers <span class="math" data-say="v, d">v.d</span> to <span class="math" data-say="u, d plus w">u.d + w</span> when that is smaller. The introduction lists the properties relaxation has, and Section 24.5 proves them: <span class="math" data-say="v, d">v.d</span> never drops below <span data-say="delta of s and v">δ(s, v)</span> and never rises; relaxing the arcs of a shortest path in order, with any other relaxations interleaved, makes the last estimate exact. Every algorithm in the chapter is a schedule of relaxations that guarantees that order.</p><p>Section 24.1's Bellman-Ford algorithm is the bluntest schedule. Make <span data-say="the size of V, minus 1">|V| − 1</span> passes, and in each pass relax every arc once, in any fixed order. Pass <span class="math" data-say="i">i</span> relaxes the <span class="math" data-say="i">i</span>-th arc of every shortest path at the latest, so by the path-relaxation property every estimate is exact after <span data-say="the size of V, minus 1">|V| − 1</span> passes (Lemma 24.2). Then one more look at every arc: if any arc could still lower an estimate, a negative cycle is reachable, and the procedure returns FALSE; otherwise it returns TRUE with the distances (Theorem 24.4). <span data-say="the size of V, minus 1">|V| − 1</span> passes over E arcs make the running time O(VE).</p><p>Section 24.2 shows that on a dag one pass is enough. Sort the vertices topologically, as in the lesson before last, and relax the arcs leaving each vertex as you reach it in that order. Every path visits its vertices in topological order, so every shortest path has its arcs relaxed in path order, and Theorem 24.5 follows from path relaxation. The sort is <span data-say="theta of the quantity V plus E">Θ(V + E)</span> and each arc is relaxed once: <span data-say="theta of the quantity V plus E">Θ(V + E)</span> in all. The section's application is the critical path of a PERT chart, the longest path, found by negating the weights.</p><p>The lab runs Bellman-Ford in your browser, table by round, and checks its answer against an all-pairs matrix computed another way. One difference from the book's procedure: it stops as soon as a round changes nothing, and counts the checking pass among the <span data-say="the size of V">|V|</span> rounds it allows. It counts a relaxation only when the arc's tail already has a finite label. It opens on its preset <code>worstorder</code>, a chain typed backwards: 6 of the 6 allowed rounds and 20 relaxations. The preset <code>bestorder</code>, the same chain typed forwards, needs 2 of the 6 and 10 relaxations; <code>negcycle</code>, four arcs with a loop through a −3, reports the negative cycle <span data-say="2 goes to 3 goes to 4 goes to 2">2 → 3 → 4 → 2</span> itself.</p></div></div>
@@ -3562,6 +3588,55 @@ dag: topological order, Θ(V + E)</div><figcaption>Sections 24.1 and 24.2 in six
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-graphs/bellman-ford-and-dag-shortest-paths/", "videos": {"long": {"chapters": [{"t": 0, "title": "The real worry"}, {"t": 34.6, "title": "Relaxation"}, {"t": 69.0, "title": "Bellman-Ford"}, {"t": 97.8, "title": "The lesson's graph"}, {"t": 153.1, "title": "One pass in a dag"}, {"t": 186.9, "title": "Where people slip"}, {"t": 206.6, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

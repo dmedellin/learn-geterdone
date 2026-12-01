@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 7 · Using the Language: An Extended Example</p>
       <h1>Refactoring the Example, Modules and a New Feature</h1>
       <p class="lesson-lede">A collection replaced by a query, modules that follow concepts instead of patterns, and a second system joined through a translating service.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:59</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#ddd-life-cycle--refactoring-the-example-and-modules">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s second half, then two packagings counted</h2><div class="prose reading"><p>&ldquo;The packages tell a story, but it is not the story of shipping; it is the story of what the developer was reading at the time.&rdquo; Evans's verdict on one way of packaging his shipping model comes in the second half of Chapter 7, which changes a working design three times: once to remove contention, once to package it, and once to add a feature that depends on another system.</p><p>Pause for Refactoring takes up the awkward transaction the last lesson ended on. Recording a handling event also updates the cargo's delivery history, so it involves the cargo's aggregate, and it can fail or wait if someone else is editing that cargo; yet logging an event is quick operational work that ought not to contend. Evans replaces the history's collection with a query on a new handling-event repository. The event is then added inside its own aggregate alone, the history holds nothing persistent and can be derived when asked for, and the cycle stops being hard to maintain.</p><p>He is careful about the cost. On an object database, following a collection is probably faster than a query, and if users list whole histories often, the collection may win; the extra query about carrier movements has not even been asked for. What he stresses is that both designs express the same model: because the values, entities and aggregates were drawn, the whole change stayed within the cargo's boundary plus one new repository, and the handling event itself was not redesigned.</p><p>Modules in the Shipping Model looks at a larger part of the model. One packaging, by an imagined enthusiastic reader of the book, puts entities in one module, values in another and services in a third. Unrelated objects are crammed together, associations run between every pair of modules, and the packages describe the book rather than the business. Evans adds that splitting stored objects from short-lived ones, or any other tidy scheme that ignores what the objects mean, is the same mistake; the previous course's Modules and Modeling Paradigms reads that pitfall in Chapter 5. His alternative groups the model by broad concepts, customers, shipping operations and billing, whose names tell the company's story and join the team's language.</p><p>Introducing a New Feature joins a second system. The sales division keeps allocations, how much of each kind of cargo it will try to book, in its own software, and wants each new booking checked against them. Evans will not let the booking application talk to that system's design directly. He writes one translating class, an Anticorruption Layer in the terms of Chapter 14, that exposes only what the booking needs, and he names it for its responsibility, an allocation checker, rather than for the system it talks to. The kind of cargo comes from Fowler's Enterprise Segment, an analysis pattern, added to the model as a value.</p><p>Two refinements finish it. The rule that accepts a booking, allocated space against space booked plus the new cargo, is domain logic and moves out of the booking application into the checker, which also derives the segment. A cache of the segment rules beside the checker could halve the messages to the remote system, at the cost of keeping copied data current. A Final Look asks why the cargo should not derive its own segment, and answers that segments are drawn for business purposes, differently for different ones, so the rules belong with the object that knows them.</p><p>Now the box office's model, packaged two ways. By pattern: entities, values, repositories and services. By concept: customers, venues, programme and sales. Thirteen elements and 14 dependencies:</p><ul><li>customers: Customer, ContactDetails, CustomerRepository</li><li>venues: Venue, Seat, SeatRef</li><li>programme: Performance, PerformanceRepository</li><li>sales: Booking, Ticket, Price, BookingRepository, PricingService</li><li>dependencies: each class on what it holds or uses, as listed in the lab</li></ul></div></div>
@@ -2560,6 +2586,55 @@ name a service for its job</div><figcaption>The example&#x27;s second half in si
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/ddd-life-cycle/refactoring-the-example-and-modules/", "videos": {"long": {"chapters": [{"t": 0, "title": "Three changes"}, {"t": 12.0, "title": "Pause for refactoring"}, {"t": 63.7, "title": "Modules"}, {"t": 99.2, "title": "A new feature"}, {"t": 136.9, "title": "Count the box office"}, {"t": 202.9, "title": "Where people slip"}, {"t": 217.4, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

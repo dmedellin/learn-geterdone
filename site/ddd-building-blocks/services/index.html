@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 5 · A Model Expressed in Software</p>
       <h1>Services</h1>
       <p class="lesson-lede">An operation the domain names but no entity or value naturally owns, offered on its own, stateless, in the language of the model.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:15</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#ddd-building-blocks--services">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The pattern, the layers it lives in, then the count</h2><div class="prose reading"><p>&ldquo;Sometimes, it just isn't a thing.&rdquo; That is the first line of the pattern Services, the last of Chapter 5's three kinds of model element. This lesson reads it with Services and the Isolated Domain Layer, Granularity, and Access to Services. Enterprise Application Patterns reads Randy Stafford's Service Layer in its lesson Service Layer, a boundary of application operations over the domain; Evans's service is narrower in scope, can live in any layer, and the one he cares most about is a concept of the domain itself.</p><p>Some important operations of a domain have no natural home in an entity or a value, because they are activities rather than things. Evans names two mistakes. The more common one is to give up too soon on finding the right object and drift into procedural code. The other is to force the operation onto an object it does not fit: the object loses its clarity, the operation can swamp it, and since such operations usually bring several domain objects together, the host acquires dependencies on all of them. A third shape he notes with some sympathy: the &ldquo;doer&rdquo; with a name ending in Manager, a class with no state and no meaning beyond the operation it hosts, which at least spares the real objects.</p><p>A service is defined purely by what it does for a client, and it tends to be named for an activity, a verb rather than a noun. It still has a defined responsibility, part of the model, with an operation name from the Ubiquitous Language and parameters and results that are domain objects. Evans asks that services be used judiciously, never to strip entities and values of their behaviour. A good one has three characteristics: the operation stands for a concept of the domain that does not belong naturally to an entity or a value; its interface is expressed through other elements of the model; and it is stateless.</p><p>Services and the Isolated Domain Layer sorts them by layer. Most services in the literature are technical and belong in the infrastructure, such as the interface to an e-mail system. Application and domain services are harder to tell apart, and Evans's test is business meaning. In his banking example, exporting transactions to a spreadsheet is an application service, since file formats mean nothing to banking, while a funds transfer is a domain service, because it is a term of the business and embeds its rules. Putting the transfer on an account would be awkward, since it involves two accounts and some global rules; the service itself asks the accounts to do most of the work. Deciding that a balance has fallen below a threshold is not a service at all; it fits the account.</p><p>Granularity adds a second reason for the pattern. Medium-grained, stateless services put significant behaviour behind a simple interface, which is easier to reuse in a large system and cheaper to call across a network than many fine-grained objects. Without them the application layer coordinates the domain objects in detail, and domain knowledge leaks up into it. The pattern favours a simple interface over the client's control. Access to Services is brief: how a service is reached matters less than the decision to carve it off, and a plain object or a Singleton will often do, with elaborate distribution frameworks kept for when they are actually needed.</p><p>Now the count, on a theatre box office where a customer exchanges a ticket for another performance. Exchange is a word the box office uses, and it involves the ticket held, the performance wanted, its seat plan, the price list and the refunds. The lab here is Code Complete's dependency count, its coupling view: each record is one use, written user, used. On the preset <code>exchange-on-the-ticket</code> the exchange is a method of <code>Ticket</code>, as below. The lab counts 6 classes, 6 uses, connected pairs 2/5 = 40% of the 15 possible, the largest fan-out <code>Ticket</code> at 4 and the largest fan-in <code>SeatPlan</code> at 2.</p></div></div>
@@ -2549,6 +2575,55 @@ do not strip entities of behavior</div><figcaption>Services in six lines</figcap
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/ddd-building-blocks/services/", "videos": {"long": {"chapters": [{"t": 0, "title": "Not a thing"}, {"t": 34.7, "title": "What a service is"}, {"t": 68.2, "title": "Three layers"}, {"t": 105.4, "title": "Granularity"}, {"t": 123.4, "title": "A ticket exchange"}, {"t": 209.4, "title": "Where people slip"}, {"t": 226.8, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

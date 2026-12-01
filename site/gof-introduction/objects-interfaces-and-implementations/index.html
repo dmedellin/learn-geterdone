@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 1 · Introduction</p>
       <h1>Objects, Interfaces and Implementations</h1>
       <p class="lesson-lede">An object is known only through its interface, so a client written against a type rather than a class can be given any object of that type.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:25</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:16</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#gof-introduction--objects-interfaces-and-implementations">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The section&#x27;s argument first, then the principle, then the count</h2><div class="prose reading"><p>&ldquo;Program to an interface, not an implementation.&rdquo; The authors set that on a line of its own in Section 1.6, How Design Patterns Solve Design Problems, and explain it at once: &ldquo;Don't declare variables to be instances of particular concrete classes. Instead, commit only to an interface defined by an abstract class.&rdquo; This lesson reads the section from its start to that principle. Read it in your own copy first.</p><p>Section 1.6 is a list of everyday design problems and the ways patterns help with each. The first is finding the objects. An object packages data with the operations on it, and a client can only send it requests; that restriction is what keeps its state encapsulated. Deciding what the objects should be is the hard part, the authors say, because encapsulation, granularity, dependency, flexibility, performance and reuse all pull in different directions, and methods disagree: underline the nouns, follow responsibilities, or model the real world. Many classes do come from analysis, but a design that only copies today's world is not ready for tomorrow's, and some of the most useful objects have no counterpart in it: an algorithm made an object (Strategy), each state of something made an object (State), found late, as a design is made flexible.</p><p>The second is granularity: objects can be as small as a character or as large as a subsystem. Patterns help here as well. Facade makes a whole subsystem one object, and Flyweight supports very many tiny ones; Abstract Factory and Builder produce objects whose only job is to make other objects, and Visitor and Command objects whose only job is to carry out a request on something else.</p><p>Then interfaces. Each operation has a signature, and the set of an object's signatures is its interface, every request it will accept. A type is a name for an interface, so an object that accepts every request named in a type has that type, and a subtype's interface includes its supertype's. Objects are known only through their interfaces, which say nothing about how the requests are carried out. Which operation runs depends on the request and on the object that receives it, decided when the program runs: that is dynamic binding, and the freedom it gives to swap one object for another of the same type is polymorphism. Patterns often say what belongs in an interface (Memento's two, one narrow and one privileged) and how interfaces must relate (a Decorator's and a Proxy's match the object they wrap).</p><p>Then implementations. A class defines an object's data and operations; a subclass inherits both and may override; an abstract class exists mainly to define an interface for its subclasses and cannot be instantiated. The section's key distinction follows. An object's class is how it is built; its type is only what it can be asked. Class inheritance reuses code and representation; interface inheritance says what may stand in for what. C++ and Eiffel use one mechanism for both, and Smalltalk's inheritance is of implementation only, since its variables have no declared types. Java, which came later, gives interface inheritance a keyword of its own, <code>interface</code>, which is why the sketches here use it where the book has a pure abstract class.</p><p>That distinction is what the principle rests on. Inheritance is a quick way to define a new kind of object from an old one, but its other use matters as much: when every subclass of an abstract class keeps its interface, all of them are subtypes, and clients can use any of them. Clients that deal with objects only through such an interface need not know the objects' types or the classes that implement them, and the implementation dependencies between parts of a system shrink accordingly. Concrete classes still have to be instantiated somewhere, the authors add; the creational patterns are ways of doing it without the rest of the code naming them.</p><pre class="codeblock" data-say="line 1, comment, The locker names every sender it might use.. line 2, final class locker app. line 3, private final sms sender sms is set to new sms sender. line 4, private final email sender email is set to new email sender. line 5, private final push sender push is set to new push sender. line 7, void parcel arrived of customer c, string box. line 8, string text is set to Your parcel is in box plus box. line 9, if c dot prefers equals channel dot sms. line 10, sms dot text of c dot phone, text. line 11, else if c dot prefers equals channel dot email. line 12, email dot mail of c dot address, Parcel, text. line 13, else. line 14, push dot send of c dot device id, text" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// The locker names every sender it might use.</span>
@@ -2555,6 +2581,55 @@ program to an interface, not to a class</div><figcaption>Interfaces in six lines
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/gof-introduction/objects-interfaces-and-implementations/", "videos": {"long": {"chapters": [{"t": 0, "title": "The principle"}, {"t": 23.9, "title": "Finding objects"}, {"t": 75.2, "title": "Interfaces and types"}, {"t": 109.1, "title": "Class versus type"}, {"t": 138.7, "title": "A parcel locker"}, {"t": 212.0, "title": "Where people slip"}, {"t": 232.5, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

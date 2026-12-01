@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 5 · Concurrency</p>
       <h1>Concurrency Problems</h1>
       <p class="lesson-lede">Two sessions on the same data can lose an update, or hand a reader a total that no state of the data ever had.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:03</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-concurrency-and-session-state--concurrency-problems">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the count</h2><div class="prose reading"><p>&ldquo;Sadly, fifteen classes was never the right answer.&rdquo; The sentence ends the first story of Chapter 5, Concurrency, which Fowler wrote with David Rice, and the lesson builds to it. It reads the chapter's opening and its first three sections, Concurrency Problems, Execution Contexts, and Isolation and Immutability. This is a narrative, read as an argument; read it in your own copy first.</p><p>The chapter begins by admitting the difficulty. Concurrency is hard to think about, because the ways into trouble are hard to list, and hard to test, which worries authors who rely on automated tests. Enterprise developers, the authors note with some irony, depend on concurrency as heavily as anyone and think about it rarely, and they get away with it because of transaction managers: do your work inside a database transaction and little goes badly wrong. The trouble is the work that cannot be fitted into one. A user who edits an order across several screens spans several database transactions, and controlling concurrency for data handled across multiple transactions is what the book calls <em>offline concurrency</em>. It is the book's main concern. The other concern, many threads in one application server, gets less space because it is simpler, and this course's third lesson reads it.</p><p>Concurrency Problems names the two essentials, with source code control as the running example. A <em>lost update</em>: Martin spends a few minutes changing one method of a file, David changes another method of the same file and finishes first, and when Martin saves, his copy, read before David's change, writes over it. An <em>inconsistent read</em>: Martin counts the classes in a package with two subpackages, locking and multiphase. He sees seven in locking, takes a phone call, and while he talks David adds two classes to locking and three to the five in multiphase. Martin comes back, sees eight in multiphase, and arrives at fifteen. The answer was twelve before David's change and seventeen after it. Each of those was a true count at some moment; fifteen was true at none.</p><p>Both problems are failures of correctness, and the chapter's next point is that correctness alone would be easy: let only one person work on the data at a time. That destroys <em>liveness</em>, how much concurrent activity can go on, and the essential problem of concurrent programming, the authors say, is that you must worry about both. People often give up some correctness to gain liveness, depending on how serious and how likely the failures are. The remedies bring problems of their own, smaller ones; and if you can tolerate the basic problems you can do without control at all, which is rare.</p><p>Execution Contexts fixes the vocabulary the later chapters use. A <em>request</em> is one call from outside, which the server works on while the client waits. A <em>session</em> is a long interaction, usually a run of requests that the user regards as one logical sequence. A server sees both from two sides, as the server to its clients and as a client of its databases. Processes isolate their data; threads share memory, which is efficient and is where concurrency problems come from. And a <em>transaction</em> gathers several requests that should be treated as one: a <em>system transaction</em> from the application to the database, a <em>business transaction</em> from the user to the application.</p><p>Isolation and Immutability then names the two ways to avoid the problems altogether. <em>Isolation</em> partitions the data so that only one active agent can reach each piece of it, as an operating system gives each process its own memory. Good concurrency design, on this account, finds ways to create isolated zones and does as much of the programming as possible inside them. <em>Immutability</em> starts from the fact that only data that can change causes trouble: identify what is immutable, or nearly so, and share it freely, or give applications that only read their own copied data.</p><p>Here is the inconsistent read in code. The routine counts two packages with two separate queries; <span class="math" data-say="count">count</span> stands for some routine that runs one <span class="math" data-say="select count">SELECT COUNT</span> against the database. Nothing ties the two queries together, so another session can commit between line 3 and line 4, and neither query is wrong.</p><pre class="codeblock" data-say="line 1, comment, Two reads, and another session may commit between them.. line 2, int count files of connection db throws SQL exception. line 3, int A is set to count of db, locking. line 4, int b is set to count of db, multiphase. line 5, return A plus b" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// Two reads, and another session may commit between them.</span>
@@ -2478,6 +2504,55 @@ avoid it: isolate, or make it immutable</div><figcaption>Chapter 5&#x27;s first 
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-concurrency-and-session-state/concurrency-problems/", "videos": {"long": {"chapters": [{"t": 0, "title": "The story"}, {"t": 41.3, "title": "Two problems"}, {"t": 96.0, "title": "In code"}, {"t": 109.8, "title": "Move the reads"}, {"t": 143.1, "title": "Correctness and liveness"}, {"t": 177.0, "title": "Avoiding it"}, {"t": 197.5, "title": "Where people slip"}, {"t": 214.9, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

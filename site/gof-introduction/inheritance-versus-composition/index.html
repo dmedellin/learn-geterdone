@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 1 · Introduction</p>
       <h1>Inheritance Versus Composition</h1>
       <p class="lesson-lede">Reuse by subclassing is fixed when the code is compiled and exposes the parent; reuse by composing objects can change while it runs, at the cost of more objects.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:26</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:38</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#gof-introduction--inheritance-versus-composition">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The section&#x27;s argument first, then the principle, then the count</h2><div class="prose reading"><p>&ldquo;Favor object composition over class inheritance.&rdquo; That is the second principle of Section 1.6, and the authors give their reason plainly: in their experience &ldquo;designers overuse inheritance as a reuse technique, and designs are often made more reusable (and simpler) by depending more on object composition.&rdquo; This lesson reads Putting Reuse Mechanisms to Work, with its parts on delegation and parameterized types, and Relating Run-Time and Compile-Time Structures. Read them in your own copy first.</p><p>There are two common ways to reuse what a class does. You can inherit from it, so the new class is defined in terms of the old one's implementation, which the authors call white-box reuse because the parent's insides are often visible to the child. Or you can hold an object of it and send it requests, building larger behaviour out of objects with well-defined interfaces, which is black-box reuse.</p><p>Inheritance has real advantages, the section says: the language supports it directly, it is easy to use, and overriding some operations can change what the inherited ones do. Its disadvantages are two. What a class inherits cannot be swapped while the program runs. And, the worse of the two, a parent often fixes part of its children's representation, so a subclass is bound to its parent's implementation and must change when that changes, the sense of the saying that inheritance breaks encapsulation. One remedy is to inherit only from abstract classes, which carry little or no implementation.</p><p>Composition is set up while the program runs, by objects getting references to other objects. It asks for interfaces designed with care, but in return no encapsulation is broken, any object can be replaced by another of the same type, and there are far fewer implementation dependencies. It also keeps classes small and each on one task. Its cost, which the authors state in the same paragraph, is more objects, if fewer classes, and behaviour that lives in how those objects are connected rather than in one place you can read. They do not set the two against each other in the end: the components on hand are never quite enough, inheritance makes new ones easy to write, and the two work together.</p><p>Delegation is the strong form of composition. The receiving object forwards a request to a delegate and passes itself along, so the delegate can refer back to it, the way an inherited operation refers to <code>this</code> in C++ or <code>self</code> in Smalltalk. The book's example is a window that, instead of being a subclass of rectangle, holds a rectangle and forwards its area to it, so it can become a circle while the program runs by swapping that object. The price, the authors say, is that software so dynamic and so parameterized is harder to understand, and some run time; delegation is a good choice only when it removes more complexity than it adds, and works best in the stylized forms that patterns give it, as State, Strategy and Visitor do.</p><p>Parameterized types, C++ templates or Ada and Eiffel generics, are a third way. The section's example is a sort that compares elements: the comparison could be an operation a subclass supplies, which is Template Method; an object passed to the sort, which is Strategy; or a template parameter. Composition can change at run time but costs indirection; inheritance gives defaults that subclasses override; parameterized types change the types a class uses, and neither of the last two changes at run time. Java gained generics in 2004, nine years after the book, and its <code>Comparator</code> is the Strategy form of the example.</p><p>The last part contrasts a program's two structures. The code is frozen when compiled, classes in fixed inheritance relationships; the running program is a changing network of objects. Aggregation, one object owning another with the same lifetime, and acquaintance, one object merely knowing another, are usually written the same way, as a reference, and differ in intent; acquaintances are made and unmade more often and are harder to see in the source. So, the authors conclude, the code will not show everything about how a system runs, and patterns with object scope, Composite, Decorator, Observer, Chain of Responsibility, are often what make the run-time structure readable.</p><pre class="codeblock" data-say="line 1, comment, A player is composed of a source and an order, each behind an interface.. line 2, final class player. line 3, private final track source source. line 4, private play order order. line 6, player of track source source, play order order. line 7, this dot source is set to source. line 8, this dot order is set to order. line 11, void set order of play order order, comment, changed while the player runs. line 12, this dot order is set to order. line 15, track next. line 16, return order dot next of source dot tracks, comment, delegated, not inherited" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// A player is composed of a source and an order, each behind an interface.</span>
@@ -2594,6 +2620,55 @@ hierarchy per aspect: a sum</div><figcaption>Reuse in six lines</figcaption></fi
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/gof-introduction/inheritance-versus-composition/", "videos": {"long": {"chapters": [{"t": 0, "title": "Two ways to reuse"}, {"t": 47.6, "title": "Weighing them"}, {"t": 105.9, "title": "Delegation"}, {"t": 141.4, "title": "Two structures"}, {"t": 162.1, "title": "A music player"}, {"t": 233.3, "title": "Where people slip"}, {"t": 253.5, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

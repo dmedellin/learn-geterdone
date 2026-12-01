@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 10 · Supple Design</p>
       <h1>Angles of Attack</h1>
       <p class="lesson-lede">You cannot make a whole system supple at once: carve off a subdomain, draw on a formalism people already know, and make one area really supple.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:11</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#ddd-supple-design--angles-of-attack">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>Two angles, an example, then a carve counted</h2><div class="prose reading"><p>&ldquo;It is more useful to make a big impact on one area, making a part of the design really supple, than to spread your efforts thin.&rdquo; That is from Carve Off Subdomains, in Angles of Attack, the last section of Chapter 10. Read it in your own copy first.</p><p>The chapter has offered a set of techniques, and Evans admits that the design they aim at is difficult. Nobody can look at a large system and decide to make it supple; targets have to be chosen. He gives two broad approaches and then an extended example that brings the chapter's patterns together.</p><p>The first is to carve off subdomains. The whole design cannot be taken on at once, so pick at it: some part may be viewed as specialised mathematics, and can be separated; rules that restrict state changes can be pulled into a separate model or a small framework in which they are declared. Each step leaves a clean new module and a smaller, clearer remainder, part of which is now written declaratively in the terms of the carved module. Chapter 15, on distillation, takes up how to choose and manage subdomains.</p><p>The second is to draw on established formalisms when you can. A tight conceptual framework cannot be invented every day, but many fields have systems refined over long periods. Accounting is one that many business applications already involve. Evans's favourite is mathematics: many domains have a little arithmetic in them somewhere, and he urges the reader to look for it and dig it out.</p><p>The example, Integrating the Patterns: Shares Math, returns to the syndicated loan system whose breakthrough Chapter 8 told. A payment had to be divided among the lenders by their shares, and the first design calculated the division and changed the loan in one method. Evans separates the query from the command, then finds the missing concept, the shares as parts of one whole, first as an object inside the loan's aggregate and then as a value object with addition and subtraction closed under it and a proration that takes an amount. The loan's methods shrink to lines that read like definitions of the business transactions, and new transactions are easy to declare.</p><p>He lists what made the design supple: complex logic in immutable values whose operations are functions, so they can be combined freely and used for analysis as well as for the real transaction; simple commands characterised by assertions; concepts decoupled, the value depending closely on one other class; and a familiar formalism. An invented protocol for shares could have been supple too, he says, but it would have had to be invented, which is hard and uncertain, and learnt by everyone who met it; arithmetic is already known, and a design kept consistent with its rules does not mislead.</p><p>Now a model written for this lesson, a bakery's orders and production. Quantities of flour, butter and loaves, their units and the conversions between them grew up wherever they were first needed: <span class="math" data-say="quantity">Quantity</span> and <span class="math" data-say="conversion">Conversion</span> beside the orders, <span class="math" data-say="unit">Unit</span> beside production. The carve moves those three into a module <span class="math" data-say="quantities">quantities</span> of their own, with the arithmetic below, closed under <span class="math" data-say="plus">plus</span>, and the production code can then say what it means.</p><pre class="codeblock" data-say="line 1, comment, The carved-off arithmetic an amount in a unit, closed under plus.. line 2, final class quantity. line 3, private final long amount. line 4, private final unit unit. line 5, quantity of long amount, unit unit. line 6, this dot amount is set to amount. line 7, this dot unit is set to unit. line 9, quantity plus of quantity other. line 10, long same is set to conversion dot convert of other dot amount, other dot unit, unit. line 11, return new quantity of amount plus same, unit. line 13, quantity times of int batches. line 14, return new quantity of amount times batches, unit" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// The carved-off arithmetic: an amount in a unit, closed under plus.</span>
@@ -2636,6 +2662,55 @@ a carved module depends on nothing</div><figcaption>Angles of Attack in five lin
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/ddd-supple-design/angles-of-attack/", "videos": {"long": {"chapters": [{"t": 0, "title": "Choose a target"}, {"t": 24.5, "title": "Carve off a subdomain"}, {"t": 44.3, "title": "Draw on a formalism"}, {"t": 63.8, "title": "Shares Math"}, {"t": 113.3, "title": "A bakery's quantities"}, {"t": 179.5, "title": "The shape, not the share"}, {"t": 207.5, "title": "Where people slip"}, {"t": 224.3, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

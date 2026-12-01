@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 11 · Applying Analysis Patterns</p>
       <h1>Posting Rules and the Nightly Batch</h1>
       <p class="lesson-lede">Rules that derive new entries from entries already posted, turning a batch job&#x27;s hidden logic into a model the team can name and discuss.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:27</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:14</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#ddd-patterns-and-refactoring--posting-rules">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The example&#x27;s argument first, then the pattern, then the count</h2><div class="prose reading"><p>&ldquo;When you use a term from a well-known analysis pattern, take care to keep the basic concept it designates intact, however much the superficial form might change.&rdquo; That is the one change Evans advises against, in Analysis Patterns Are Knowledge to Draw On, the section that closes Chapter 11. This lesson reads it with the chapter's second example, Insight into the Nightly Batch.</p><p>The example begins where the first ended. With accounts and entries in place, the clearer design shows up other problems, and the developer adapting the nightly batch begins to recognise its behaviour in concepts from Fowler's book. Evans makes a general point of it: some parts of a program grew one step at a time and look like application plumbing, not domain logic, and an analysis pattern can show you that a model has been hiding there.</p><p>The pattern he finds is Fowler's Posting Rule, which Evans summarises. Accounting systems often hold several views of the same money, one account tracking an amount and another tracking something worked out from it. If the second must follow the first automatically, the code for the two becomes intertwined, and in a system where most entries come from such rules, that code becomes a mess. The first step is to make each rule an object: a new entry in its input account triggers it, it computes an amount by its calculation method, and it posts the result to its output account.</p><p>The harder part, Evans notes after Fowler, is timing: who sets a rule going, and when. Fowler names three answers. Eager firing runs every rule the moment an entry is posted; it is the obvious choice and usually the least practical. Account-based firing defers the work until an account is told to process its new entries. Posting-rule-based firing leaves it to an outside agent, which tells each rule to fire, and the rule finds the entries posted to its inputs since it last ran. The modes can be mixed, but each set of rules needs one clear point of initiation. Evans counts the three names as part of the pattern: in the Ubiquitous Language they make a hidden decision visible and give it a vocabulary.</p><p>The two developers' discussion is summarised here, not reproduced. The batch already talks to the old accounting system through a Facade that presents its interface as a Service, with an intention-revealing interface for posting. They choose posting-rule-based firing: eager firing would suit the interest charges the batch creates but not the payments entered during the day, and it would tie the calculation to the batch's schedule. They find they have misread the calculation method, since their amount is always the full amount, and that the rule's real job is choosing the ledger from the account's kind. The batch shrinks to a loop that sends each asset a few plain messages and commits. They depart from Fowler's details, keep the concept, and are uneasy about one shortcut, letting the asset pick its rules through a Singleton, which they leave for a later refactoring.</p><p>The closing section says what such a pattern is for. It is hardly ever the answer to your needs, Evans says, but it gives leads, a cleanly abstracted vocabulary and warnings about consequences; the result may look like the pattern, or not at all. Keep a borrowed term's concept intact, for two reasons: the pattern's understanding comes with it, and, more important to Evans, the Ubiquitous Language gains a term others already know. If the meaning changes as the model evolves, change the name too. And an analysis pattern is not a framework: a framework already works as a whole, while an analysis pattern is a set of parts for a model, aimed at the hardest decisions.</p><pre class="codeblock" data-say="line 1, final class posting rule. line 2, private final account input. line 3, private final account output. line 4, private final big decimal share, comment, 0.05 for five per cent. line 5, private instant last fired is set to instant dot min. line 6, posting rule of account input, account output, big decimal share. line 7, this dot input is set to input, this dot output is set to output, this dot share is set to share. line 10, comment, Posting-rule-based firing the batch says when the rule finds its input.. line 11, void fire of instant now. line 12, for entry e in input dot entries since of last fired. line 13, big decimal moved is set to e dot amount dot multiply of share. line 14, dot set scale of 2, rounding mode dot half up. line 15, output dot post of new entry of moved. line 16, input dot post of new entry of moved dot negate. line 18, last fired is set to now" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">final class PostingRule {</span>
@@ -2597,6 +2623,55 @@ a pattern is a set of model parts</div><figcaption>Posting rules in six lines</f
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/ddd-patterns-and-refactoring/posting-rules/", "videos": {"long": {"chapters": [{"t": 0, "title": "A model inside the plumbing"}, {"t": 27.2, "title": "The posting rule"}, {"t": 57.0, "title": "When rules fire"}, {"t": 107.4, "title": "Keep the concept"}, {"t": 140.1, "title": "A theatre's takings"}, {"t": 213.7, "title": "Where people slip"}, {"t": 228.7, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

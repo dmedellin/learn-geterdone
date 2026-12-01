@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 10 · Data Source Architectural Patterns</p>
       <h1>Gateways</h1>
       <p class="lesson-lede">Put all the SQL for a table in one class, a gateway, so the rest of the application knows nothing about SQL and a schema change is edited in one place.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:45</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-data-source--gateways">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The narrative&#x27;s case, the pattern, then the count</h2><div class="prose reading"><p>&ldquo;The rest of the application needs to know nothing about SQL, and all the SQL that accesses the database is easy to find.&rdquo; That sentence, from Chapter 3's section Architectural Patterns, is the promise of every pattern in this course. This lesson reads that section as an argument, and then Chapter 18's Gateway and Chapter 10's Table Data Gateway as tools. Read them in your own copy first.</p><p>Fowler's case begins with SQL itself. It is everywhere in enterprise software, he says, and still a trap: many application developers do not know it well and write poor queries; every way of embedding it in a programming language is somewhat awkward; and database administrators want to find the SQL that touches a table, so as to tune it and arrange its indexes. So separate the SQL from the domain logic and put it in classes of its own, one for each table, each a Gateway to its table. He adds that he does this even in small scripts of his own, because he finds the separation that helpful.</p><p>He then lays out the choice the rest of the course reads. A gateway can have one instance per row, a Row Data Gateway, or one per table, a Table Data Gateway, which returns a Record Set and is the obvious partner for Table Module. A simple Domain Model whose classes match the tables can let each object load and save itself, an Active Record; a rich one wants a Data Mapper, a layer that keeps the objects and the tables apart. He calls the choice far-reaching and hard to refactor, and strongly affected by how you built the domain logic, which is why the previous course came first.</p><p>The section closes on what all this costs. Weighing object databases, which need no mapping, Fowler puts the cost of the alternative at about a third of all programming effort, carried on into maintenance. He says that this rests on anecdote, and that he knows of no controlled test. Treat it as an estimate, which your own records can check.</p><p>Gateway, in Chapter 18, is the general tool. Wrap the special API of an external resource, JDBC and SQL for a database, in a class whose interface looks like any other object's, and let everything else go through it. Keep it minimal: adapt the resource, give tests a place to substitute a stand-in, and leave any cleverer logic to its callers. One clear benefit, the pattern says, is that swapping the resource means changing only the gateway, and nothing beyond it. It adds that the simplicity and the place for a test stand-in are worth having even if the resource never changes.</p><p>Table Data Gateway, in Chapter 10, is that tool for one table: finds, inserts, updates and deletes, each mapping its parameters into SQL. Its trickiest question is what a query returns. A map works, but Fowler calls it bad form: it gives up type checks at compile time, so a mistyped key is found only when it fails. A Data Transfer Object is better, at the cost of another class; the Record Set itself is conceptually messy but very effective where tools are built around it; and with a Domain Model the gateway can return domain objects, which he is reluctant to do, because each side then depends on the other. The book notes that Alur, Crupi and Malks's Data Access Object is this pattern under another name. And where a team does all its access through stored procedures, Fowler treats the set of procedures for a table as its Table Data Gateway, and would still wrap the calls in an in-memory one.</p><p>The lesson's snippet is a small Table Data Gateway for a <span class="math" data-say="price">price</span> table. In JDBC, <span class="math" data-say="prepare statement">prepareStatement</span> compiles a SQL statement with a question mark as its placeholder, <span class="math" data-say="set string">setString</span> fills the placeholder, and <span class="math" data-say="execute query">executeQuery</span> runs the statement and returns a <span class="math" data-say="result set">ResultSet</span>, whose <span class="math" data-say="next">next</span> moves to the first row if there is one. A caller asks for <span class="math" data-say="find cents">findCents</span> and never sees a column name.</p><pre class="codeblock" data-say="line 1, comment, All the SQL for the price table, in one class.. line 2, class price gateway. line 3, private final connection db. line 5, price gateway of connection db. line 6, this dot db is set to db. line 9, long find cents of string sku throws SQL exception. line 10, prepared statement s is set to db dot prepare statement. line 11, SELECT cents FROM price WHERE sku ?. line 12, s dot set string of 1, sku. line 13, result set rs is set to s dot execute query. line 14, return rs dot next, if so, rs dot get long of 1, otherwise, minus 1" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// All the SQL for the price table, in one class.</span>
@@ -2529,6 +2555,55 @@ reached in all: an upper bound</div><figcaption>Architectural Patterns and Gatew
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-data-source/gateways/", "videos": {"long": {"chapters": [{"t": 0, "title": "Where the SQL goes"}, {"t": 56.3, "title": "The choice ahead"}, {"t": 92.3, "title": "The Gateway"}, {"t": 145.1, "title": "Counting the edits"}, {"t": 180.4, "title": "Where people slip"}, {"t": 198.5, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

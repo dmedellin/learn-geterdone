@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 2 · A Case Study: Designing a Document Editor</p>
       <h1>Embellishing the User Interface</h1>
       <p class="lesson-lede">Borders and scroll bars added by wrapping an object in another with the same interface, so they can be stacked, reordered and removed without subclasses.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:33</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:16</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#gof-document-editor--embellishing-the-interface">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>Embellishment without a subclass for every combination</h2><div class="prose reading"><p>&ldquo;All this leads us to the concept of transparent enclosure, which combines the notions of (1) single-child (or single-component) composition and (2) compatible interfaces.&rdquo; Section 2.4, Embellishing the User Interface, arrives at that concept by asking how to put a border and scroll bars around Lexi's page. Read the section in your own copy first.</p><p>The authors want the embellishments easy to add and remove, even while the program runs, and invisible to the rest of the interface. Inheritance fails both tests. A bordered composition is a subclass, a scrollable one another, and one with both a third; carry that on and there is a class for every combination of embellishments, which grows out of hand as embellishments are added, and none of them can be rearranged at run time. Object composition is the alternative, which leaves the question of who holds whom. If the glyph held its border, every glyph class would have to know about borders; if the border holds the glyph, the drawing of borders stays in one class.</p><p>Then comes the step that makes it transparent. A border has an appearance, so it can be a glyph; more to the point, clients should not care whether a glyph has a border. If Border is a subclass of Glyph, a client tells a bordered glyph to draw exactly as it told the plain one. The enclosure can forward everything, or add work before or after forwarding, or keep state of its own. Lexi gathers this in MonoGlyph, an abstract glyph holding one component and forwarding every request to it. A border's draw operation forwards first, so the component draws itself, and then draws the border: it extends the forwarded operation rather than replacing it. A scroller draws its component offset by the scroll bars' positions and clipped to its bounds.</p><p>Lexi's page puts the composition inside a scroller and the scroller inside a border. The authors point out that the order can be reversed: put the border inside the scroller, and the border scrolls with the text, which a designer may or may not want. They also insist that an embellishment encloses one glyph, never several; grouping is already the job of rows and columns, and mixing it into embellishment would duplicate it. The pattern is Decorator, in which embellishment means any added responsibility, not only a visual one. Its catalog entry is fair about the costs: a decorated object is not the same object as the one inside it, so code that compares identities can be fooled, and a design built of many small, similar decorators can be easy to configure and hard to learn and debug.</p><pre class="codeblock" data-say="line 1, comment, A charge, and decorators that enclose one charge each.. line 2, interface charge. line 3, big decimal amount. line 5, abstract class charge decorator implements charge. line 6, private final charge inner. line 7, charge decorator of charge inner this dot inner is set to inner. line 8, public big decimal amount return inner dot amount, comment, forward. line 10, final class family extends charge decorator. line 11, family of charge inner super of inner. line 12, public big decimal amount. line 13, return super dot amount dot multiply of new big decimal of the string 3, comment, after. line 16, comment, new Donation new Family new Headphones new GuideRental" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// A charge, and decorators that enclose one charge each.</span>
@@ -2610,6 +2636,55 @@ many little objects that look alike</div><figcaption>Embellishment in six lines<
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/gof-document-editor/embellishing-the-interface/", "videos": {"long": {"chapters": [{"t": 0, "title": "Borders and scroll bars"}, {"t": 43.9, "title": "Transparent enclosure"}, {"t": 88.3, "title": "Order and limits"}, {"t": 133.3, "title": "An audio guide"}, {"t": 216.0, "title": "Where people slip"}, {"t": 232.8, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

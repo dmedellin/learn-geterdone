@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 24 · Single-Source Shortest Paths</p>
       <h1>Dijkstra&#x27;s Algorithm and Difference Constraints</h1>
       <p class="lesson-lede">With no negative weights, settle the nearest unsettled vertex and relax its edges, and each arc is relaxed once; a system of difference constraints is a shortest-path problem in disguise.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:22</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:48</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-graphs--dijkstra-and-difference-constraints">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The sections&#x27; argument first, then the schedules</h2><div class="prose reading"><p>&ldquo;As we shall see, with a good implementation, the running time of Dijkstra&rsquo;s algorithm is lower than that of the Bellman-Ford algorithm.&rdquo; Section 24.3 of CLRS buys that speed with one condition: every weight must be nonnegative. Bellman-Ford relaxed every arc in every round because it could not know which estimates were final. Dijkstra's algorithm always knows one, the smallest estimate not yet settled, and so it relaxes each arc once.</p><p>The authors' DIJKSTRA initialises as before, puts every vertex into a min-priority queue keyed by its estimate, and repeats: extract the vertex of least estimate, add it to the settled set S, and relax every arc leaving it. Theorem 24.6 proves that each vertex's estimate equals its true distance at the moment it is extracted. The proof takes the first vertex <span class="math" data-say="u">u</span> for which that fails and a shortest path to it. The path leaves S at some arc into a vertex <span class="math" data-say="y">y</span>, which already has its true distance by convergence; with no negative weights the rest of the path cannot be negative, so <span data-say="delta of s and y is at most delta of s and u is at most">δ(s, y) ≤ δ(s, u) ≤</span> u.d; and <span class="math" data-say="u">u</span> was extracted ahead of <span class="math" data-say="y">y</span>, so u.d <span data-say="less-than-or-equal">≤</span> y.d <span data-say="equals delta of s and y">= δ(s, y)</span>. The chain closes, and u.d <span data-say="equals delta of s and u">= δ(s, u)</span> after all. Corollary 24.7 adds that the predecessors form a shortest-paths tree.</p><p>The running time depends on the queue. There are <span data-say="the size of V">|V|</span> extractions and at most <span data-say="the size of E">|E|</span> decreases of a key. With a plain array indexed by vertex, a decrease is O(1) and an extraction scans all V entries: <span data-say="big O of V squared">O(V²)</span>. With a binary heap both cost O(lg V): O((V + E) lg V), better when the graph is sparse. With a Fibonacci heap a decrease is O(1) amortized: O(V lg V + E), and the authors note that Dijkstra's many decreases were the motivation for that heap. The section ends on a likeness: S plays the part of breadth-first search's black vertices, and the queue the part of Prim's.</p><p>Section 24.4 is an application. Linear programming in general is the subject of Chapter 29, but when every inequality has the form <span class="math" data-say="x sub j minus x sub i is at most b">x_j − x_i ≤ b</span>, a difference of two variables bounded by a constant, the system is a graph. Make a vertex per variable and an arc from <span class="math" data-say="i">i</span> to <span class="math" data-say="j">j</span> of weight <span class="math" data-say="b">b</span> for each inequality, then add a vertex <span class="math" data-say="v sub 0">v₀</span> with an arc of weight 0 to every other. Theorem 24.9: if this constraint graph has no negative cycle, the distances from <span class="math" data-say="v sub 0">v₀</span> are a solution; if it has one, the system has none. Bellman-Ford solves it, since weights can be negative. Lemma 24.8 adds that a solution plus any constant is another solution.</p><p>Section 24.5 proves what the chapter has been using: the triangle inequality for distances, the upper-bound property, the no-path property, convergence, path relaxation and the predecessor-subgraph property, each a lemma about any sequence of relaxations after initialisation. Read the proofs in the book; this lesson uses the statements.</p><p>The lab works on undirected edges, each relaxed from whichever end is settled, and runs three schedules: nearest unsettled first from a heap (Dijkstra's), nearest unsettled first by scanning every vertex (the array version), and every edge in typed order, over and over (Bellman-Ford's). After every step it checks the upper-bound property against distances computed another way. Its heap pushes a second entry when a label improves instead of decreasing a key in place, so its counts are pushes and pops, and stale entries are skipped. It opens on its preset <code>stale</code>, built to fill the heap with stale entries: 12 relaxations, 6 pushes and 6 pops. The preset <code>dense</code>, ten edges on five vertices, makes 20 relaxations against a reference <span data-say="E times log base 2 of V">E·lg V</span> of 20 (the page rounds lg V down to a whole number, here lg 5 to 2); <code>far</code>, a chain of seven, makes 12 with all 7 labels exact.</p></div></div>
@@ -4070,6 +4096,55 @@ x_j − x_i ≤ b: an arc from i to j</div><figcaption>Sections 24.3 to 24.5 in 
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-graphs/dijkstra-and-difference-constraints/", "videos": {"long": {"chapters": [{"t": 0, "title": "Faster, with one condition"}, {"t": 23.6, "title": "The algorithm"}, {"t": 82.3, "title": "On the lesson's graph"}, {"t": 116.1, "title": "Breaking it"}, {"t": 141.2, "title": "Difference constraints"}, {"t": 191.4, "title": "Where people slip"}, {"t": 207.1, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

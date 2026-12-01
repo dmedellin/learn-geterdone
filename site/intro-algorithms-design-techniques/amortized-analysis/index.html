@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 17 · Amortized Analysis</p>
       <h1>Amortized Analysis and Dynamic Tables</h1>
       <p class="lesson-lede">Amortized analysis bounds the total cost of any sequence of operations, so that an occasional expensive operation is paid for by many cheap ones, and three methods, aggregate, accounting and potential, reach the bound by different bookkeeping.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:08</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-design-techniques--amortized-analysis">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>Three methods on two examples, then the table</h2><div class="prose reading"><p>Chapter 17 opens by separating its subject from average-case analysis, since no probability enters it: &ldquo;an amortized analysis guarantees the average performance of each operation in the worst case.&rdquo; Its average is over a sequence of operations, not over random inputs, and the guarantee holds for every sequence. The authors add a practical point. The charges and credits of an analysis are bookkeeping for the proof and have no place in the code itself. This lesson reads the whole chapter, sections 17.1 to 17.4.</p><p>Section 17.1 is <strong>aggregate analysis</strong>: show that n operations cost at most <span class="math" data-say="T of n">T(n)</span> in total, and charge each <span class="math" data-say="T of n over n">T(n)/n</span>. The first example is a stack with PUSH and POP, cost 1 each, and MULTIPOP(S, k), which pops <span class="math" data-say="the min of s and k">min(s, k)</span> objects from a stack of s and costs that much. A single MULTIPOP can cost <span class="math" data-say="big O of n">O(n)</span>, so a careless bound on n operations is <span class="math" data-say="big O of n squared">O(n²)</span>. But an object can be popped at most once for each time it was pushed, so all the pops together, inside MULTIPOP or not, number at most the pushes, at most n: the sequence costs <span class="math" data-say="big O of n">O(n)</span>, and each operation <span class="math" data-say="big O of 1">O(1)</span> amortized.</p><p>The second example is a k-bit binary counter with INCREMENT, whose cost is the number of bits it flips. One increment can flip all k bits, so n increments cost <span class="math" data-say="big O of n k">O(nk)</span> by the careless bound. Counted bit by bit, bit 0 flips every time, bit 1 every second time, and bit i <span class="math" data-say="the floor of n over 2 to the power i">⌊n/2ⁱ⌋</span> times in n increments from zero, so the total is less than <span class="math" data-say="n times the quantity 1 plus 1 over 2 plus 1 over 4 plus and so on, equals 2 n">n·(1 + 1/2 + 1/4 + ⋯) = 2n</span>.</p><p>Section 17.2 is the <strong>accounting method</strong>. Charge each operation an amortized cost; when it exceeds the actual cost, leave the difference as credit on objects in the structure, and let later operations spend it. The one rule is that total credit never goes negative, for every sequence. For the stack, charge 2 for a push, 1 to pay for it and 1 left on the pushed object, and nothing for POP or MULTIPOP, which pay with the credit on the objects they remove. For the counter, charge 2 to set a bit to 1 and leave a dollar on that bit; resetting it is paid by the dollar. INCREMENT sets at most one bit, so its amortized cost is at most 2.</p><div class="thm"><span class="label">Theorem &middot; The potential method</span><p>Let <span class="math" data-say="D sub i">Dᵢ</span> be the structure after the i-th operation, <span class="math" data-say="c sub i">cᵢ</span> that operation's actual cost and <span data-say="Phi">Φ</span> a potential function. The amortized cost is <span class="math" data-say="c hat sub i equals c sub i plus Phi of D sub i minus Phi of D sub i minus 1">ĉᵢ = cᵢ + Φ(Dᵢ) − Φ(Dᵢ₋₁)</span>, and the amortized costs of n operations sum to the actual costs plus <span class="math" data-say="Phi of D sub n minus Phi of D sub 0">Φ(Dₙ) − Φ(D₀)</span>, since the middle terms telescope. If <span class="math" data-say="Phi of D sub i is at least Phi of D sub 0">Φ(Dᵢ) ≥ Φ(D₀)</span> for every i, the amortized total bounds the actual total.</p></div><p>Section 17.3 applies it twice. For the stack, let <span data-say="Phi">Φ</span> be the number of objects: a push raises it by 1, amortized cost 2; a MULTIPOP of <span class="math" data-say="k prime">k′</span> objects lowers it by <span class="math" data-say="k prime">k′</span>, amortized cost 0. For the counter, let <span data-say="Phi">Φ</span> be the number of 1 bits: an increment that resets <span class="math" data-say="t sub i">tᵢ</span> bits costs at most <span class="math" data-say="t sub i plus 1">tᵢ + 1</span> and changes <span data-say="Phi">Φ</span> by at most <span class="math" data-say="1 minus t sub i">1 − tᵢ</span>, so it costs at most 2. The potential method also handles a counter that does not start at zero: with <span class="math" data-say="b sub 0">b₀</span> ones at the start and <span class="math" data-say="b sub n">bₙ</span> at the end, the actual total is at most <span class="math" data-say="2 n minus b sub n plus b sub 0">2n − bₙ + b₀</span>, which is <span class="math" data-say="big O of n">O(n)</span> once <span class="math" data-say="n">n</span> is <span class="math" data-say="omega of k">Ω(k)</span>.</p><p>Here are both examples worked by hand. A 4-bit counter incremented 10 times from zero, and a stack given a short sequence of this lesson's own.</p><div class="mathblock" data-say="counter, 10 increments from 0000. bit 0 flips 10, bit 1 flips 5, bit 2 flips 2, bit 3 flips 1. actual 18 is less than 2 times 10 equals 20, Phi sub 0 equals 0, Phi sub 10 equals ones in 1010 equals 2. amortized total 18 plus 2 minus 0 equals 20, exactly 2 per increment. stack, push 3, multipop 2, push 2, pop, multipop 5. sizes 3, 1, 3, 2, 0, costs 3, 2, 2, 1, 2, actual 10. pushes 5, so aggregate bound 2 times 5 equals 10, met because it ends empty. Phi equals size, amortized 6, 0, 4, 0, 0, total 10" tabindex="0" role="region" aria-label="Mathematical notation">counter, 10 increments from 0000:
@@ -2508,6 +2534,55 @@ double when full, halve at a quarter</div><figcaption>Chapter 17 in six lines</f
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-design-techniques/amortized-analysis/", "videos": {"long": {"chapters": [{"t": 0, "title": "Not an average over inputs"}, {"t": 29.1, "title": "Aggregate analysis"}, {"t": 69.4, "title": "The accounting method"}, {"t": 89.8, "title": "The potential method"}, {"t": 140.5, "title": "Dynamic tables"}, {"t": 201.4, "title": "Common slips"}, {"t": 219.8, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

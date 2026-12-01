@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 26 · Maximum Flow</p>
       <h1>Flow Networks and Ford-Fulkerson</h1>
       <p class="lesson-lede">Push flow along a path in the residual network, where undoing earlier flow counts as a path, until none is left; the vertices still reachable then form a cut whose capacity equals the flow.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:23</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:41</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-graphs--maximum-flow">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The sections&#x27; argument first, then the augmentations</h2><div class="prose reading"><p>&ldquo;Imagine a material coursing through a system from a source, where the material is produced, to a sink, where it is consumed.&rdquo; Chapter 26 of CLRS turns that picture into a graph. Arcs are conduits with capacities, vertices are junctions where nothing collects, and the question is the greatest rate at which material can move from source to sink.</p><p>Section 26.1 makes it precise. A flow network is a directed graph with a nonnegative capacity on each arc, a source <span class="math" data-say="s">s</span> and a sink <span class="math" data-say="t">t</span>. A flow respects two constraints: the capacity constraint, flow on each arc between 0 and its capacity, and flow conservation, flow into every other vertex equal to flow out. Its value is the flow out of <span class="math" data-say="s">s</span> minus the flow into it. The section also shows how to model what the definition forbids: a pair of arcs in opposite directions is split with a new vertex, and several sources or sinks are joined to a supersource or supersink of unlimited capacity.</p><p>Section 26.2 gives the Ford-Fulkerson method, a method rather than one algorithm because it leaves open how to choose each path. Start with zero flow. Build the residual network: for each arc, the spare capacity forward, and the flow already carried as capacity backward, since sending against an arc's flow cancels some of it. Find any route from <span class="math" data-say="s">s</span> to <span class="math" data-say="t">t</span> through the residual network, an augmenting path; push along it the least residual capacity on the path, its bottleneck; repeat until no such path remains. Lemma 26.1, Lemma 26.2 and Corollary 26.3 show each push yields a flow whose value has grown by the bottleneck.</p><p>Why stop exactly at the maximum? Lemma 26.4 says the net flow across any cut equals the flow's value, so every flow is at most every cut's capacity. Theorem 26.6, the max-flow min-cut theorem, says three things are equivalent: the flow is maximum; the residual network has no augmenting path; and the flow's value equals some cut's capacity. When the method stops, the vertices still reachable from <span class="math" data-say="s">s</span> in the residual network form that cut: every arc leaving them is full and every arc entering them is empty.</p><p>The analysis depends on the choice. With integer capacities each push adds at least 1, so FORD-FULKERSON makes at most <span data-say="the absolute value of f star">|f*|</span> augmentations, the maximum flow's value, each found in <span data-say="big O of E, big O of the quantity E times the absolute value of f star">O(E): O(E·|f*|)</span>, which can be terrible when capacities are large. Edmonds and Karp choose each augmenting path by breadth-first search, fewest arcs first. Lemma 26.7 shows the residual distance from <span class="math" data-say="s">s</span> to every vertex never decreases; each arc can be the bottleneck only O(V) times; so Theorem 26.8 bounds the augmentations by O(VE), and the running time by <span data-say="big O of VE squared">O(VE²)</span>, whatever the capacities.</p><p>The lab pushes flow in your browser and checks every result: conservation at each vertex and every arc within capacity. Two controls matter. One chooses the path, the first a depth-first search finds or the shortest in arcs, which is Edmonds-Karp. The other puts the backward arcs into the residual network or leaves them out; the lab opens with them out, so that you can see what they are for. Its preset <code>forwardonly</code>, four vertices with every capacity 1, reaches 1 against a true maximum of 2 with them out; <code>zigzag</code>, one thin arc between two fat ones, reaches 199 against 200 with them out, and with them in needs 4 augmentations to reach 200, against 2 for the shortest-path rule.</p></div></div>
@@ -3159,6 +3185,55 @@ Edmonds-Karp, shortest paths: O(V·E²)</div><figcaption>Sections 26.1 and 26.2 
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-graphs/maximum-flow/", "videos": {"long": {"chapters": [{"t": 0, "title": "Material in motion"}, {"t": 35.9, "title": "The method"}, {"t": 67.1, "title": "Why it stops at the maximum"}, {"t": 93.5, "title": "Stuck without backward arcs"}, {"t": 150.7, "title": "How long it takes"}, {"t": 181.7, "title": "Where people slip"}, {"t": 199.2, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

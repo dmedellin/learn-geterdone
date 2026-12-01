@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 25 · All-Pairs Shortest Paths</p>
       <h1>All-Pairs Shortest Paths</h1>
       <p class="lesson-lede">Fill a matrix of distances by allowing one more edge, or one more interior vertex, at a time; or reweight the arcs so that Dijkstra can run from every vertex.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:43</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-graphs--all-pairs-shortest-paths">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the matrix</h2><div class="prose reading"><p>&ldquo;This problem might arise in making a table of distances between all pairs of cities for a road atlas.&rdquo; Chapter 25 of CLRS wants the whole table at once. The obvious answer runs a single-source algorithm from every vertex: Dijkstra <span data-say="the size of V">|V|</span> times if no weight is negative, <span data-say="big O of V cubed">O(V³)</span> with an array, or Bellman-Ford <span data-say="the size of V">|V|</span> times otherwise, <span data-say="big O of V squared E">O(V²E)</span>, which is <span data-say="big O of V to the power 4">O(V⁴)</span> on a dense graph. The chapter does better, and most of it works on an adjacency matrix rather than lists.</p><p>Section 25.1 builds a dynamic program from the subpaths lemma. Let the entry in row <span class="math" data-say="i">i</span> and column <span class="math" data-say="j">j</span> of a matrix L(m) be the least weight of a path from <span class="math" data-say="i">i</span> to <span class="math" data-say="j">j</span> with at most <span class="math" data-say="m">m</span> edges. L(1) is the weight matrix itself. A path of at most <span class="math" data-say="m">m</span> edges is a path of at most <span class="math" data-say="m minus 1">m − 1</span> edges followed by one more edge, so L(m) comes from L(m − 1) by trying every possible last edge. Written out, that step is a matrix product in which minimum replaces sum and addition replaces multiplication. With no negative cycle, shortest paths are simple, so L(n − 1) is the answer.</p><p>Computing L(2), L(3), up to L(n − 1) one product at a time costs <span data-say="theta of n to the power 4">Θ(n⁴)</span>. But the product is associative, and any L(m) with m at least n − 1 is the same answer, so the section squares instead: L(2), L(4), L(8), until the exponent passes n − 1. That is <span data-say="the ceiling of log base 2 of the quantity n minus 1">⌈lg(n − 1)⌉</span> products, <span data-say="theta of n cubed log base 2 of n">Θ(n³ lg n)</span> in all. The authors' point is the shape, shortest paths as repeated matrix multiplication, more than the bound.</p><p>Section 25.2 changes the subproblem and wins the logarithm back. Let <span class="math" data-say="D of k">D(k)</span> hold, for each pair, the least weight of a path whose interior vertices all come from vertices 1 to <span class="math" data-say="k">k</span>. A best such path either avoids vertex <span class="math" data-say="k">k</span>, so its weight is the entry of <span class="math" data-say="D of the quantity k minus 1">D(k − 1)</span>, or passes through <span class="math" data-say="k">k</span> once and splits there into two paths that use only vertices 1 to <span class="math" data-say="k minus 1">k − 1</span>. Each entry of <span class="math" data-say="D of k">D(k)</span> is the smaller of those two. FLOYD-WARSHALL computes <span class="math" data-say="D of 1">D(1)</span> up to <span class="math" data-say="D of n">D(n)</span> with three nested loops, <span class="math" data-say="k">k</span> outermost, <span data-say="theta of n cubed">Θ(n³)</span> in all, and a predecessor matrix alongside rebuilds the paths. The same scheme with logical or and and computes a graph's transitive closure.</p><p>Section 25.3's Johnson's algorithm suits sparse graphs. Add a new vertex with a 0-weight arc to every vertex, run Bellman-Ford from it, and stop if it finds a negative cycle; otherwise call the distances <span class="math" data-say="h">h</span>. Replace each arc's weight <span class="math" data-say="w">w</span> from <span class="math" data-say="u">u</span> to <span class="math" data-say="v">v</span> by <span class="math" data-say="w plus h of u minus h of v">w + h(u) − h(v)</span>. The triangle inequality makes every new weight nonnegative, and Lemma 25.1 shows every path between the same two vertices shifts by the same amount, so shortest paths are unchanged. Then Dijkstra from every vertex, with a Fibonacci heap, gives <span data-say="big O of the quantity V squared log base 2 of V plus VE">O(V² lg V + VE)</span> in all.</p><p>The lab runs Floyd-Warshall in your browser. A slider sets how many interior vertices are allowed, so you can watch the matrix after each value of <span class="math" data-say="k">k</span>, and it rebuilds the path between two chosen vertices and compares every entry with Bellman-Ford run from each source. It opens on its preset <code>interior</code>, four arcs where the route from 1 to 3 needs two interior vertices: distance 23, along <span data-say="1 goes to 2 goes to 4 goes to 3">1 → 2 → 4 → 3</span>. The preset <code>sparse</code>, a chain of eight vertices, does 512 relaxations for 512 cell visits, against a reference of 168 for running a heap-based single source from each vertex; <code>negcycle</code>, five arcs with a loop through a −3, reports the negative diagonal entries 2, 3, 4.</p></div></div>
@@ -3557,6 +3583,55 @@ Johnson: w + h(u) − h(v), then Dijkstra</div><figcaption>Chapter 25 in seven l
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-graphs/all-pairs-shortest-paths/", "videos": {"long": {"chapters": [{"t": 0, "title": "The whole table"}, {"t": 28.6, "title": "One more edge"}, {"t": 64.9, "title": "Floyd-Warshall"}, {"t": 107.4, "title": "Watching the matrix"}, {"t": 140.2, "title": "Johnson's reweighting"}, {"t": 183.5, "title": "Where people slip"}, {"t": 202.8, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

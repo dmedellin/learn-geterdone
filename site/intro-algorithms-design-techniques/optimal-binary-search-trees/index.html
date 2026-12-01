@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 15 · Dynamic Programming</p>
       <h1>Optimal Binary Search Trees</h1>
       <p class="lesson-lede">When the probability of each search is known, the binary search tree with the least expected search cost is found by a table over ranges of keys, and it need be neither the shortest tree nor the one with the likeliest key at the root.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:22</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:45</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-design-techniques--optimal-binary-search-trees">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The cost, the four steps, and one table by hand</h2><div class="prose reading"><p>&ldquo;This example shows that an optimal binary search tree is not necessarily a tree whose overall height is smallest.&rdquo; The authors say it early in Section 15.5, and add that putting the most probable key at the root does not work either. Both shortcuts fail, and the section replaces them with the chapter's method. This lesson reads it, the last of Chapter 15's examples.</p><p>The motivating example is a translation program that looks up every word of a text in a search tree: a balanced tree guarantees <span class="math" data-say="big O of log base 2 of n">O(lg n)</span> per lookup, but frequent words should sit near the root, and some words of the text are not in the tree at all. So the model has keys with probabilities <span class="math" data-say="p sub i">pᵢ</span> and dummy keys with probabilities <span class="math" data-say="q sub i">qᵢ</span> for the unsuccessful searches. Each key is an internal node and each dummy a leaf, every search ends at one of them, and the probabilities sum to 1.</p><div class="defbox"><span class="label">Definition &middot; Expected search cost</span><p>With a search costing the depth of the node found plus one, the expected cost of a tree T is the sum of <span class="math" data-say="the quantity depth of k sub i plus 1, times p sub i">(depth(kᵢ) + 1)·pᵢ</span> over the keys plus the sum of <span class="math" data-say="the quantity depth of d sub i plus 1, times q sub i">(depth(dᵢ) + 1)·qᵢ</span> over the dummies, which equals 1 plus the probability-weighted depths. An optimal binary search tree minimizes it.</p></div><p>Exhaustive search is out: there are as many trees as binary trees with n nodes, which Problem 12-4 shows is <span class="math" data-say="omega of the quantity 4 to the power n over n to the power the quantity 3 over 2">Ω(4ⁿ/n^(3/2))</span>. Step 1 is the observation that a subtree holds a contiguous range of keys and the dummies between and around them, and the cut-and-paste argument: if an optimal tree had a subtree on <span class="math" data-say="k sub i, and so on, k sub j">kᵢ, …, kⱼ</span> that was not optimal for that range, pasting in a better one would lower the whole tree's cost. An optimal tree on the range has some root <span class="math" data-say="k sub r">kᵣ</span>, an optimal left subtree on <span class="math" data-say="k sub i, and so on, k sub r minus 1">kᵢ, …, kᵣ₋₁</span> and an optimal right subtree on <span class="math" data-say="k sub r plus 1, and so on, k sub j">kᵣ₊₁, …, kⱼ</span>, and trying every r finds it. A root at an end of the range has an empty subtree on that side, which by convention holds one dummy.</p><div class="thm"><span class="label">Theorem &middot; The recurrence for e[i, j]</span><p><span class="math" data-say="e at i, i minus 1 equals q sub i minus 1">e[i, i − 1] = qᵢ₋₁</span>, and for <span class="math" data-say="i is at most j">i ≤ j</span>, <span class="math" data-say="e at i, j">e[i, j]</span> is the minimum over r from i to j of <span class="math" data-say="e of i and r minus 1, plus e of r plus 1 and j, plus w of i and j">e[i, r − 1] + e[r + 1, j] + w(i, j)</span>. The root's own <span class="math" data-say="p sub r">pᵣ</span> and the one level each subtree descends add up to exactly the range's weight. <span class="math" data-say="root at i, j">root[i, j]</span> records an r that attains the minimum.</p></div><p>Step 3 is OPTIMAL-BST, which has the matrix chain's shape: ranges instead of subchains, filled by length. Its tables are indexed so that the empty ranges fit, <span class="math" data-say="e at 1, n plus 1, 0, n">e[1..n + 1, 0..n]</span>, and a third table <span class="math" data-say="w">w</span> saves recomputing weights, since <span class="math" data-say="w at i, j equals w at i, j minus 1 plus p sub j plus q sub j">w[i, j] = w[i, j − 1] + pⱼ + qⱼ</span> in constant time. The loops nest three deep and the procedure takes <span class="math" data-say="theta of n cubed">Θ(n³)</span>. Building the tree from <span class="math" data-say="root">root</span> is left as Exercise 15.5-1, and Exercise 15.5-4 points to a faster method due to Knuth.</p><p>Here is a four-key instance of this lesson's own, with every probability a whole number of fortieths: <span class="math" data-say="p equals 7, 6, 5, 10">p = 7, 6, 5, 10</span> and <span class="math" data-say="q equals 3, 2, 2, 2, 3">q = 3, 2, 2, 2, 3</span>. Key <span class="math" data-say="k sub 4">k₄</span> is the most likely search. The table below gives <span class="math" data-say="w">w</span> and <span class="math" data-say="e">e</span> in fortieths, filled by range length.</p><div class="mathblock" data-say="range, w, e, root, all in 40 t h s. a table, shown on the page. 1, 4, 40, 95, k 2, e at 1, 4 equals 95 over 40 equals 19 over 8" tabindex="0" role="region" aria-label="Mathematical notation">range      w     e     root   (all in 40ths)
@@ -2513,6 +2539,55 @@ likeliest key need not be the root</div><figcaption>Section 15.5 in six lines</f
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-design-techniques/optimal-binary-search-trees/", "videos": {"long": {"chapters": [{"t": 0, "title": "Two shortcuts that fail"}, {"t": 20.5, "title": "The model"}, {"t": 60.9, "title": "Ranges and roots"}, {"t": 114.5, "title": "A four-key example"}, {"t": 161.7, "title": "Checking by brute force"}, {"t": 183.5, "title": "Common slips"}, {"t": 198.4, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

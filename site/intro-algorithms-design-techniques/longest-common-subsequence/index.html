@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 15 · Dynamic Programming</p>
       <h1>Longest Common Subsequence</h1>
       <p class="lesson-lede">The longest common subsequence of two strings is found by a table over pairs of prefixes, filled in <span data-say="theta of m n">Θ(mn)</span> time, whose arrows trace one longest subsequence back from the corner.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:42</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-design-techniques--longest-common-subsequence">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The theorem, the recurrence, and one table by hand</h2><div class="prose reading"><p>&ldquo;A subsequence of a given sequence is just the given sequence with zero or more elements left out.&rdquo; The authors define it in Section 15.4 after a biological motivation: one way to say two strands of DNA are similar is that a long strand appears in both, in the same order but not necessarily contiguously. This lesson reads the section, the chapter's third full example.</p><p>The authors set aside the brute-force approach first. Enumerating every subsequence of X and testing each against Y examines <span class="math" data-say="2 to the power m">2ᵐ</span> candidates, one per subset of X's positions, which is hopeless for long sequences. The way out is to work with prefixes: <span class="math" data-say="X sub i">Xᵢ</span> is the first i elements of X, and the subproblems are pairs of prefixes, one of X and one of Y.</p><div class="thm"><span class="label">Theorem &middot; Theorem 15.1, optimal substructure of an LCS</span><p>Let Z, of length k, be any LCS of X, of length m, and Y, of length n. (1) If <span class="math" data-say="x sub m equals y sub n">xₘ = yₙ</span>, then <span class="math" data-say="z sub k equals x sub m equals y sub n">zₖ = xₘ = yₙ</span> and <span class="math" data-say="Z sub k minus 1">Zₖ₋₁</span> is an LCS of <span class="math" data-say="X sub m minus 1">Xₘ₋₁</span> and <span class="math" data-say="Y sub n minus 1">Yₙ₋₁</span>. (2) If <span class="math" data-say="x sub m is not equal to y sub n">xₘ ≠ yₙ</span> and <span class="math" data-say="z sub k is not equal to x sub m">zₖ ≠ xₘ</span>, then Z is an LCS of <span class="math" data-say="X sub m minus 1">Xₘ₋₁</span> and Y. (3) If <span class="math" data-say="x sub m is not equal to y sub n">xₘ ≠ yₙ</span> and <span class="math" data-say="z sub k is not equal to y sub n">zₖ ≠ yₙ</span>, then Z is an LCS of X and <span class="math" data-say="Y sub n minus 1">Yₙ₋₁</span>.</p></div><p>Each part is a short contradiction. In part 1, if Z did not end with the shared last character, appending it would give a longer common subsequence; and if <span class="math" data-say="Z sub k minus 1">Zₖ₋₁</span> were not longest for the shorter prefixes, a longer one plus the shared character would beat Z. Parts 2 and 3 say that a last character Z does not use can be dropped without losing anything. So an LCS of two sequences contains an LCS of two prefixes, which is optimal substructure.</p><div class="thm"><span class="label">Theorem &middot; The recurrence</span><p><span class="math" data-say="c at i, j equals 0">c[i, j] = 0</span> if i = 0 or j = 0; <span class="math" data-say="c at i, j equals c at i minus 1, j minus 1 plus 1">c[i, j] = c[i − 1, j − 1] + 1</span> if <span class="math" data-say="i, j is greater than 0">i, j > 0</span> and <span class="math" data-say="x sub i equals y sub j">xᵢ = yⱼ</span>; and <span class="math" data-say="c at i, j">c[i, j]</span> is the larger of <span class="math" data-say="c at i, j minus 1">c[i, j − 1]</span> and <span class="math" data-say="c at i minus 1, j">c[i − 1, j]</span> if <span class="math" data-say="i, j is greater than 0">i, j > 0</span> and <span class="math" data-say="x sub i is not equal to y sub j">xᵢ ≠ yⱼ</span>.</p></div><p>The authors point out a feature the earlier examples lacked: a condition in the problem decides which subproblems are considered. When the characters match, only the diagonal subproblem is used; when they differ, only the two others. Rod cutting and the matrix chain tried every choice. The subproblems also overlap at once: both <span class="math" data-say="X sub m minus 1, Y">Xₘ₋₁, Y</span> and <span class="math" data-say="X, Y sub n minus 1">X, Yₙ₋₁</span> contain <span class="math" data-say="X sub m minus 1, Y sub n minus 1">Xₘ₋₁, Yₙ₋₁</span>. There are only <span class="math" data-say="theta of m n">Θ(mn)</span> of them, and LCS-LENGTH fills <span class="math" data-say="c at 0, m, 0, n">c[0..m, 0..n]</span> in row-major order, each cell in constant time, so the whole table costs <span class="math" data-say="theta of m n">Θ(mn)</span>. Each cell reads its upper, left and upper-left neighbours, all earlier in that order.</p><p>LCS-LENGTH also fills <span class="math" data-say="b at 1, m, 1, n">b[1..m, 1..n]</span> with an arrow: up-left for a match, up when the cell above is at least as large as the cell to the left, left otherwise. The tie goes up because the test that chooses up comes first. PRINT-LCS starts at <span class="math" data-say="b at m, n">b[m, n]</span>, follows the arrows, and prints the character at each up-left arrow on the way back out of the recursion, so the LCS comes out in forward order in <span class="math" data-say="big O of the quantity m plus n">O(m + n)</span> time. Here is the table for <span class="math" data-say="TABLE">TABLE</span> against <span class="math" data-say="BLEAT">BLEAT</span>, with the cells PRINT-LCS passes through in brackets.</p><div class="mathblock" data-say="B, L, E, A, T. a table, shown on the page. row T, 0, then 0 up, 0 up, 0 up, 0 up, and 1 diagonal. row A, 0, then 0 up, 0 up, 0 up, 1 diagonal, and 1 up. row B, 0, then 1 diagonal on the path, 1 left, 1 left, 1 up, and 1 up. row L, 0, then 1 up, 2 diagonal on the path, 2 left, 2 left, and 2 left. row E, 0, then 1 up, 2 up, 3 diagonal on the path, 3 left on the path, and 3 left on the path. c at 5, 5 equals 3, the path from the corner prints, B L E" tabindex="0" role="region" aria-label="Mathematical notation">           B     L     E     A     T
@@ -2488,6 +2514,55 @@ follow the arrows back from c[m, n]</div><figcaption>Section 15.4 in six lines</
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-design-techniques/longest-common-subsequence/", "videos": {"long": {"chapters": [{"t": 0, "title": "Measuring similarity"}, {"t": 52.0, "title": "The last characters"}, {"t": 104.1, "title": "Arrows"}, {"t": 140.6, "title": "Ties and anagrams"}, {"t": 185.5, "title": "Common slips"}, {"t": 199.3, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 11 · Object-Relational Behavioral Patterns</p>
       <h1>Lazy Load</h1>
       <p class="lesson-lede">Leave a marker where related data would go, and load it only when something asks, which saves what is never used and costs a query for each thing that is.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:22</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:36</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-objects-and-tables--lazy-load">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The pattern first, then the rule of thumb</h2><div class="prose reading"><p>&ldquo;As many people know, if you're lazy about doing things you'll win when it turns out you don't need to do them at all.&rdquo; That is Lazy Load's own summary of itself, in Chapter 11, and the lesson reads it with Chapter 3's Reading in Data. Read both in your own copy first.</p><p>You have probably seen a list page that is fast with ten rows and slow with fifty, and found in the log one query for the list and then one more for each row. Chapter 11 starts from the opposite habit. It is handy, it says, to load an object's related objects with it, so that the developer using it need not load them by hand; taken to its conclusion, loading one object pulls a huge graph out of the database when only a few of its objects are needed. A Lazy Load interrupts that, leaving a marker so that the data is loaded only when it is used.</p><p>The pattern gives four ways to leave the marker. <em>Lazy initialization</em>, which the book takes from Kent Beck, checks a field on every access and loads it the first time; it is the simplest, and ties the object to the database, so it suits Active Record and the gateways. A <em>virtual proxy</em>, from the Gang of Four's book, is an object that looks like the real one and loads it when called, at the risk of several proxies with different identities for one object. A <em>value holder</em> wraps the object and hands it over on request; a <em>ghost</em> is the real object holding only its key, which loads the rest on first touch. Fowler adds that in practice two degrees of laziness are enough: a complete load, and enough to identify each item in a list.</p><p>Then the warning. Fill a collection with lazy objects and look at them one by one, and each of them makes its own trip to the database where one trip could have fetched them all: ripple loading. Fowler's cure is to make the collection itself the lazy thing, and load all its contents when it is first touched. A related remedy, from the pattern's discussion of use cases, is to give different use cases different loaders, one that loads the lines with the order and one that waits. When to Use It puts the decision plainly: Lazy Load is worth considering when the data needs an extra call and is not used whenever the main object is, and Fowler's own preference is not to add it until he thinks he needs it.</p><p>Chapter 3's Reading in Data sets the other side of the scale. Its rule of thumb, the book's illustration, is that one query bringing back more rows than you need is usually better than fifty separate ones, and that joins can pull several tables back in one query, though databases are optimized for up to three or four joins in a query. Fowler then tells you to profile on your own database, because every rule of thumb has its surprising exceptions.</p><p>Here is lazy initialization written for this lesson. The <span class="math" data-say="order">Order</span> keeps its lines in a list (line 5) and a flag saying whether they have been loaded (line 6). The first call of <span class="math" data-say="lines">lines()</span> finds the flag false on line 13, asks the mapper for the lines on line 14, and sets the flag on line 15; every later call skips straight to line 17. The flag is the marker because the list is created empty and stays a real list (line 5), so there is no null to test. It is also the shape Chapter 11 points to wherever null is a legal loaded value, when a null test would go back to the database on every call.</p><pre class="codeblock" data-say="line 1, comment, Loads an order&#x27;s lines the first time something asks.. line 2, class order. line 3, private final long id. line 4, private final line mapper mapper. line 5, private final list of line lines is set to new array list. line 6, private boolean lines loaded is set to false. line 7, order of long id, line mapper mapper. line 8, this dot id is set to id. line 9, this dot mapper is set to mapper. line 12, list of line lines throws SQL exception. line 13, if not lines loaded. line 14, lines dot add all of mapper dot lines of of id. line 15, lines loaded is set to true. line 17, return lines" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// Loads an order&#x27;s lines the first time something asks.</span>
@@ -2486,6 +2512,55 @@ ripple loading: a query per object</div><figcaption>Lazy Load in six lines</figc
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-objects-and-tables/lazy-load/", "videos": {"long": {"chapters": [{"t": 0, "title": "The slow list"}, {"t": 41.3, "title": "Four ways"}, {"t": 90.2, "title": "Ripple loading"}, {"t": 118.4, "title": "The count"}, {"t": 176.6, "title": "Where people slip"}, {"t": 192.9, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

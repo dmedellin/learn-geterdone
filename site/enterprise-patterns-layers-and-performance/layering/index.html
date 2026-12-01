@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 1 · Layering</p>
       <h1>Layering</h1>
       <p class="lesson-lede">Presentation, domain and data source, with one rule about which way the dependencies run, and Fowler&#x27;s test for logic that has leaked into the page.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:25</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:06</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-layers-and-performance--layering">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the copied lines</h2><div class="prose reading"><p>&ldquo;The domain and data source should never be dependent on the presentation.&rdquo; This is the one fixed rule in Chapter 1, Layering, in its section The Three Principal Layers, and the rest of the book keeps it. This lesson reads the whole chapter: what layers are for, how enterprise applications came to have three, what belongs in each, and where each should run. Read it in your own copy first.</p><p>Fowler's case for layers starts outside enterprise software, with network protocols: FTP on TCP on IP on ethernet. A higher layer uses the services of the one below and the lower is unaware of the higher. The benefits he lists follow: you can understand one layer without much knowledge of the others, replace a layer with another that offers the same services, minimise the dependencies between layers, standardise a layer, and build many higher services on one lower one. The costs are two. Layers do not encapsulate everything, so a new field that must be shown and stored ripples through every layer between; and extra layers can harm performance, though a layer that hides a function can also be optimised. The hardest part, he says, is deciding what the layers are and what each is responsible for.</p><p>The Evolution of Layers is a short history. Batch programs had none. The client–server tools of the 1990s, VB, Powerbuilder and Delphi among them, made two layers easy, with widgets that knew SQL, and worked well while the job was showing and updating rows. Domain logic was the trouble: written into the screens, it was awkward and easily duplicated, so a simple change meant hunting through many screens; written as stored procedures, it was poorly structured and tied to one vendor. The object community's answer was a third layer for the domain, and it made little headway until the Web, when every application whose logic lived in a rich client had to be rewritten to get a browser front end, while a well-layered one needed only a new presentation.</p><p>The Three Principal Layers names them, after Brown and his colleagues: presentation, domain and data source. Presentation is how the user, or a program, interacts with the software; data source is the communication with databases, messaging systems and other packages that do work for you; domain is the work itself, calculation, validation and choosing which data source logic to run. Fowler notes that the presentation often reads the data source directly, which is less tidy and, he concedes, often the better choice in practice. He contrasts his scheme with Alistair Cockburn's Hexagonal Architecture, which treats everything outside as one kind of interface, and keeps the asymmetry because a service you offer and a service you use are different. Separate the layers as the system needs, he advises, by subroutine, class or package, but separate them.</p><p>Then the test. People find it hard, he says, to tell domain logic from other logic, and his informal check is to imagine adding a radically different presentation, such as a command line to a Web application: whatever you would have to duplicate is domain logic that has leaked into the presentation. His example is a product list in which every product whose sales rose by more than 10 percent on the month before was coloured red, with the comparison done in the page. The domain should have a method that says whether sales are improving; the page asks it and chooses how to highlight. He will not be dogmatic about it: a reviewer, Alan Knight, wondered whether it was the start of a decline or a reasonable shortcut, and Fowler's answer is that it is both.</p><p>Choosing Where to Run Your Layers turns to machines. Running everything on servers is the simplest choice, because there is one place to upgrade and fix; the case for the client is responsiveness or working while disconnected. The data source runs on servers, the presentation wherever the kind of interface puts it, and Fowler, writing in 2002, favours a Web front end wherever it will serve and a rich client only where it must. Domain logic is best kept on the server; if a little must run on the client too, isolate it in a module that depends on nothing else. Keep the code in one process if you can, because separate processes cost performance and complexity. The chapter ends with the complexity boosters, Jens Coldewey's name for distribution, explicit multithreading, paradigm chasms such as objects and tables, multiplatform work and extreme performance requirements, for which the book's example is more than 100 transactions a second. Each has a cost, in building and in maintenance.</p><pre class="codeblock" data-say="line 1, comment, Web page show a product, red if sales rose more than 10 .. line 2, void show product of product p, page page. line 3, long before is set to p dot sales last month. line 4, long now is set to p dot sales this month. line 5, boolean rising is set to now times 100 is greater than before times 110. line 6, page dot write of p dot name, now, rising. line 9, comment, Command line the same report, for a script.. line 10, void print product of product p, print stream out. line 11, long before is set to p dot sales last month. line 12, long now is set to p dot sales this month. line 13, boolean rising is set to now times 100 is greater than before times 110. line 14, out dot println of p dot name plus a string of one space plus now plus, open bracket, rising, if so, the string space star, otherwise, the empty string, close bracket" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// Web page: show a product, red if sales rose more than 10%.</span>
@@ -2843,6 +2869,55 @@ keep it in one process if you can</div><figcaption>Chapter 1 in six lines</figca
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-layers-and-performance/layering/", "videos": {"long": {"chapters": [{"t": 0, "title": "Why layers"}, {"t": 48.2, "title": "How we got three"}, {"t": 82.6, "title": "Three layers"}, {"t": 118.5, "title": "The second presentation test"}, {"t": 182.9, "title": "Where to run them"}, {"t": 199.5, "title": "Where people slip"}, {"t": 220.3, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 2 · A Case Study: Designing a Document Editor</p>
       <h1>User Operations</h1>
       <p class="lesson-lede">Each request a menu or button makes turned into an object that can be stored, executed, undone and redone.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:25</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:20</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#gof-document-editor--user-operations">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>Requests as objects, and a history of them</h2><div class="prose reading"><p>&ldquo;Here we have another example of encapsulating the concept that varies, in this case a request.&rdquo; Section 2.7, User Operations, applies the chapter's refrain to what users ask Lexi to do. Read the section in your own copy first.</p><p>Some of Lexi's work happens directly in the page, typing and selecting; the rest is reached through menus, buttons and keyboard shortcuts: new, open, save and print, cut and paste, fonts and alignment, quit. The authors set four requirements. One operation may have several interfaces, a menu entry and a page button for the same jump, and the interfaces may change. The operations live in many classes, and the interface classes should not come to depend on all of them. Most operations that change the document should be undoable and redoable, but not saving or quitting, which should not touch the undo history at all. And there should be no fixed limit on the levels of undo.</p><p>The first idea is a subclass of the menu-item class for each operation. The authors reject it: it ties the request to one kind of widget, so a page button for the same request needs its own subclass, and the classes approach the number of widget kinds times the number of requests. A function pointer is closer, but it does nothing for undo, has nowhere to keep state such as which font to apply, and is hard to extend or reuse. An object does all three. So each request becomes a command, an instance of a subclass of an abstract Command class whose one operation is Execute. A subclass may do the work itself or hand it to other objects; the menu item neither knows nor cares, and calls Execute when it is chosen.</p><p>Undo adds a second operation, Unexecute, which reverses Execute using whatever Execute saved, as a font change saves the range and its former fonts. A third, Reversible, lets a command report at run time that it changed nothing, so that a font change to the font already there does not cost the user an undo. The history is the list of executed commands with a line marking the present. To undo, call Unexecute on the command left of the line and move the line left; to redo, call Execute on the command to its right and move the line right. The authors call this Command, which describes how to encapsulate a request; its catalog entry adds that undo state can include the receiver, the arguments and the receiver's values before the change. It also warns that a command whose state changes when it runs must be copied before it goes on the history, and that errors can pile up over many undos and redos.</p><pre class="codeblock" data-say="line 1, comment, A command remembers what it needs to undo itself.. line 2, interface command. line 3, void execute. line 4, void unexecute. line 6, final class set minutes implements command. line 7, private final zone zone. line 8, private final int minutes. line 9, private int before, comment, stored by execute. line 10, set minutes of zone zone, int minutes. line 11, this dot zone is set to zone, this dot minutes is set to minutes. line 13, public void execute. line 14, before is set to zone dot minutes. line 15, zone dot set minutes of minutes. line 17, public void unexecute zone dot set minutes of before" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// A command remembers what it needs to undo itself.</span>
@@ -2626,6 +2652,55 @@ a new command discards the redos</div><figcaption>User operations in six lines</
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/gof-document-editor/user-operations/", "videos": {"long": {"chapters": [{"t": 0, "title": "What users ask for"}, {"t": 37.0, "title": "Three tries"}, {"t": 81.8, "title": "Undo and the history"}, {"t": 128.2, "title": "Two stacks"}, {"t": 149.8, "title": "A garden week"}, {"t": 220.9, "title": "Where people slip"}, {"t": 236.2, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 5 · A Model Expressed in Software</p>
       <h1>Value Objects</h1>
       <p class="lesson-lede">An object we care about only for what it is, made immutable so that it can be shared, copied and passed around without anyone being surprised.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:25</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:52</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#ddd-building-blocks--value-objects">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The section&#x27;s argument, then the design choices, then the count</h2><div class="prose reading"><p>&ldquo;To protect against this, in order for an object to be shared safely, it must be immutable: it cannot be changed except by full replacement.&rdquo; That is Evans in Designing Value Objects, the section after the pattern Value Objects in Chapter 5. This lesson reads both, with Designing Associations That Involve Value Objects. Enterprise Application Patterns reads Fowler's version in its lesson Value Object, where the question is equality and safe sharing in the code; Evans asks first what in the domain has no identity, and only then how to build it.</p><p>His opening image is a child drawing with markers, who cares about a marker's colour and tip but not which of two identical markers he holds, though he cares very much which drawings are his and which his sister's. Since the conspicuous objects of a model are usually entities, it is tempting to give every object an identity, and some frameworks do. Evans counts the cost: the system must track it all, optimisations are ruled out, defining meaningful identities takes analysis, and an artificial identity misleads, making every object look alike. Design, he says, is a running fight against complexity, and special handling belongs only where it is needed.</p><p>A value object, then, describes something and has no conceptual identity; we care what it is, not which one it is. Whether a thing is one depends on who is asking, and Evans's address sidebar shows it: to a mail-order firm an address is a value, to a postal service organising rounds it is an entity in a hierarchy, and to an electricity company it is an entity, or a value of a dwelling that is one. Values need not be simple. They can be assembled from other values, and can even refer to entities, as a route between two cities does. They are often passed as parameters, often transient, and often the attributes of entities: a person is an entity, and the person's name is a value.</p><p>Put as a rule to apply: if nobody cares which instance they hold, only what it says, make it a value; let it carry the meaning and operations of what it describes, never change it in place, and give it no identity. Its parts should belong together as one idea, Ward Cunningham's Whole Value: a street, a city and a postal code belong together as an address, not as three fields of a person.</p><p>Designing Value Objects turns that freedom into choices about copying, sharing and immutability. Two people who share a name are still two people, but their name objects are interchangeable; the two people could share one, until one of them changes name and the other's changes too. Hence the sentence at the top of the lesson. The same danger arises when an object hands one of its attributes to another as an argument, and the cure is the same, immutability or a copy. Sharing can save enormous numbers of objects, the Flyweight of Gamma and his colleagues, though in a distributed system a copy may be cheaper than a reference; Evans restricts sharing to where space matters, communication is cheap and the value is strictly immutable.</p><p>He allows mutable values in special cases, for performance: values that change often, objects expensive to create or delete, replacement that would disturb how the database clusters data, or little sharing in the first place. The rule that goes with it is absolute: a mutable value must not be shared. The last section adds that a two-way association between two value objects makes no sense, since without identity it means nothing to say that a value refers back to the very one that refers to it; if such a link seems needed, the object may have an identity not yet recognised.</p><p>Now the count, on a bakery whose orders each hold a pickup slot. The lab takes the holders as records of an order and the value it holds, the value in question, the holder through which it is changed, and whether the value is mutable. On the preset <code>slot-shared-mutable</code> three orders hold the one slot Saturday nine to eleven, and the customer of order 18 moves her pickup an hour later by changing the slot in place. The lab counts 3 holders of the value, 3 that see the change, 2 surprised, orders 17 and 19, and 0 new values. Two customers have been moved without asking.</p></div></div>
@@ -2565,6 +2591,55 @@ a mutable value must not be shared</div><figcaption>Value Objects in six lines</
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/ddd-building-blocks/value-objects/", "videos": {"long": {"chapters": [{"t": 0, "title": "Which marker?"}, {"t": 37.6, "title": "What a value is"}, {"t": 69.5, "title": "Sharing safely"}, {"t": 107.9, "title": "The bakery"}, {"t": 190.8, "title": "Where people slip"}, {"t": 206.1, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 12 · Object-Relational Structural Patterns</p>
       <h1>Class and Concrete Table Inheritance</h1>
       <p class="lesson-lede">A table per class joins to load and changes least; a table per concrete class loads from one table and changes everywhere a superclass does.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:56</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-objects-and-tables--class-and-concrete-table-inheritance">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>Two patterns, read against each other</h2><div class="prose reading"><p>&ldquo;You need to touch multiple tables to load an object, which means a join or multiple queries and sewing in memory.&rdquo; That is the first weakness Chapter 12 lists for Class Table Inheritance, and the lesson reads it against its opposite, Concrete Table Inheritance, and the structure both share, Inheritance Mappers. Read the three patterns in your own copy first.</p><p>Class Table Inheritance gives every class a table of the fields it declares. Its strengths, as the pattern lists them, are that no row carries a column it does not use, so nothing is wasted, and that classes and tables correspond one to one, which makes the mapping easy to follow. The rows of one object can share one key value across the tables, or each table can have its own key and a foreign key into the superclass table. The cost is the quotation: loading an object reads several tables, and a join across more than three or four of them is slow on most databases. Worse, a query for a group of objects of mixed classes does not know which tables to join, so it needs outer joins or a first read of the root table followed by more queries. Moving a field up or down the hierarchy changes the database, and the superclass tables, read on every access, can become a bottleneck.</p><p>Concrete Table Inheritance makes the opposite trade. Each concrete class gets one self-contained table with all its fields, so loading an object of a known class reads one table, and each table is touched only when its class is. But superclass fields are duplicated across the tables, so a superclass change alters every table that holds the field, and a find on the superclass must look in all of them. Keys must be unique across the tables, not just within each, or one key could name two rows; and the database cannot enforce a reference to the abstract class, because it has no table.</p><p>Inheritance Mappers is the structure behind all three. Each domain class has a mapper that loads and saves its own fields and calls its superclass's mapper for the rest, and a mapper for the abstract class works out which concrete mapper should handle a request and delegates to it. Fowler finds it hard to think of a good alternative; duplicating the superclass's mapping code in every concrete mapper is, in his phrase, &ldquo;a heinous crime&rdquo;. And Chapter 3 reminds you that the three mappings can be mixed in one hierarchy, at the cost of more complexity.</p><p>Here is the query a class-table load needs, written for this lesson. A manager's name is in <span class="math" data-say="person">person</span>, its salary in <span class="math" data-say="employee">employee</span> and its reports in <span class="math" data-say="manager">manager</span>, so the <span class="math" data-say="select">SELECT</span> on line 3 names a column from each, and lines 5 and 6 <span class="math" data-say="join">JOIN</span> the three tables on the shared key. Under concrete table the same object would be one row of one table.</p><pre class="codeblock" data-say="line 1, comment, A manager&#x27;s fields live in three tables, one per class.. line 2, static final string find manager is set to. line 3, SELECT p.name, e.salary, m.reports. line 4, plus FROM person p. line 5, plus JOIN employee e ON e.id p.id. line 6, plus JOIN manager m ON m.id p.id. line 7, plus WHERE p.id ?" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// A manager&#x27;s fields live in three tables, one per class.</span>
@@ -2510,6 +2536,55 @@ a superclass change alters every table</div><figcaption>The other two mappings i
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-objects-and-tables/class-and-concrete-table-inheritance/", "videos": {"long": {"chapters": [{"t": 0, "title": "Opposite trades"}, {"t": 12.7, "title": "Class Table Inheritance"}, {"t": 76.6, "title": "Concrete Table Inheritance"}, {"t": 107.4, "title": "The count"}, {"t": 164.7, "title": "Inheritance Mappers"}, {"t": 193.0, "title": "Where people slip"}, {"t": 211.0, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

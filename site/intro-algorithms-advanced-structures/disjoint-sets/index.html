@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 21 · Data Structures for Disjoint Sets</p>
       <h1>Disjoint Sets</h1>
       <p class="lesson-lede">A collection of disjoint sets can be kept as a forest of rooted trees in which every union hangs the lower-ranked root under the higher and every find points its whole path at the root, and then m operations cost <span data-say="big O of m times alpha of n">O(m α(n))</span>, linear in m for every n that could ever occur.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:24</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:47</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-advanced-structures--disjoint-sets">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the count</h2><div class="prose reading"><p>&ldquo;The second heuristic, path compression, is also quite simple and highly effective.&rdquo; Simplicity is the theme of Chapter 21, and the authors keep pointing out the contrast between how little the code does and how much work it takes to prove what it achieves. This lesson reads the chapter: the three operations, two representations, the two heuristics, and the function <span data-say="alpha of n">α(n)</span> that the final bound is stated in.</p><p>Section 21.1 fixes the interface. MAKE-SET(x) creates a set whose only member, and so its representative, is x; UNION(x, y) replaces the sets holding x and y by their union; FIND-SET(x) returns the representative of x's set. The analysis uses two numbers, n, the MAKE-SET operations, and m, all operations together, so <span class="math" data-say="m is at least n">m ≥ n</span>, and since each union removes a set there are at most <span class="math" data-say="n minus 1">n − 1</span> unions. The section's application is connected components: make a set for each vertex, unite the ends of every edge, and two vertices are in the same component exactly when their finds agree, which pays off when edges arrive one at a time.</p><p>Section 21.2 keeps each set as a linked list whose objects point back to a set object holding the head and the tail; the head is the representative. MAKE-SET and FIND-SET take constant time. UNION appends one list to the other, and every object of the appended list must have its back-pointer changed, so a union costs time proportional to the list appended. Unite n singletons by always appending the growing list onto a new singleton and the i-th union updates i objects: <span class="math" data-say="theta of n squared">Θ(n²)</span> over <span class="math" data-say="2 n minus 1">2n − 1</span> operations, <span class="math" data-say="theta of n">Θ(n)</span> each on average. The weighted-union heuristic keeps each list's length and always appends the shorter.</p><div class="thm"><span class="label">Theorem &middot; Theorem 21.1</span><p>With linked lists and weighted union, any m operations, n of them MAKE-SET, take <span class="math" data-say="big O of the quantity m plus n times log base 2 of n">O(m + n lg n)</span> time. An object's back-pointer changes only when its list is the shorter, so each change at least doubles the size of the set it belongs to; after <span class="math" data-say="the ceiling of log base 2 of k">⌈lg k⌉</span> changes the set has at least k members, and no set exceeds n, so no object's pointer changes more than <span class="math" data-say="the ceiling of log base 2 of n">⌈lg n⌉</span> times.</p></div><p>Section 21.3 keeps each set as a rooted tree in which every node points only to its parent and the root, its own parent, is the representative. MAKE-SET makes a one-node tree, FIND-SET follows parent pointers up the find path, and UNION makes one root point to the other. Done naively this is no better than the lists: <span class="math" data-say="n minus 1">n − 1</span> unions can build a single path of n nodes, and finds at its foot walk nearly n pointers. Two heuristics repair it.</p><div class="defbox"><span class="label">Definition &middot; The two heuristics in the procedures</span><p>UNION(x, y) calls LINK on the roots FIND-SET(x) and FIND-SET(y). LINK makes the root of smaller rank a child of the other; with equal ranks it makes the first a child of the second and adds 1 to the second's rank. FIND-SET is two passes: it climbs to the root, and on the way back down it sets each node's parent to the root it found.</p></div><p>Section 21.3 then states the bounds without proving them all. Union by rank alone gives <span class="math" data-say="big O of m times log base 2 of n">O(m lg n)</span>, and that is tight (Exercises 21.4-4 and 21.3-3). Path compression alone, with f finds, gives <span class="math" data-say="theta of the quantity n plus f times the quantity 1 plus log base 2 plus f over n n">Θ(n + f·(1 + log_(2 + f/n) n))</span>, stated without proof. Together they give <span class="math" data-say="big O of m times alpha of n">O(m α(n))</span>, which is superlinear, strictly speaking, but linear for every n any application could meet. Exercise 21.4-2 asks you to show that no rank exceeds <span class="math" data-say="the floor of log base 2 of n">⌊lg n⌋</span>. Behind it is the fact that a root of rank r has at least <span class="math" data-say="2 to the power r">2ʳ</span> nodes in its tree, and on every run the lab sets the tallest root's <span class="math" data-say="2 to the power r">2ʳ</span> beside the size of the largest set, where that fact says it must fit.</p></div></div>
@@ -3302,6 +3328,55 @@ both: O(m α(n)), and α(n) ≤ 4 in use</div><figcaption>Chapter 21 in six line
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-advanced-structures/disjoint-sets/", "videos": {"long": {"chapters": [{"t": 0, "title": "Three operations"}, {"t": 38.3, "title": "Linked lists first"}, {"t": 73.5, "title": "Forests"}, {"t": 120.3, "title": "The bound"}, {"t": 148.0, "title": "The lab's chain"}, {"t": 188.2, "title": "Where people slip"}, {"t": 204.9, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

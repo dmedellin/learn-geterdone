@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 7 · Distribution Strategies</p>
       <h1>Distribution Strategies</h1>
       <p class="lesson-lede">Fowler&#x27;s First Law of Distributed Object Design, and the arithmetic behind it: a call to another process costs orders of magnitude more than a call within one.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:26</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:10</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-distribution--distribution-strategies">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the count</h2><div class="prose reading"><p>&ldquo;Hence, we get to my First Law of Distributed Object Design: Don't distribute your objects!&rdquo; That is the turn of Chapter 7, Distribution Strategies, and this lesson reads the whole chapter: the design Fowler argues against, the fact the argument rests on, and the places where, the law notwithstanding, you will have to distribute. Read it in your own copy first; it is an argument, not a catalogue.</p><p>The chapter opens, in The Allure of Distributed Objects, with a design Fowler says he was shown again and again in design reviews. An ordering system is split by kind of object, one remote component for the customers, another for the orders, and so on, and each component can be placed on a machine of its own. The reason given is performance: if one component gets busy, give it more boxes. The vendors' promise behind it is transparency, that an object can call another without knowing whether the callee is in its own process or on another machine. Fowler grants transparency its value and denies that it reaches speed: the cost of a call is the one thing middleware cannot hide, and the design he was shown would, he says, slow the system badly or make it harder to build and deploy, and usually both.</p><p>Remote and Local Interfaces gives the reason. Calling a procedure in your own process costs almost nothing; a call between two processes is orders of magnitude slower, and another machine slower again. So the interface of an object used remotely must differ from one used locally. Locally, fine-grained is best: an address class with separate methods to get and set the city, the state and the rest, small pieces that can be combined and overridden. Remotely you want the city, state and postcode in one call, an interface designed to minimise calls rather than for flexibility. Middleware may run a local call at local speed, but that does not escape the point: any object that may be used remotely needs the awkward coarse-grained interface, so you want as few inter-process collaborations as you can get. Distribute by class and you get many remote calls, coarse interfaces on every class, and, into the bargain, a system that is hard to change.</p><p>Hence the law, and its alternative. In most cases, Fowler says, the way to use several processors is to keep the whole application together, one process holding every class, and to run that same process on each machine. That is clustering: every call inside a copy is local, every class keeps its fine-grained interface, and the load is spread by the number of copies, not by the class of object.</p><p>Where You Have to Distribute is the concession. There are limits to clustering, and Fowler's advice is to &ldquo;fight like a cornered rat&rdquo; to remove as many process boundaries as you can, knowing you will not remove them all. He names five. Client and server: the desktop and the shared data are different machines. The application server and the database, unless everything runs inside the database as stored procedures; SQL, he notes, is designed as a remote interface, so the cost can usually be kept down. The web tier and the application tier, which are best kept in one process when all else is equal. A vendor's package, which runs in its own process. And, now and then, a genuine reason to split the application server's own software, a case he concedes does come up and advises avoiding at almost any price.</p><p>The last two sections look ahead to the rest of the course. Working with the Distribution Boundary says to keep fine-grained objects inside the process and put coarse-grained objects at the boundary, whose only job is to be a remote interface to them: Remote Facade, with Data Transfer Object to carry the data. Interfaces for Distribution weighs XML over HTTP against a platform's own remote call: XML carries a lot of structured data in one round trip and crosses platforms and firewalls, but adds a burden to each call, so Fowler would reach for XML web services only when nothing more direct will do. He adds that he increasingly prefers asynchronous messaging to the synchronous calls the book assumes, and leaves its patterns to another book.</p><pre class="codeblock" data-say="line 1, comment, Each call on this interface crosses the network.. line 2, interface remote customer extends remote. line 3, string name throws remote exception. line 4, string city throws remote exception. line 5, long credit cents throws remote exception" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// Each call on this interface crosses the network.</span>
@@ -2492,6 +2518,55 @@ count the calls that cross a node</div><figcaption>Chapter 7 in six lines</figca
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-distribution/distribution-strategies/", "videos": {"long": {"chapters": [{"t": 0, "title": "The allure"}, {"t": 39.5, "title": "Remote and local"}, {"t": 87.1, "title": "The law"}, {"t": 110.6, "title": "Count the cost"}, {"t": 146.7, "title": "Where you must"}, {"t": 202.5, "title": "Where people slip"}, {"t": 220.6, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

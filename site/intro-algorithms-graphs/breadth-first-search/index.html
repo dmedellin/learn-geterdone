@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 22 · Elementary Graph Algorithms</p>
       <h1>Graph Representations and Breadth-First Search</h1>
       <p class="lesson-lede">Store a graph as adjacency lists, then search it from one source with a queue, and every vertex&#x27;s distance in edges falls out of the order it is discovered.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:25</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:42</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-graphs--breadth-first-search">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The sections&#x27; argument first, then the search</h2><div class="prose reading"><p>&ldquo;Breadth-first search is one of the simplest algorithms for searching a graph and the archetype for many important graph algorithms.&rdquo; So CLRS introduce it in Section 22.2, and they name two of its descendants straight away: Prim's minimum-spanning-tree algorithm and Dijkstra's shortest paths, both later in this course. Part VI opens with Chapter 22's two plain tasks, storing a graph and searching it, because nearly every algorithm after them starts by doing both.</p><p>Section 22.1 compares two representations. Adjacency lists give each vertex a list of the vertices it has an edge to. In a directed graph the lists hold <span data-say="the size of E">|E|</span> entries in all, in an undirected graph <span data-say="2 times the size of E">2|E|</span>, since each edge appears in the lists of both its ends; either way the memory is <span data-say="theta of the quantity V plus E">Θ(V + E)</span>. An adjacency matrix is a <span data-say="the size of V, minus b y minus the size of V">|V|-by-|V|</span> table with a 1 where an edge exists, <span data-say="theta of V squared">Θ(V²)</span> memory regardless of how many edges there are. The authors prefer lists for sparse graphs, where E is much smaller than <span data-say="V squared">V²</span>, and the matrix for dense ones or when the question is whether one particular edge exists. Either form takes weights by storing a weight beside each entry.</p><p>Section 22.2's procedure BFS takes a graph and a source <span class="math" data-say="s">s</span>. It colours every vertex white, gives it distance infinity and no parent, then colours <span class="math" data-say="s">s</span> grey with distance 0 and puts it in a queue. While the queue is not empty it takes the vertex <span class="math" data-say="u">u</span> at the head, looks at every entry <span class="math" data-say="v">v</span> on <span class="math" data-say="u">u</span>'s list, and for each white <span class="math" data-say="v">v</span> sets its distance to <span class="math" data-say="u, d plus 1">u.d + 1</span>, its parent to <span class="math" data-say="u">u</span>, colours it grey and puts it at the tail. When <span class="math" data-say="u">u</span>'s list is done, <span class="math" data-say="u">u</span> turns black. The queue is why the search spreads evenly: every vertex at distance <span class="math" data-say="k">k</span> is discovered before any at distance <span class="math" data-say="k plus 1">k + 1</span>.</p><p>The running time is an aggregate count. No vertex is ever whitened again, so each is enqueued and dequeued at most once, O(V) for the queue. Each adjacency list is scanned once, when its vertex is dequeued, and the lists hold <span data-say="theta of E">Θ(E)</span> entries, so scanning is O(E). With <span data-say="theta of V">Θ(V)</span> to initialise, the total is O(V + E), linear in the size of the lists. It is O and not <span data-say="theta">Θ</span> because a vertex the source cannot reach is never enqueued and its list is never read.</p><p>The section then proves that the distances are right. Lemma 22.1 says that along any edge from <span class="math" data-say="u">u</span> to <span class="math" data-say="v">v</span>, <span data-say="delta of s and v">δ(s, v)</span> is at most <span data-say="delta of s and u plus 1">δ(s, u) + 1</span>. Lemma 22.2 says the search never sets a distance below the true one. Lemma 22.3 says the queue always holds distances in nondecreasing order from head to tail, with the tail at most one more than the head. Theorem 22.5 puts them together: every vertex reachable from <span class="math" data-say="s">s</span> is discovered, its recorded distance equals <span data-say="delta of s and v">δ(s, v)</span>, and following parents back from it gives a shortest path. Lemma 22.6 calls the parents' subgraph a breadth-first tree, and the procedure PRINT-PATH prints a path from it by recursion.</p><p>The lab runs the search in your browser on edges you type as records <code>from, to</code>, one per semicolon, with any names for the vertices. Adjacency lists follow the order of the edges, so you can see the order's effect. Its tiles are the distance of every vertex, the parent of every discovered vertex, the vertices by layer, how many vertices were enqueued, how many adjacency entries were examined out of the total in the lists, and which vertices were never reached.</p></div></div>
@@ -2496,6 +2522,55 @@ parents form a breadth-first tree</div><figcaption>Sections 22.1 and 22.2 in sev
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-graphs/breadth-first-search/", "videos": {"long": {"chapters": [{"t": 0, "title": "Two plain tasks"}, {"t": 9.9, "title": "Lists or a matrix"}, {"t": 52.6, "title": "The search"}, {"t": 93.8, "title": "Why it's linear"}, {"t": 127.7, "title": "On the lesson's graph"}, {"t": 165.6, "title": "The tree can change"}, {"t": 184.5, "title": "Where people slip"}, {"t": 200.9, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

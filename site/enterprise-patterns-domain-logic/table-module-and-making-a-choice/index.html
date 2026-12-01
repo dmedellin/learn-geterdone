@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 9 · Domain Logic Patterns</p>
       <h1>Table Module, and Making a Choice</h1>
       <p class="lesson-lede">One object for all the rows of a table, working on a Record Set; and Fowler&#x27;s advice on choosing among the three patterns, which no count can settle.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:26</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:46</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#enterprise-patterns-domain-logic--table-module-and-making-a-choice">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The pattern first, then Record Set, then the choice</h2><div class="prose reading"><p>&ldquo;The bad news is that nobody knows how to measure the complexity of domain logic.&rdquo; That is from Making a Choice, the section of Chapter 2 that follows the three patterns and comes before Service Layer, which this lesson reads last. First come Chapter 9's Table Module and the Record Set it works on, from Chapter 18, both read as tools; then the choice among the three patterns, read as Fowler's argument. Read them in your own copy first.</p><p>A Table Module gives each table one class, and one instance of it carries every operation on that table's data. The main difference from a Domain Model, Fowler says, is this: with many orders, a Domain Model has an object for each order, and a Table Module has one object for all of them. So the module has no notion of identity for the rows it works with. To ask about one row you call a method on the module and pass the row's key, usually the database's primary key.</p><p>It is usually backed by tabular data, the result of a SQL query held in a Record Set, and several Table Modules can work on one Record Set. The module can be an instance, which can be set up with an existing Record Set and can use inheritance, or a collection of static methods. It can run its own queries or take them from a Table Data Gateway. The flow Fowler describes is a round trip: a gateway fills a Record Set, a module works on it, table-aware widgets show and edit it, and the module validates it again before it is saved. A module can be tested on a Record Set built in memory. When to Use It names the cost: no direct links between instances, and polymorphism does not work well, so for complicated logic a Domain Model is the better choice.</p><p>Record Set, in Chapter 18, is the structure that makes the module worth having. It has the shape of a query's result, so it can go straight to a data-aware screen, and it can be built or changed by domain code. It is usually the vendor's, and Fowler's 2002 examples are ADO.NET's data set and JDBC's row set. Most have an implicit interface, a column asked for by name as a string, which Fowler generally frowns on; he minds it less here, because a Record Set usually carries its legal columns and the query that made it names them. His advice: where the environment relies on Record Sets, organise the domain logic with a Table Module.</p><p>The listing below is a Table Module in small: one <span class="math" data-say="invoice lines">InvoiceLines</span> object for the whole invoice-line table, given a Record Set when it is made. To total one invoice the caller passes its key, and the module walks the rows with that key. <span class="math" data-say="record set">RecordSet</span> and <span class="math" data-say="record">Record</span> stand for the platform's types, and <span class="math" data-say="r dot get long of cents">r.getLong("cents")</span> is the implicit interface Fowler frowns on: the column named by a string. There are no lab figures for this listing; the lab counts objects.</p></div></div>
@@ -2476,6 +2502,55 @@ the choice is a judgement call</div><figcaption>Table Module and the choice in s
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/enterprise-patterns-domain-logic/table-module-and-making-a-choice/", "videos": {"long": {"chapters": [{"t": 0, "title": "The third way"}, {"t": 12.1, "title": "One object, many rows"}, {"t": 55.6, "title": "The Record Set"}, {"t": 97.2, "title": "Counting objects"}, {"t": 134.3, "title": "Making a choice"}, {"t": 180.6, "title": "Where people slip"}, {"t": 200.1, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>

@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 27 · Multithreaded Algorithms</p>
       <h1>Multithreaded Algorithms</h1>
       <p class="lesson-lede">A multithreaded program is a directed acyclic graph of strands; its work is the total cost, its span the costliest path, and a greedy scheduler on P processors finishes within work/P plus span.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:28</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:14</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#intro-algorithms-algebraic-topics--multithreaded-algorithms">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument first, then the count</h2><div class="prose reading"><p>&ldquo;The vast majority of algorithms in this book are serial algorithms suitable for running on a uniprocessor computer in which only one instruction executes at a time.&rdquo; Chapter 27 begins by stepping outside that model. Multicore laptops are shared-memory parallel machines, and the authors choose dynamic multithreading as the model to program them in: the programmer says which parts may run at the same time, and a scheduler decides where and when they do. This lesson reads all three sections, the basics, matrix multiplication and merge sort.</p><p>The model adds three keywords to the book's pseudocode. Spawn in front of a call lets the caller go on while the child runs; sync makes the caller wait for every child it has spawned; parallel in front of a for loop says the iterations may run at once. Delete the three words and you get the serialization, an ordinary serial program that computes the same thing. The chapter's first example is P-FIB, the exponential Fibonacci recursion with its first recursive call spawned, chosen because it is slow and easy to analyse, not because anyone should compute Fibonacci numbers that way.</p><p>A run of such a program is a directed acyclic graph. Each vertex is a strand, a sequence of instructions containing no parallel control; each edge is a continuation within one procedure, a spawn, a call, or a return to the caller. The analysis assumes an ideal parallel computer: P equally fast processors, a sequentially consistent shared memory, and no cost for scheduling. Two numbers then describe the graph: the work <span data-say="T sub 1">T₁</span>, the total cost of the strands, and the span <span data-say="T infinity">T∞</span>, the cost of the costliest path.</p><div class="thm"><span class="label">Theorem &middot; The work law and the span law</span><p>Let <span class="math" data-say="T sub P">T_P</span> be the running time on P processors. In one step P processors do at most P units of work, so <span class="math" data-say="T sub P is at least T sub 1 over P">T_P ≥ T₁/P</span>. A machine with P processors can do no better than one with unboundedly many, so <span class="math" data-say="T sub P is at least T infinity">T_P ≥ T∞</span>. The speedup <span class="math" data-say="T sub 1 over T sub P">T₁/T_P</span> is therefore at most P, and at most the parallelism <span class="math" data-say="T sub 1 over T infinity">T₁/T∞</span>.</p></div><p>The two laws are lower bounds on every schedule. The upper bound needs a scheduler, and the authors analyse the simplest good one, the greedy scheduler. Call a step complete if at least P strands are ready, so all P processors are busy, and incomplete otherwise. Complete steps each do P units of work, so there are at most <span class="math" data-say="T sub 1 over P">T₁/P</span> of them. An incomplete step runs every ready strand, and every strand that starts a longest remaining path is ready, so each incomplete step shortens the remaining span by one: at most <span data-say="T infinity">T∞</span> of them. Adding the two counts gives the theorem.</p><div class="thm"><span class="label">Theorem &middot; Theorem 27.1, with its corollaries, in short</span><p>A greedy scheduler on P processors runs a computation of work <span data-say="T sub 1">T₁</span> and span <span data-say="T infinity">T∞</span> in time <span class="math" data-say="T sub P is at most T sub 1 over P plus T infinity">T_P ≤ T₁/P + T∞</span>. Since the optimum is at least the larger of the two terms, greedy never takes more than twice the optimum (Corollary 27.2), and when P is much less than the parallelism, <span class="math" data-say="T sub P">T_P</span> is close to <span class="math" data-say="T sub 1 over P">T₁/P</span>, a speedup of nearly P (Corollary 27.3).</p></div><p>How much is much less? The authors' rule of thumb is a slackness of at least 10, ten times as much parallelism as processors, which keeps the span term under a tenth of the work term. Two composition rules make the measures easy to compute. Subcomputations in series add both work and span; subcomputations in parallel add their work but take the larger span. For P-FIB the work is that of the serial recursion, <span class="math" data-say="theta of phi to the power n">Θ(φⁿ)</span>, while the two recursive calls run in parallel, so <span class="math" data-say="T infinity of n equals the max of T infinity of n minus 1 and T infinity of n minus 2, plus theta of 1, which is theta of n">T∞(n) = max(T∞(n − 1), T∞(n − 2)) + Θ(1) = Θ(n)</span>. The parallelism, <span class="math" data-say="theta of the quantity phi to the power n over n">Θ(φⁿ/n)</span>, grows so fast that a modest n keeps any machine busy.</p><div class="example"><span class="label">Example &middot; Seven strands by hand</span><p>A program starts with <span class="math" data-say="init">init</span> (cost 2), then spawns <span class="math" data-say="load">load</span> (6) and calls a helper that runs <span class="math" data-say="parse">parse</span> (3), spawns <span class="math" data-say="index">index</span> (4), runs <span class="math" data-say="check">check</span> (2) and syncs into <span class="math" data-say="merge">merge</span> (1). Back in the caller, a final sync joins the helper's return and <span class="math" data-say="load">load</span> into <span class="math" data-say="done">done</span> (1); the helper is needed because a sync waits for every child its own procedure has spawned. The work is <span class="math" data-say="2 plus 6 plus 3 plus 4 plus 2 plus 1 plus 1 equals 19">2 + 6 + 3 + 4 + 2 + 1 + 1 = 19</span>. The paths are init, load, done at <span class="math" data-say="2 plus 6 plus 1 equals 9">2 + 6 + 1 = 9</span> and init, parse, index, merge, done at <span class="math" data-say="2 plus 3 plus 4 plus 1 plus 1 equals 11">2 + 3 + 4 + 1 + 1 = 11</span>, so the span is 11 and the parallelism <span class="math" data-say="19 over 11 is approximately 1.73">19/11 ≈ 1.73</span>. On two processors the greedy bound is <span class="math" data-say="19 over 2 plus 11 equals 20.5">19/2 + 11 = 20.5</span> and no schedule beats <span class="math" data-say="the max of 9.5 and 11 equals 11">max(9.5, 11) = 11</span>.</p></div><p>Loops are parallelized the same way. A parallel for loop of n iterations is compiled into a divide-and-conquer tree of spawns, which adds <span class="math" data-say="theta of log base 2 of n">Θ(lg n)</span> to the span on top of the costliest iteration; the book's matrix-vector product has span <span class="math" data-say="theta of n">Θ(n)</span> because each iteration is a serial inner loop of n steps. The model's hazard is the determinacy race: two logically parallel instructions touch one memory location and one of them, at least, writes to it. The result then depends on the schedule, and a race can hide through many correct runs. The chapter's remedy is discipline: strands that run in parallel should be independent.</p><p>Section 27.2 parallelizes matrix multiplication. The triple loop with its two outer loops made parallel has work <span class="math" data-say="theta of n cubed">Θ(n³)</span> and span <span class="math" data-say="theta of n">Θ(n)</span>. The recursive version spawns its eight half-size products and adds the results with a parallel loop; its span obeys <span class="math" data-say="M infinity of n equals M infinity of n over 2, plus theta of log n, which is theta of log squared n">M∞(n) = M∞(n/2) + Θ(lg n) = Θ(lg² n)</span>, so its parallelism is <span class="math" data-say="theta of the quantity n cubed over lg squared n">Θ(n³/lg² n)</span>. Strassen's method parallelizes the same way, with the same span and work <span class="math" data-say="theta of n to the power log base 2 of 7">Θ(n^(lg 7))</span>. Section 27.3 turns to merge sort, and there the merge decides everything.</p><div class="mathblock" data-say="MERGE-SORT prime, spawn the two halves, then merge serially. work, T sub 1 of n equals 2 times T sub 1 of n over 2 plus theta of n equals theta of n times log base 2 of n. span, T infinity of n equals T infinity of n over 2, plus theta of n, which is theta of n. parallelism, theta of log base 2 of n. P-MERGE-SORT, the same, with the merge P-MERGE. P-MERGE span, P M infinity of n equals P M infinity of 3 n over 4, plus theta of log n, which is theta of log squared n. sort span, T infinity of n equals T infinity of n over 2, plus theta of log squared n, which is theta of log cubed n. parallelism, theta of the quantity n over lg squared n" tabindex="0" role="region" aria-label="Mathematical notation">MERGE-SORT′: spawn the two halves, then merge serially
@@ -2502,6 +2528,55 @@ series adds spans, parallel takes the max</div><figcaption>Chapter 27 in seven l
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/intro-algorithms-algebraic-topics/multithreaded-algorithms/", "videos": {"long": {"chapters": [{"t": 0, "title": "Leaving the serial model"}, {"t": 35.0, "title": "Work and span"}, {"t": 78.2, "title": "The greedy scheduler"}, {"t": 106.0, "title": "Seven strands by hand"}, {"t": 126.4, "title": "P-FIB and merge sort"}, {"t": 202.9, "title": "Where people slip"}, {"t": 231.2, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
