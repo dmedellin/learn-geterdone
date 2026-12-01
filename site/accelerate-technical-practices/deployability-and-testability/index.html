@@ -1384,6 +1384,28 @@
       body[data-page-kind] .lesson-bar .bar-steps { flex: 1 1 auto; justify-content: space-between; }
       body[data-page-kind] .lesson-bar .bar-steps a { padding: 0 8px; }
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1434,6 +1456,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 5 · Architecture</p>
       <h1>Types of Systems and Deployability</h1>
       <p class="lesson-lede">The kind of system a team builds does not predict its performance; whether it can test and deploy a part alone does.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:26</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">4:10</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#accelerate-technical-practices--deployability-and-testability">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The chapter&#x27;s argument, then the count</h2><div class="prose reading"><p>&ldquo;We found that high performance is possible with all kinds of systems, provided that systems&mdash;and the teams that build and maintain them&mdash;are loosely coupled.&rdquo; That is the answer Forsgren, Humble and Kim give at the start of Chapter 5, Architecture, to a question that sits under the whole book: continuous delivery began in web systems, so can it be applied to mainframes, firmware and the tangle of thousands of tightly coupled systems found in many enterprises?</p><p>The first section reports a search for a pattern. The survey asked about eleven kinds of system, from new systems not yet released to systems of record, packaged software, embedded software and mainframes, both as the main system under development and as a service that team's system integrates against. Low performers were more likely to say their software was custom software written by another company, such as an outsourcing partner, and more likely to work on mainframe systems, though integrating against a mainframe was not significantly correlated with performance. For all the other kinds there was no significant correlation. The authors found that surprising, since they had expected packaged software, systems of record and embedded systems to do worse, and engagement systems and new systems to do better.</p><p>Their conclusion is that it is the architecture's characteristics that count and not the implementation: achievable on packaged software and old mainframes, and no guarantee on the latest services in containers if the characteristics are ignored. They draw one more lesson from the outsourcing finding: since delivery performance affects organizational performance, as Chapter 2 argued, the capability to build the core, strategic products should be brought in-house.</p><p>The next section names the characteristics. Two properties were more common among the high performers: teams could test most of their work without a shared integrated environment, and could release on their own without lock-step with the services they use. The authors call them testability and deployability and say they follow from systems that are loosely coupled, meaning they can be changed and validated independently. The 2017 survey tested a loosely coupled, well-encapsulated architecture directly, and it turned out to be the biggest contributor to continuous delivery in that analysis, bigger than test and deployment automation. It was gauged by six questions that come to this: whether a team can change its design, finish its work, test and deploy without asking or waiting for other teams, and deploy in working hours without an outage.</p><p>The authors add that service-oriented architecture and microservices are supposed to deliver these properties, but in practice many so-called service-oriented architectures do not allow services to be tested and deployed independently, and will not lift performance. Now the count. The lab takes a list of components and a list of ties, each a pair that must be released together, and finds the release groups. The shop in the preset <code>shop</code> is invented: eight services and five ties. It has 3 groups: one of six services (cart, checkout, payments, pricing, catalog, search) and two of one, email and reviews. So 2 components can be released alone, and the largest group has 6.</p></div></div>
@@ -2629,6 +2655,55 @@ services that must release together are one</div><figcaption>Types of systems in
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/accelerate-technical-practices/deployability-and-testability/", "videos": {"long": {"chapters": [{"t": 0, "title": "Does it work on a mainframe?"}, {"t": 24.8, "title": "Searching for a pattern"}, {"t": 83.7, "title": "Two properties that mattered"}, {"t": 143.1, "title": "Release groups"}, {"t": 175.1, "title": "Cut one tie"}, {"t": 213.9, "title": "Where people slip"}, {"t": 226.5, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
