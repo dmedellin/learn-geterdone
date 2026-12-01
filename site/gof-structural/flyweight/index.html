@@ -1438,6 +1438,28 @@
       color: var(--text);
       font-weight: 700;
     }
+
+    body[data-page-kind="lesson"] .lesson-watch { max-width: 38rem; margin: 18px auto 8px; padding: 0; border: 0; background: none; }
+    .watch-row { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .watch-btn { display: flex; align-items: center; gap: .75rem; padding: .65rem 1rem; border-radius: var(--radius-sm);
+                 border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); cursor: pointer;
+                 font: inherit; text-align: left; }
+    .watch-btn:hover, .watch-btn[aria-pressed="true"] { border-color: var(--cyan); }
+    .watch-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-play { display: inline-grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 50%;
+                  background: var(--cyan); color: var(--on-accent); font-size: .85rem; flex: 0 0 auto; }
+    .watch-len { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .watch-btn small { display: block; color: var(--muted); font-size: .82rem; }
+    .watch-reel { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .4rem; color: var(--cyan);
+                  font-weight: 650; text-underline-offset: 3px; }
+    .watch-reel:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+    .watch-stage { margin-top: 1rem; }
+    .watch-stage video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--radius-sm); }
+    .watch-stage.is-portrait video { aspect-ratio: 9 / 16; max-height: 80vh; width: auto; max-width: 100%; margin: 0 auto; }
+    .watch-chapters { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+    .watch-chapters button { font: inherit; font-size: .86rem; padding: .3rem .65rem; border-radius: 999px; cursor: pointer;
+                             border: 1px solid var(--line); background: transparent; color: var(--muted); white-space: pre; }
+    .watch-chapters button:hover { color: var(--text); border-color: var(--cyan); }
   </style>
 
   <script>
@@ -1488,6 +1510,10 @@
       <p class="lesson-kind"><span data-ui="page-kind">Lesson</span> &middot; Chapter 4 · Structural Patterns</p>
       <h1>Flyweight</h1>
       <p class="lesson-lede">Many fine-grained objects made affordable by sharing the state they have in common and passing in the state that varies.</p>
+    </section>
+    <section class="lesson-watch" id="watch" aria-label="Watch this lesson">
+      <div class="watch-row"><button type="button" class="watch-btn" data-video="short" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Short</strong> <span class="watch-len">0:26</span><small>the idea in under a minute</small></span></button><button type="button" class="watch-btn" data-video="long" aria-controls="watchStage"><span class="watch-play" aria-hidden="true">&#9654;</span><span><strong>Full video</strong> <span class="watch-len">3:54</span><small>the whole lesson, with chapters</small></span></button><a class="watch-reel" href="../../reels/#gof-structural--flyweight">Open in Reels</a></div>
+      <div class="watch-stage" id="watchStage" hidden></div>
     </section>
     <section class="section lesson-reading" id="read">
       <div class="reading-col"><h2>The pattern, section by section, then the count</h2><div class="prose reading"><p>&ldquo;Use sharing to support large numbers of fine-grained objects efficiently.&rdquo; That is the whole of Flyweight's intent. Its Motivation is a document editor that would like an object for every character, for the uniformity and flexibility that would bring, and cannot afford hundreds of thousands of them. The answer is one shared object per character code: the code is intrinsic, stored in the shared object; the character's position and style are extrinsic, worked out by the layout as it goes and handed to the shared object when it draws. Logically there is an object at every occurrence; physically there is one per letter. A footnote in Chapter 2's case study notes that its glyphs could be shared this way, and leaves that as an exercise.</p><p>Applicability is unusually strict: the authors say to apply the pattern only when <em>all</em> of five things hold. There are a great many objects; storing them all is costly simply because there are so many; most of an object's state can be made extrinsic; once it is, a few shared objects can stand in for large groups of them; and the application does not depend on object identity, since two occurrences that share a flyweight are one object, and an identity test cannot tell them apart.</p><p>The participants are the Flyweight interface, through which flyweights receive extrinsic state; the ConcreteFlyweight, which stores only intrinsic state and must be shareable; the UnsharedConcreteFlyweight, for objects such as rows and columns that use the interface without being shared; the FlyweightFactory; and the Client, which keeps references to flyweights and computes or stores their extrinsic state. Two rules make the collaboration work: every piece of state is classed as one or the other, and clients never create concrete flyweights themselves.</p><pre class="codeblock" data-say="line 1, comment, The flyweight what every tomato on the plan has in common.. line 2, final class plant kind. line 3, private final array of byte sprite, comment, about 2 KB, shared. line 4, plant kind of array of byte sprite this dot sprite is set to sprite. line 5, void draw of canvas c, int x, int y, comment, extrinsic state passed in. line 6, c dot blit of sprite, x, y. line 9, comment, The flyweight factory one PlantKind per species, made on first request.. line 10, final class plant kinds. line 11, private final map of string and plant kind pool is set to new hash map. line 12, private final sprite store sprites. line 13, plant kinds of sprite store sprites this dot sprites is set to sprites. line 14, plant kind get of string species. line 15, return pool dot compute if absent of species. line 16, s goes to new plant kind of sprites dot load of s" tabindex="0" role="region" aria-label="Code listing"><code><span class="cl">// The flyweight: what every tomato on the plan has in common.</span>
@@ -2594,6 +2620,55 @@ no identity: shared means the same object</div><figcaption>Flyweight in seven li
     });
     addEventListener('pagehide', function () {
       token++; synth.cancel(); playing = false; play.textContent = 'Play';  // a back/forward-cache restore comes back paused
+    });
+  })();
+
+  (function () {
+    var WATCH = {"base": "../../video/gof-structural/flyweight/", "videos": {"long": {"chapters": [{"t": 0, "title": "Too many objects"}, {"t": 33.0, "title": "Two kinds of state"}, {"t": 89.7, "title": "Five conditions"}, {"t": 117.1, "title": "Count it"}, {"t": 167.3, "title": "When it costs more"}, {"t": 209.8, "title": "Try it"}], "portrait": false}, "short": {"chapters": [], "portrait": true}}};
+    var stage = document.getElementById('watchStage');
+    if (!stage || typeof document.createElement !== 'function'
+        || typeof stage.appendChild !== 'function') return;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.watch-btn'));
+    function clock(t) { t = Math.round(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function play(name) {
+      var v = WATCH.videos[name];
+      if (!v) return;
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+      stage.hidden = false;
+      stage.className = 'watch-stage' + (v.portrait ? ' is-portrait' : '');
+      var video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.poster = WATCH.base + name + '.jpg';
+      video.src = WATCH.base + name + '.mp4';
+      var track = document.createElement('track');
+      track.kind = 'captions';
+      track.label = 'English';
+      track.srclang = 'en';
+      track.src = WATCH.base + name + '.vtt';
+      video.appendChild(track);
+      stage.appendChild(video);
+      if (v.chapters.length > 1) {
+        var list = document.createElement('ol');
+        list.className = 'watch-chapters';
+        v.chapters.forEach(function (c) {
+          var li = document.createElement('li');
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = clock(c.t) + '  ' + c.title;
+          b.addEventListener('click', function () { video.currentTime = c.t; video.play(); });
+          li.appendChild(b);
+          list.appendChild(li);
+        });
+        stage.appendChild(list);
+      }
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-video') === name ? 'true' : 'false'); });
+      var started = video.play();
+      if (started && typeof started.catch === 'function') started.catch(function () {});
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { play(b.getAttribute('data-video')); });
     });
   })();
   </script>
