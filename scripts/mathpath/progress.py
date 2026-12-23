@@ -1,8 +1,8 @@
 """Self-reported completion marks, stored in the browser.
 
 WHY THIS IS NOT A NETWORK FEATURE. Every page under site/ must render with zero
-network requests; that invariant is the reason these pages work offline and
-carry no third-party anything. A completion tick is a note the reader makes to
+network requests (one named exception, below); that invariant is the reason
+these pages work offline. A completion tick is a note the reader makes to
 themselves -- the footer of every page says the figures are computed locally,
 and this is the same promise applied to their own progress. So the mark lives in
 localStorage and the marks themselves are never sent anywhere. (The one
@@ -52,7 +52,7 @@ LESSON_MARKUP = """
       <button class="progress-toggle" id="progressToggle" type="button" aria-pressed="false">
         <span class="progress-tick" aria-hidden="true">&#10003;</span><span id="progressLabel">Mark this lesson complete</span>
       </button>
-      <p class="progress-note">Kept in this browser only, for you. Nothing is sent anywhere and nothing checks it.
+      <p class="progress-note">Kept in this browser only, for you, and nothing checks it. When analytics is on (see the Privacy page), marking a lesson done also sends a lesson-finished count to Google Analytics; your progress itself is not sent.
         <a href="%s/progress/">Carry it to another device</a>.</p>
     </div>
 """

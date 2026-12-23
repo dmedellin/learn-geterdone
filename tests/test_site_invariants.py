@@ -2486,8 +2486,10 @@ REAL_DATA_PAGES = (CAPSTONE_HOME, CAPSTONE_SLIDES)
 # ---------------------------------------------------------------------------
 # The two pages that may talk to Microsoft
 # ---------------------------------------------------------------------------
-# Every other page on this site makes ZERO network requests. That invariant is
-# why the material reads offline and carries no third party, and it is not
+# Every other page on this site makes ZERO network requests, save the one named
+# exception: Google Analytics 4 via the first-party analytics.js, after consent
+# (AGENTS.md section 2), which these two pages never load (TestAnalytics pins
+# it). That invariant is why the material reads offline, and it is not
 # negotiable for course content. Signing in cannot honour it: OAuth is a
 # conversation with an identity provider. So the conversation is confined to
 # exactly two pages, named here, and the other 367 are untouched.

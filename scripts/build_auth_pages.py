@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Render the two pages that may talk to Microsoft.
 
-EVERY OTHER PAGE ON THIS SITE MAKES ZERO NETWORK REQUESTS. That invariant is
-why the material works offline and carries no third party. Signing in cannot
+EVERY OTHER PAGE ON THIS SITE MAKES ZERO NETWORK REQUESTS, with one named
+exception: Google Analytics 4, loaded by the first-party analytics.js after
+consent (AGENTS.md section 2) -- and never on these two pages, which carry no
+analytics tag at all, because a callback URL can carry an authorization code.
+That invariant is why the material works offline. Signing in cannot
 honour it -- OAuth is a conversation with an identity provider -- so the
 conversation is confined to exactly two pages, declared by name, and the other
 367 are untouched:

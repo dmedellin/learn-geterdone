@@ -1040,8 +1040,9 @@ def ensure_lesson_toggle(text, lesson_id, relative):
         '        <span class="progress-tick" aria-hidden="true">&#10003;</span>'
         '<span id="progressLabel">Mark this lesson complete</span>\n'
         '      </button>\n'
-        '      <p class="progress-note">Kept in this browser only, for you. Nothing is sent anywhere '
-        'and nothing checks it.\n'
+        '      <p class="progress-note">Kept in this browser only, for you, and nothing checks it. '
+        'When analytics is on (see the Privacy page), marking a lesson done also sends a '
+        'lesson-finished count to Google Analytics; your progress itself is not sent.\n'
         '        <a href="%sprogress/">Carry it to another device</a>.</p>\n'
         '    </div>\n' % up_to_root(relative)
     )
