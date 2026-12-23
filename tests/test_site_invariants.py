@@ -4167,7 +4167,7 @@ class TestPrivacyPage(SiteFixture):
             "Analytics does not receive them", "optional and separate from analytics",
             "Analytics does not run on the Progress page or on the sign-in page",
             "With JavaScript off, analytics never runs",
-            "CONTACT-TBD", "Last updated 2026-12-23",
+            "hello@hireanai.net", "Last updated 2026-12-23",
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)

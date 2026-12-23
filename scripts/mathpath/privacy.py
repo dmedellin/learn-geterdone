@@ -149,7 +149,7 @@ def body():
         <p>Your choice is saved in this browser only. Clearing site data for learn.geterdone.io forgets it.</p>
 
         <h2>Contact</h2>
-        <p>Questions about this page: CONTACT-TBD</p>
+        <p>Questions about this page: hello@hireanai.net</p>
       </article>
 """.format(updated=UPDATED, gid=MEASUREMENT_ID, gid_suffix=MEASUREMENT_ID[2:],
            privacy=GOOGLE_PRIVACY, optout=GOOGLE_OPTOUT)
