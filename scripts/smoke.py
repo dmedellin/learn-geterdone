@@ -2870,6 +2870,15 @@ REELS_PAGE_TARGETS = (
      (canonical_marker(REELS_PAGE_PATH), "Reels | Learn", DISCLAIMER_MARKER)),
 )
 
+# /privacy/: what the site's analytics collects and the reader's choice
+# (scripts/mathpath/privacy.py). Every footer links to it, and the analytics
+# consent banner links to it by its root URL.
+PRIVACY_PAGE_PATH = "/privacy/"
+PRIVACY_PAGE_TARGETS = (
+    ("privacy-page", PRIVACY_PAGE_PATH,
+     (canonical_marker(PRIVACY_PAGE_PATH), "Privacy and analytics", DISCLAIMER_MARKER)),
+)
+
 
 def path_page_targets(args):
     """(check id, path, markers) for every PATH page the library publishes.
@@ -2985,6 +2994,7 @@ def lesson_targets(args):
         + LEV_COURSE_LESSONS
         + AUTH_PAGE_TARGETS
         + REELS_PAGE_TARGETS
+        + PRIVACY_PAGE_TARGETS
     ):
         if path in seen:
             # --lesson-path was pointed at a lesson that is already in the map;

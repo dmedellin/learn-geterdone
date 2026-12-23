@@ -180,6 +180,7 @@ published URL space:
 | `learn.geterdone.io/<course>/` | `site/<course>/index.html` — one of the 180 course homes |
 | `learn.geterdone.io/<course>/<lesson>/` | `site/<course>/<lesson>/index.html` — one of the 1,505 lessons |
 | `learn.geterdone.io/reels/` | `site/reels/index.html` — every published lesson short in one vertical feed, rendered by `scripts/mathpath/reels.py` through `scripts/build_paths.py`; shared chrome, not course material |
+| `learn.geterdone.io/privacy/` | `site/privacy/index.html` — what the site's Google Analytics collects and the reader's choice (section 2, exception 4), rendered by `scripts/mathpath/privacy.py` through `scripts/build_paths.py`; shared chrome, linked from every footer |
 
 The site index and the path pages are SHARED CHROME: they must not assume the
 subject is trading — not in copy, not in a footer, not in metadata. Only course
@@ -190,7 +191,7 @@ it separately rather than classifying pages by URL shape.
 `site/` is the document root. Whatever `site/` contains is exactly what `/` serves;
 an extra directory level in `site/` becomes an extra path segment in the public URL.
 
-The full 1,711-page map (plus nine published assets: eight JSON files and the
+The full 1,712-page map (plus nine published assets: eight JSON files and the
 analytics loader, section 2) is in
 [README.md](README.md#url-layout), and it is enforced in five places that must
 agree: `REQUIRED_PAGES` in `tests/test_site_invariants.py`, `scripts/smoke.py`,
@@ -522,6 +523,9 @@ Exactly four narrow exceptions exist, all enforced in
    main CSP only, never to the sign-in CSP. `TestAnalytics` in
    `tests/test_site_invariants.py` pins all of it; the canvas source boundary
    (`scripts/canvas_sources.js`) admits this exact tag and nothing else.
+   `/privacy/` (`scripts/mathpath/privacy.py`, linked from every footer) is the
+   disclosure this exception depends on; its "Your choice" control is an inline
+   script like every other, calling `window.siteAnalytics`.
 
 Why this matters beyond principle: the in-container Content-Security-Policy in
 `deploy/Caddyfile` is `default-src 'none'` with no external origins beyond the

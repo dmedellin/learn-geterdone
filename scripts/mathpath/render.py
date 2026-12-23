@@ -531,7 +531,7 @@ def lesson_page_with_lab(*, path, course, lesson, index, prev_lesson, next_lesso
 
     # The course lead repeats the licence clause on every lesson; it stays on the
     # course home (docs/LESSON-LAYOUT-BACKLOG.md L-7).
-    parts.append(chrome.footer(None, path["material"]))
+    parts.append(chrome.footer(None, path["material"], up="../../"))
     quiz = [
         {
             "q": inline(item["q"]),
@@ -721,7 +721,7 @@ def course_home(*, course, index, courses, path):
         '\n    <nav class="path-nav" data-ui="course-navigation" aria-label="Course navigation">\n%s\n      </nav>\n' % "\n".join(nav),
         chrome.footer(
             "<strong>%s.</strong> %s" % (esc(course["title"]), inline(course["footer_lead"])),
-            path["material"],
+            path["material"], up="../",
         ),
         chrome.close(progress.PROGRESS_JS + progress.COURSE_JS),
     ]
@@ -782,6 +782,6 @@ def path_page(path):
         % _mathblock(path["key"]),
         '</details>\n',
         '</main>\n',
-        chrome.footer(inline(path["footer_lead"]), path["material"]),
+        chrome.footer(inline(path["footer_lead"]), path["material"], up="../../"),
         chrome.close(progress.PROGRESS_JS + progress.PATH_JS),
     ]))

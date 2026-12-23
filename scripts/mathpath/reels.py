@@ -378,6 +378,6 @@ def page(paths, subjects, published):
         chrome.footer(
             "<strong>Reels.</strong> Each reel is one idea from a lesson in under a minute. "
             "The lesson behind it has the full reading, the lab and the checks.",
-            "a reel is a summary of a lesson, not a substitute for working through it."),
+            "a reel is a summary of a lesson, not a substitute for working through it.", up="../"),
         chrome.close(script(listed) if count else ""),
     ])
