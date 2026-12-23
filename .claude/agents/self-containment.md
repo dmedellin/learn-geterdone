@@ -29,6 +29,14 @@ and only for `login.microsoftonline.com` and `graph.microsoft.com`. The exemptio
 is per page AND per origin. It buys nothing else: those pages still carry the
 pinned palette, both light paths, the shared theme key and a correct canonical.
 
+The one reviewed external script is Google Analytics 4 (`AGENTS.md` §2,
+exception 4): every other page carries exactly one
+`<script src="(../)*analytics.js" defer></script>`, and `site/analytics.js` is
+the only file allowed to name a Google URL (`https://www.googletagmanager.com/gtag/js`,
+loaded after its consent check). The two sign-in pages must never load it, and
+the sign-in CSP must never gain a Google origin. Any second script, origin or
+page is a new review, not an extension of this one.
+
 If a change needs a shared file to save bytes, the answer is no. See the page
 weight note in `AGENTS.md` §1a: the fix for a heavy page is a smaller lab, never
 a file two pages both load.

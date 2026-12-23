@@ -545,7 +545,8 @@ def lesson_page_with_lab(*, path, course, lesson, index, prev_lesson, next_lesso
                              + "\n  (function () {\n" + lab.script + "  })();\n"
                              + labs.QUIZ_SCRIPT
                              + progress.PROGRESS_JS
-                             + progress.LESSON_JS % json.dumps(lesson_id)
+                             + progress.LESSON_JS % {"id": json.dumps(lesson_id),
+                                                     "subject": json.dumps(path["slug"])}
                              + feedback.STORE_JS
                              + feedback.LESSON_JS
                              + LESSON_BAR_JS

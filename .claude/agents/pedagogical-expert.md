@@ -62,7 +62,9 @@ this shape; consult it before a change that alters what URLs exist.
 
 - **Self-containment.** Zero network requests per page: inline CSS and JS, no CDN,
   no web font, no `<script src>`, no `fetch`. This is why the library works
-  offline and it is never traded away. `@self-containment` owns the audit.
+  offline and it is never traded away. The single reviewed exception is the
+  consent-gated analytics loader (`AGENTS.md` §2); a lesson never adds another.
+  `@self-containment` owns the audit.
 - **Retired URLs.** The seven flat lesson URLs, the whole `/market-structure-lab/`
   prefix, and `/systems-matrices-and-sequences/` must never reappear in any
   guard, test or contract. That prefix is the *old application slug*; the app is

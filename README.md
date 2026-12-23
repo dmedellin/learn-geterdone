@@ -5,8 +5,9 @@ title. What it publishes at `https://learn.geterdone.io/` is a **library of
 learning paths** — twenty paths, one hundred and eighty interactive courses and 1,505 lessons
 today: trading, discrete mathematics, algebra, system design, algorithms,
 operations research, philosophy, English, differential equations, Marx's *Capital*, Merleau-Ponty's *Phenomenology of Perception*, reading faster, McConnell's *Code Complete*, Fowler's *Patterns of Enterprise Application Architecture*, Cormen, Leiserson, Rivest and Stein's *Introduction to Algorithms*, Evans's *Domain-Driven Design*, Gamma, Helm, Johnson and Vlissides's *Design Patterns*, Forsgren, Humble and Kim's *Accelerate* and Hobbes's *Leviathan*, every one of them complete end to end. Every page is a single HTML file with its CSS, JavaScript and graphics
-inline — it loads no fonts, no frameworks, no analytics, and no third-party
-requests of any kind.
+inline — it loads no fonts and no frameworks. The one third-party request is
+Google Analytics 4, loaded by the first-party `/analytics.js` only after its
+consent check, and never on the sign-in pages (AGENTS.md section 2).
 
 ## The paths layer
 
@@ -580,7 +581,7 @@ and nothing is served at `/paths/` itself — the list of paths is the site inde
 Every course on the path has its own URLs; nothing on the path page is an entry
 without a page behind it.
 
-**1,711 pages and eight assets. Nothing else is served** — 1,706 pages of the course tree (the site index and twenty path trees), plus the capstone's two pages, the two sign-in pages (`/progress/` and `/oauth2/spa/callback/`), the reels feed (`/reels/`, every published lesson short in one vertical feed), and the seven course schemas plus the capstone's dataset.
+**1,711 pages and nine assets. Nothing else is served** — 1,706 pages of the course tree (the site index and twenty path trees), plus the capstone's two pages, the two sign-in pages (`/progress/` and `/oauth2/spa/callback/`), the reels feed (`/reels/`, every published lesson short in one vertical feed), the seven course schemas plus the capstone's dataset, and `/analytics.js`, the first-party Google Analytics loader (AGENTS.md section 2).
 
 The table below enumerates the **Trading** path, which is hand-authored and whose
 pages are its source of truth. The other nineteen paths are GENERATED from
@@ -956,7 +957,8 @@ in its app registry under the slug `learn-geterdone`. The published tree is this
 homes, 1,505 lessons, the seven published schemas (trade journal, options trade plan,
 indicator rule, volume and order flow rule, trading risk plan, trading system
 specification, and automated trading system), the dated real-data capstone with its
-dataset, `/progress/`, the sign-in redirect target and `/reels/`. 1,711 pages and 8 assets; the
+dataset, `/progress/`, the sign-in redirect target, `/reels/` and the analytics
+loader `/analytics.js`. 1,711 pages and 9 assets; the
 trading path is complete at eight courses, the capstone is a worked example and not
 a ninth, and nothing in the library is announced without a page behind it.
 

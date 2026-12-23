@@ -5,7 +5,11 @@ network requests; that invariant is the reason these pages work offline and
 carry no third-party anything. A completion tick is a note the reader makes to
 themselves -- the footer of every page says the figures are computed locally,
 and this is the same promise applied to their own progress. So the mark lives in
-localStorage and the page never talks to anyone about it.
+localStorage and the marks themselves are never sent anywhere. (The one
+exception to "nothing leaves the page" is the site's consent-gated analytics,
+AGENTS.md section 2: at the moment a reader MARKS a lesson, LESSON_JS tells it
+`lesson_complete` with the subject, course and lesson slugs. The stored marks,
+the dates and the list are never part of that event.)
 
 Signing in with Microsoft is offered on ONE page (/progress/), which is declared
 exempt from self-containment by name. Signing in does not gate a single word of
@@ -53,11 +57,17 @@ LESSON_MARKUP = """
     </div>
 """
 
+# Formatted with %% {"id": <JSON string "course/lesson">, "subject": <JSON string
+# path slug>}. The click that MARKS a lesson (never the click that unmarks it,
+# and never page load) is also the moment the site's analytics, when it has
+# loaded (site/analytics.js, AGENTS.md section 2), is told `lesson_complete`
+# with the three fixed slugs. The marks themselves are never sent.
 LESSON_JS = """
   (function () {
     var button = document.getElementById('progressToggle');
     if (!button || !window.learnProgress) return;
-    var id = %s;
+    var id = %(id)s;
+    var subject = %(subject)s;
     var label = document.getElementById('progressLabel');
     function paint() {
       var on = window.learnProgress.done(id);
@@ -65,7 +75,16 @@ LESSON_JS = """
       button.setAttribute('aria-pressed', on ? 'true' : 'false');
       label.textContent = on ? 'Marked complete' : 'Mark this lesson complete';
     }
-    button.addEventListener('click', function () { window.learnProgress.toggle(id); paint(); });
+    function counted() {
+      if (!window.siteAnalytics) return;
+      var parts = id.split('/');
+      window.siteAnalytics.event('lesson_complete', { subject: subject, course: parts[0], lesson: parts[1] });
+    }
+    button.addEventListener('click', function () {
+      var on = window.learnProgress.toggle(id);
+      paint();
+      if (on) counted();
+    });
     paint();
   })();
 """

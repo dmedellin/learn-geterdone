@@ -200,6 +200,27 @@ def esc(text):
     return html.escape(str(text), quote=True)
 
 
+# Google Analytics: the ONE reviewed exception to self-containment (AGENTS.md
+# section 2). Every page loads the first-party site/analytics.js, which asks for
+# consent where required and only then loads Google's gtag.js. The two sign-in
+# pages never load it: the OAuth callback URL can carry an authorization code,
+# and analytics records the page URL. Their kinds are named here rather than
+# left to each caller, and tests/test_site_invariants.py TestAnalytics pins it.
+ANALYTICS_FILE = "analytics.js"
+NO_ANALYTICS_PAGE_KINDS = frozenset({"auth", "progress"})
+
+
+def root_prefix(canonical_path):
+    """The document-relative prefix from a directory URL back to the site root."""
+    depth = len([part for part in canonical_path.split("/") if part])
+    return "../" * depth
+
+
+def analytics_tag(canonical_path):
+    """The loader tag, document-relative so the page still works under a prefix."""
+    return '  <script src="%s%s" defer></script>\n' % (root_prefix(canonical_path), ANALYTICS_FILE)
+
+
 def head(*, title, description, canonical_path, favicon, og_description=None,
          extra_css="", page_kind="auth"):
     """The <head> of any page on this path.
@@ -209,6 +230,7 @@ def head(*, title, description, canonical_path, favicon, og_description=None,
     page carries; they describe the document rather than load anything.
     """
     url = CANONICAL_ORIGIN + canonical_path
+    analytics = "" if page_kind in NO_ANALYTICS_PAGE_KINDS else analytics_tag(canonical_path)
     social = og_description or description
     return """<!doctype html>
 <html lang="en">
@@ -242,7 +264,7 @@ def head(*, title, description, canonical_path, favicon, og_description=None,
   <style>{css}{extra_css}  </style>
 
 {prepaint}
-</head>
+{analytics}</head>
 <body data-page-kind="{page_kind}">
   <a class="skip-link" href="#main">Skip to content</a>
 """.format(
@@ -254,6 +276,7 @@ def head(*, title, description, canonical_path, favicon, og_description=None,
         css=stylesheet(),
         extra_css=extra_css,
         prepaint=PREPAINT,
+        analytics=analytics,
         page_kind=esc(page_kind),
     )
 

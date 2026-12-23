@@ -2515,6 +2515,27 @@ AUTH_ORIGINS = frozenset({
 UNKNOWN_PATH_CHECK = "/release-smoke-unknown-path"
 
 # ---------------------------------------------------------------------------
+# Google Analytics 4: the one reviewed exception to self-containment
+# ---------------------------------------------------------------------------
+# Every page but the sign-in pages carries exactly one document-relative
+# <script src="(../)*analytics.js" defer></script>. That first-party file asks
+# for consent where required and only then loads Google's gtag.js; it is the
+# only file in site/ that may name a Google URL. The sign-in pages never load
+# it: an OAuth callback URL can carry an authorization code, and analytics
+# records page URLs. TestAnalytics pins all of that.
+ANALYTICS_LOADER = "/analytics.js"
+ANALYTICS_MEASUREMENT_ID = "G-3R2W18LWFZ"
+ANALYTICS_STORAGE_KEY = "learn-analytics-consent"
+ANALYTICS_GTAG_URL = "https://www.googletagmanager.com/gtag/js"
+ANALYTICS_TAG_RE = re.compile(r'<script src="((?:\.\./)*)analytics\.js" defer></script>')
+ANALYTICS_CSP_ORIGINS = {
+    "script-src": ("https://www.googletagmanager.com",),
+    "connect-src": ("https://*.google-analytics.com", "https://*.analytics.google.com",
+                    "https://*.googletagmanager.com"),
+    "img-src": ("https://*.google-analytics.com", "https://*.googletagmanager.com"),
+}
+
+# ---------------------------------------------------------------------------
 # /reels/: every published lesson's short video in one vertical feed
 # ---------------------------------------------------------------------------
 # Rendered by scripts/mathpath/reels.py through scripts/build_paths.py, so
@@ -2655,6 +2676,10 @@ NON_HTML_ASSETS = {
     # arithmetic can fetch it. Declared as an asset for the same reason the seven
     # schemas are: it is not a document and has none of a document's properties.
     CAPSTONE_DATASET: CAPSTONE_DATASET.lstrip("/"),
+    # Not data either: the first-party Google Analytics loader, the ONE reviewed
+    # exception to self-containment (AGENTS.md section 2). Every page but the
+    # two sign-in pages references it; TestAnalytics checks it as what it is.
+    ANALYTICS_LOADER: ANALYTICS_LOADER.lstrip("/"),
 }
 
 # Rides along inside the document root without being published content. CNAME
@@ -3540,9 +3565,10 @@ class TestDeclaredUrlSpaceAgrees(unittest.TestCase):
         that file" is another declaration, never a weaker check.
         """
         self.assertEqual(
-            8,
+            9,
             len(NON_HTML_ASSETS),
-            "all seven published JSON schemas must stay declared: course 2's "
+            "the first-party analytics loader, and all seven published JSON "
+            "schemas must stay declared: course 2's "
             "trade journal exchange schema, course 3's options trade plan "
             "schema, course 4's indicator rule schema, course 5's volume "
             "and order flow rule schema, course 6's trading risk plan schema, "
@@ -3873,6 +3899,17 @@ class TestSelfContainment(SiteFixture):
                     [], violations, "self-containment violations:\n  " + "\n  ".join(violations)
                 )
 
+    def test_the_only_script_src_is_the_analytics_loader(self):
+        """All JavaScript is inline except the one reviewed loader tag."""
+        for doc in self.documents:
+            for tag, attr, value, line in doc.urls:
+                if tag != "script" or attr != "src":
+                    continue
+                with self.subTest(page=str(doc.path.relative_to(REPO_ROOT)), line=line):
+                    self.assertRegex(value, r"^(?:\.\./)*analytics\.js$",
+                                     "<script src=%r> is forbidden; only the analytics loader "
+                                     "may be an external script" % value)
+
     def test_pages_have_no_base_tag(self):
         for doc in self.documents:
             with self.subTest(page=str(doc.path.relative_to(REPO_ROOT))):
@@ -3914,6 +3951,179 @@ class TestSelfContainment(SiteFixture):
             "<script>var x=1;</script></body></html>" % CANONICAL_ORIGIN
         )
         self.assertEqual([], scan_self_containment(clean, {CANONICAL_HOST}))
+
+
+class TestAnalytics(SiteFixture):
+    """Google Analytics 4: one reviewed exception, bounded on every side.
+
+    The loader is a first-party file, every ordinary page references it in one
+    exact form, it is the only file that names a Google URL, the sign-in pages
+    never load it, the main CSP gains exactly the Google origins and the
+    sign-in CSP gains none, and the one event fires when a reader MARKS a
+    lesson -- never on page load and never on unmarking.
+    """
+
+    def loader_text(self):
+        return (SITE_ROOT / ANALYTICS_LOADER.lstrip("/")).read_text(encoding="utf-8")
+
+    def test_loader_is_configured_and_es5(self):
+        text = self.loader_text()
+        self.assertIn("var GA_ID = '%s';" % ANALYTICS_MEASUREMENT_ID, text)
+        self.assertIn("var STORAGE_KEY = '%s';" % ANALYTICS_STORAGE_KEY, text)
+        self.assertIn("var BANNER_SCOPE = 'europe';", text)
+        self.assertNotIn("__GA_ID__", text)
+        self.assertNotIn("__STORAGE_KEY__", text)
+        for label, pattern in (("arrow function", r"=>"), ("let", r"\blet\s"),
+                               ("const", r"\bconst\s"), ("template literal", r"`"),
+                               ("eval", r"\beval\s*\("), ("Function constructor", r"new\s+Function\b")):
+            with self.subTest(construct=label):
+                self.assertIsNone(re.search(pattern, text), "analytics.js must stay ES5: %s" % label)
+
+    def test_loader_names_only_the_gtag_url(self):
+        text = self.loader_text()
+        urls = re.findall(r"https?://[^\s'\"<>)]+", text)
+        self.assertEqual([ANALYTICS_GTAG_URL + "?id="], urls,
+                         "analytics.js may name Google's loader and nothing else")
+        self.assertIsNone(re.search(r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource", text))
+        self.assertIn("allow_google_signals: false", text)
+        self.assertIn("allow_ad_personalization_signals: false", text)
+        self.assertIn("gpcOn() || choice === 'denied'", text, "GPC and a decline must stop it")
+
+    def test_every_ordinary_page_loads_the_loader_once(self):
+        for doc in self.documents:
+            url = served_path(doc.path)
+            if url in AUTH_PAGES:
+                continue
+            with self.subTest(page=url):
+                tags = ANALYTICS_TAG_RE.findall(doc.text)
+                self.assertEqual(1, len(tags), "expected exactly one analytics loader tag")
+                head = HEAD_RE.search(doc.text)
+                self.assertTrue(head and ANALYTICS_TAG_RE.search(head.group(1)),
+                                "the loader belongs in <head>")
+                depth = len([part for part in url.split("/") if part])
+                self.assertEqual("../" * depth, tags[0], "the loader path must reach the site root")
+
+    def test_no_page_names_a_google_origin(self):
+        """Only analytics.js talks to Google; a page never does, directly."""
+        for doc in self.documents:
+            with self.subTest(page=served_path(doc.path)):
+                for needle in ("googletagmanager", "google-analytics", "analytics.google.com"):
+                    self.assertNotIn(needle, doc.text)
+
+    def test_sign_in_pages_never_load_analytics(self):
+        """An OAuth callback URL can carry an authorization code; analytics
+        records the page URL. So neither sign-in page may load it -- not by
+        tag, not by name, not by calling the API it would define."""
+        by_url = {served_path(doc.path): doc for doc in self.documents}
+        for url in AUTH_PAGES:
+            with self.subTest(page=url):
+                text = by_url[url].text
+                for needle in ("analytics.js", "siteAnalytics", "googletagmanager",
+                               "google-analytics", "gtag("):
+                    self.assertNotIn(needle, text)
+        # The pages are rendered by chrome.head(); the page kinds it excludes
+        # must be exactly the two the sign-in pages use.
+        sys.path.insert(0, str(REPO_ROOT / "scripts"))
+        from mathpath import chrome
+        self.assertEqual(frozenset({"auth", "progress"}), chrome.NO_ANALYTICS_PAGE_KINDS)
+        for url, kind in (("/oauth2/spa/callback/", "auth"), ("/progress/", "progress")):
+            self.assertIn('data-page-kind="%s"' % kind, by_url[url].text)
+
+    def caddy_policies(self):
+        text = (REPO_ROOT / "deploy" / "Caddyfile").read_text(encoding="utf-8")
+        policies = re.findall(r'Content-Security-Policy "([^"]+)"', text)
+        self.assertEqual(2, len(policies), "expected the main policy and the @signin policy")
+        signin = re.search(r"@signin path ([^\n]+)", text)
+        self.assertIsNotNone(signin)
+        return policies[0], policies[1], signin.group(1).split()
+
+    @staticmethod
+    def directives(policy):
+        out = {}
+        for part in policy.split(";"):
+            words = part.split()
+            if words:
+                out[words[0]] = words[1:]
+        return out
+
+    def test_main_csp_gains_exactly_the_google_origins(self):
+        main, _signin, _paths = self.caddy_policies()
+        found = self.directives(main)
+        before = {
+            "default-src": ["'none'"], "base-uri": ["'none'"], "form-action": ["'none'"],
+            "frame-ancestors": ["'none'"], "img-src": ["'self'", "data:"],
+            "style-src": ["'self'", "'unsafe-inline'"], "script-src": ["'self'", "'unsafe-inline'"],
+            "font-src": ["'self'"], "connect-src": ["'self'"], "media-src": ["'self'"],
+        }
+        expected = {k: v + list(ANALYTICS_CSP_ORIGINS.get(k, ())) for k, v in before.items()}
+        self.assertEqual(expected, found)
+        self.assertNotIn("'unsafe-eval'", main)
+
+    def test_signin_csp_carries_no_google_origin(self):
+        _main, signin, paths = self.caddy_policies()
+        self.assertEqual(["/oauth2/spa/callback/*", "/progress/*"], paths,
+                         "the sign-in policy must keep covering both sign-in routes")
+        for needle in ("google", "googletagmanager"):
+            self.assertNotIn(needle, signin)
+        self.assertEqual(
+            ["'self'", "https://login.microsoftonline.com", "https://graph.microsoft.com"],
+            self.directives(signin)["connect-src"])
+
+    def test_consent_key_collides_with_no_other_storage_key(self):
+        """The consent choice must not be read or overwritten as progress, and
+        the OneDrive sync must never carry it."""
+        keys = set()
+        for doc in self.documents:
+            keys.update(m.group(2) for m in STORAGE_LITERAL_KEY_RE.finditer(doc.text))
+            keys.update(re.findall(r"""var\s+[A-Z_]*KEY\s*=\s*['"]([^'"]+)['"]""", doc.text))
+        self.assertIn("learn-progress", keys, "the key scan must see the progress key")
+        self.assertNotIn(ANALYTICS_STORAGE_KEY, keys)
+        progress_page = (SITE_ROOT / "progress" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn(ANALYTICS_STORAGE_KEY, progress_page)
+
+    def test_lesson_complete_fires_on_marking_only(self):
+        """Run the shipped LESSON_JS with a stub DOM: nothing on load, one event
+        with the three slugs on marking, nothing on unmarking."""
+        import shutil
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node is not installed")
+        sys.path.insert(0, str(REPO_ROOT / "scripts"))
+        from mathpath import progress
+        script = progress.PROGRESS_JS + progress.LESSON_JS % {
+            "id": json.dumps("logic-and-proof/propositions-and-truth-values"),
+            "subject": json.dumps("discrete-math")}
+        harness = """
+var store = {}, events = [], handler = null;
+var el = { classList: { toggle: function () {} }, setAttribute: function () {},
+           addEventListener: function (n, f) { if (n === 'click') handler = f; }, textContent: '' };
+global.window = global; global.localStorage = {
+  getItem: function (k) { return store.hasOwnProperty(k) ? store[k] : null; },
+  setItem: function (k, v) { store[k] = String(v); } };
+global.document = { getElementById: function () { return el; } };
+global.siteAnalytics = { event: function (n, p) { events.push([n, p]); } };
+%s
+var onLoad = events.length;
+handler(); var afterMark = events.slice();
+handler(); var afterUnmark = events.length;
+console.log(JSON.stringify({onLoad: onLoad, afterMark: afterMark, afterUnmark: afterUnmark}));
+""" % script
+        out = subprocess.run([node, "-e", harness], capture_output=True, text=True, check=True)
+        result = json.loads(out.stdout)
+        self.assertEqual(0, result["onLoad"], "nothing may be sent on page load")
+        self.assertEqual([["lesson_complete", {"subject": "discrete-math", "course": "logic-and-proof",
+                                               "lesson": "propositions-and-truth-values"}]],
+                         result["afterMark"])
+        self.assertEqual(1, result["afterUnmark"], "unmarking sends nothing")
+
+    def test_trading_lessons_name_their_subject(self):
+        for doc in self.documents:
+            url = served_path(doc.path)
+            if url not in LESSON_PAGES or not url.startswith(tuple(h for _t, h, _s in COURSES)):
+                continue
+            with self.subTest(page=url):
+                self.assertIn('var subject = "trading";', doc.text)
 
 
 class TestSubpathSafety(SiteFixture):
@@ -5494,10 +5704,15 @@ class TestReelsPage(unittest.TestCase):
         return re.findall(r'<article class="reel" id="([^"]+)">', self.text)
 
     def test_markup_requests_nothing(self):
+        # The analytics loader every ordinary page carries is the one reviewed
+        # <script src> (AGENTS.md section 2, TestAnalytics); it fetches no media.
+        # Exactly one is removed here, so any other src= still fails.
+        markup, loaders = ANALYTICS_TAG_RE.subn("", self.text)
+        self.assertEqual(1, loaders)
         for pattern in (r"<video\b", r"<source\b", r"<track\b", r"<img\b",
                         r"\ssrc\s*=", r"\sposter\s*=", r"\ssrcset\s*="):
             with self.subTest(pattern=pattern):
-                self.assertIsNone(re.search(pattern, self.text, re.I),
+                self.assertIsNone(re.search(pattern, markup, re.I),
                                   "the reels page carries %s in its markup, which the browser "
                                   "fetches on load" % pattern)
 
