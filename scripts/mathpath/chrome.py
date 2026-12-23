@@ -359,13 +359,7 @@ def pager(*, prev=None, next=None):
     )
 
 
-# The privacy page (/privacy/, scripts/mathpath/privacy.py) is linked from every
-# footer, in a paragraph of its own so no existing footer sentence changes.
-def privacy_link(up):
-    return '<p class="footer-privacy"><a href="%sprivacy/">Privacy</a></p>' % esc(up)
-
-
-def footer(lead_html, material, *, up):
+def footer(lead_html, material):
     """The footer. Every page names this library at its own host.
 
     geterdone.io is a separate live site this project does not control, so a
@@ -376,18 +370,15 @@ def footer(lead_html, material, *, up):
     `material` is the owning path's hazard clause; it is required rather than
     defaulted, so a new path cannot inherit another subject's disclaimer by
     forgetting to state its own.
-    `up` is the document-relative prefix back to the site root, for the
-    privacy link.
     """
     lead = "" if lead_html is None else "\n      <p>%s</p>" % lead_html
     return """
     <footer class="footer" data-ui="footer">{lead}
       <p>{licence}</p>
       <p><a href="{origin}">learn.geterdone.io</a></p>
-      {privacy}
     </footer>
   </div>
-""".format(lead=lead, licence=licence(material), origin=CANONICAL_ORIGIN, privacy=privacy_link(up))
+""".format(lead=lead, licence=licence(material), origin=CANONICAL_ORIGIN)
 
 
 def close(scripts):

@@ -43,7 +43,7 @@ from philosophy import PATH as PHILOSOPHY_PATH  # noqa: E402
 from reading import PATH as READING_PATH  # noqa: E402
 from system_design import PATH as SYSTEM_DESIGN_PATH  # noqa: E402
 from wealth_of_nations import PATH as WEALTH_OF_NATIONS_PATH  # noqa: E402
-from mathpath import privacy, reels, render, video  # noqa: E402
+from mathpath import reels, render, video  # noqa: E402
 import catalog  # noqa: E402
 
 GENERATED_PATHS = (DISCRETE_MATH_PATH, ALGEBRA_PATH, SYSTEM_DESIGN_PATH,
@@ -165,9 +165,6 @@ def pages():
     # here, beside the lessons it links to, so --check covers it and a newly
     # published video cannot reach a lesson page without reaching the feed.
     out.append((reels.RELATIVE, reels.page(list(GENERATED_PATHS) + [trading_path()], catalog.SUBJECTS, video.published()), None))
-    # /privacy/: what the analytics collects and the reader's choice. Shared
-    # chrome, built here so --check covers it like every other rendered page.
-    out.append((privacy.RELATIVE, privacy.page(), None))
     return out
 
 

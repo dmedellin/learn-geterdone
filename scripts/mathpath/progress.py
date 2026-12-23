@@ -52,7 +52,7 @@ LESSON_MARKUP = """
       <button class="progress-toggle" id="progressToggle" type="button" aria-pressed="false">
         <span class="progress-tick" aria-hidden="true">&#10003;</span><span id="progressLabel">Mark this lesson complete</span>
       </button>
-      <p class="progress-note">Kept in this browser only, for you, and nothing checks it. When analytics is on (see the Privacy page), marking a lesson done also sends a lesson-finished count to Google Analytics; your progress itself is not sent.
+      <p class="progress-note">Kept in this browser only, for you, and nothing checks it. When analytics is on, marking a lesson done also sends a lesson-finished count to Google Analytics; your progress itself is not sent.
         <a href="%s/progress/">Carry it to another device</a>.</p>
     </div>
 """

@@ -2548,14 +2548,6 @@ ANALYTICS_CSP_ORIGINS = {
 # its inline script (TestReelsPage).
 REELS_PAGE = "/reels/"
 
-# ---------------------------------------------------------------------------
-# /privacy/: what the site's analytics collects, and the reader's choice
-# ---------------------------------------------------------------------------
-# Rendered by scripts/mathpath/privacy.py through scripts/build_paths.py, so
-# TestGeneratedPathIsCurrent covers it. SHARED CHROME: it teaches nothing and
-# belongs to no Subject. Every footer links to it (TestPrivacyPage).
-PRIVACY_PAGE = "/privacy/"
-
 
 def lesson_url(home, slug):
     """The published URL of one lesson of the course whose home is `home`."""
@@ -2579,8 +2571,7 @@ SHARED_CHROME_PAGES = (SITE_INDEX, PATH_PAGE, MATH_PATH_PAGE, ALGEBRA_PATH_PAGE,
                        DDD_PATH_PAGE, GOF_PATH_PAGE, ACC_PATH_PAGE,
                        WON_PATH_PAGE,
                        LEV_PATH_PAGE,
-                       REELS_PAGE,
-                       PRIVACY_PAGE)
+                       REELS_PAGE)
 
 # Every path, as one row: the subject name, its page, its courses and the
 # length it claims. Each per-path invariant below iterates THIS, so a third
@@ -2656,8 +2647,6 @@ for _url in AUTH_PAGES:
     REQUIRED_PAGES[_url] = source_of(_url)
 # The reels feed is published like any other page.
 REQUIRED_PAGES[REELS_PAGE] = source_of(REELS_PAGE)
-# So is the privacy page.
-REQUIRED_PAGES[PRIVACY_PAGE] = source_of(PRIVACY_PAGE)
 
 # Published, but NOT a document. The HTML invariants -- <title>,
 # <meta name="description">, rel=canonical, the educational-use disclaimer --
@@ -3448,13 +3437,13 @@ class TestDeclaredUrlSpaceAgrees(unittest.TestCase):
         )
         # The two sign-in pages are published like any other page; only the
         # network sweeps treat them differently.
-        # So are the reels feed and the privacy page.
-        expected = course_tree + len(REAL_DATA_PAGES) + len(AUTH_PAGES) + 2
+        # So is the reels feed.
+        expected = course_tree + len(REAL_DATA_PAGES) + len(AUTH_PAGES) + 1
         self.assertEqual(
-            1712,
+            1711,
             expected,
-            "1706 course-tree pages, the 2 capstone pages, the 2 sign-in pages, "
-            "the reels feed and the privacy page is 1712, got %d" % expected,
+            "1706 course-tree pages, the 2 capstone pages, the 2 sign-in pages and "
+            "the reels feed is 1711, got %d" % expected,
         )
         self.assertEqual(
             expected,
@@ -4137,64 +4126,6 @@ console.log(JSON.stringify({onLoad: onLoad, afterMark: afterMark, afterUnmark: a
                 continue
             with self.subTest(page=url):
                 self.assertIn('var subject = "trading";', doc.text)
-
-
-class TestPrivacyPage(SiteFixture):
-    """/privacy/ says what the analytics collects, and every footer reaches it.
-
-    The page is the disclosure the analytics exception (TestAnalytics) depends
-    on, so its load-bearing statements are pinned here: what is counted, the
-    cookies and their lifetime, Europe asked first, Global Privacy Control,
-    no ads, retention, Google as processor, progress staying in the browser,
-    the OneDrive sign-in being separate, the choice control, the JavaScript-off
-    sentence and the placeholder contact that David must still supply.
-    """
-
-    def page(self):
-        return (SITE_ROOT / source_of(PRIVACY_PAGE)).read_text(encoding="utf-8")
-
-    def test_page_states_what_is_collected_and_what_is_not(self):
-        text = html.unescape(re.sub(r"\s+", " ", self.page()))
-        for needle in (
-            "Google Analytics 4", ANALYTICS_MEASUREMENT_ID, "country and city",
-            "device type and browser type", "how a visitor arrived", "lesson_complete",
-            "_ga</code>", "_ga_%s" % ANALYTICS_MEASUREMENT_ID[2:], "up to 2 years",
-            "the EEA, the UK and Switzerland", "Global Privacy Control",
-            "No advertising", "Google signals are off", "ad personalisation is off",
-            "does not store full IP addresses", "14 months", "processor",
-            'href="https://policies.google.com/privacy"',
-            'href="https://tools.google.com/dlpage/gaoptout"',
-            "Analytics does not receive them", "optional and separate from analytics",
-            "Analytics does not run on the Progress page or on the sign-in page",
-            "With JavaScript off, analytics never runs",
-            "hello@hireanai.net", "Last updated 2026-12-23",
-        ):
-            with self.subTest(needle=needle):
-                self.assertIn(needle, text)
-
-    def test_choice_control_is_wired_to_the_loader(self):
-        text = self.page()
-        for element in ('id="analyticsChoice"', 'id="analyticsChoiceState"',
-                        'id="analyticsAccept"', 'id="analyticsDecline"'):
-            self.assertIn(element, text)
-        self.assertRegex(text, r'id="analyticsChoice"[^>]*\shidden>',
-                         "the control is hidden until its script runs")
-        for call in ("api.choice()", "api.setChoice(value)", "choose('granted')", "choose('denied')",
-                     "DOMContentLoaded"):
-            self.assertIn(call, text)
-        self.assertNotRegex(text, r"\son[a-z]+\s*=", "no inline event handler attributes")
-        self.assertNotRegex(text, r"<[a-z][^>]*\sstyle\s*=", "no inline style attributes")
-
-    def test_every_footer_links_to_the_privacy_page(self):
-        for doc in self.documents:
-            url = served_path(doc.path)
-            footer = footer_markup(doc.text)
-            if not footer:
-                continue
-            depth = len([part for part in url.split("/") if part])
-            with self.subTest(page=url):
-                self.assertIn('<p class="footer-privacy"><a href="%sprivacy/">Privacy</a></p>'
-                              % ("../" * depth), footer)
 
 
 class TestSubpathSafety(SiteFixture):

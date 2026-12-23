@@ -132,8 +132,7 @@ def page(*, title, description, canonical_path, up, body, script, extra_css=""):
             "audited: nothing checks them and nothing is graded. They are kept in "
             "this browser, and signing in only lets them follow you to another "
             "device &mdash; it unlocks no material, because none of it is locked.",
-            "completion marks and recommendations are personal notes, not grades or proof of understanding.",
-            up=up),
+            "completion marks and recommendations are personal notes, not grades or proof of understanding."),
         chrome.close(script),
     ])
 

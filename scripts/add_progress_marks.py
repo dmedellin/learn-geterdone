@@ -472,29 +472,6 @@ def ensure_analytics(text, relative):
     return text[:line_start] + "  " + tag + "\n" + text[line_start:]
 
 
-# The privacy link (/privacy/), the same paragraph chrome.footer() writes on
-# generated pages, appended as the LAST child of the page's footer so no
-# authored footer sentence changes. Removed and re-inserted on every run.
-PRIVACY_LINK_RE = re.compile(r'[ \t]*<p class="footer-privacy"><a href="[^"]*">Privacy</a></p>\n?')
-
-
-def ensure_privacy_link(text, relative):
-    text = PRIVACY_LINK_RE.sub("", text)
-    opening = re.search(r'<footer\b[^>]*\bdata-ui="footer"[^>]*>', text)
-    if not opening:
-        raise SystemExit("%s: no footer for the privacy link" % relative)
-    close = text.find("</footer>", opening.end())
-    if close == -1:
-        raise SystemExit("%s: unclosed footer" % relative)
-    link = chrome.privacy_link(up_to_root(relative))
-    line_start = text.rfind("\n", 0, close) + 1
-    indent = text[line_start:close]
-    if indent.strip() or line_start <= opening.end():
-        # A one-line footer (the capstone deck): keep it on one line.
-        return text[:close] + link + text[close:]
-    return text[:line_start] + indent + "  " + link + "\n" + text[line_start:]
-
-
 def ensure_masthead(text, relative):
     """The sign-in control, beside the theme toggle, inside one grouped child.
 
@@ -1041,7 +1018,7 @@ def ensure_lesson_toggle(text, lesson_id, relative):
         '<span id="progressLabel">Mark this lesson complete</span>\n'
         '      </button>\n'
         '      <p class="progress-note">Kept in this browser only, for you, and nothing checks it. '
-        'When analytics is on (see the Privacy page), marking a lesson done also sends a '
+        'When analytics is on, marking a lesson done also sends a '
         'lesson-finished count to Google Analytics; your progress itself is not sent.\n'
         '        <a href="%sprogress/">Carry it to another device</a>.</p>\n'
         '    </div>\n' % up_to_root(relative)
@@ -1336,7 +1313,6 @@ def main():
         text = re.sub(r'<(?:div|table|pre)\b[^<>]*\bclass="(?:data-table|calc-table|heatmap-wrap|schema-output|footprint)"[^<>]*>',
                       lambda m: chrome.name_horizontal_scrollers(m[0]), text)
         text = canvas_markup.normalize(text, relative, ElementSpans)
-        text = ensure_privacy_link(text, relative)
         touched += 1
         if text != before:
             pending.append((SITE / relative, text))

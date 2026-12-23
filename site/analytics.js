@@ -1,6 +1,6 @@
 /* Google Analytics 4 loader with consent (first-party file; ES5 only, no eval).
  *
- * Behaviour (pending David's answer to consent choice 2; switch BANNER_SCOPE to 'all' for option b):
+ * Behaviour (set BANNER_SCOPE to 'all' to ask every visitor):
  *  - Global Privacy Control on, or a stored "denied" choice: Google is never contacted.
  *  - Visitor whose time zone is in Europe (EEA, UK, Switzerland, ...), or BANNER_SCOPE 'all':
  *    nothing loads until they press Accept on the banner (Consent Mode "basic").
@@ -8,15 +8,14 @@
  *    region default below (denied for EEA/UK/CH by IP) if the time-zone guess was wrong.
  *  - Ads storage, ad user data and ad personalisation are always denied; Google signals off.
  *  - window.siteAnalytics.event(name, params) sends an event only when GA has loaded.
- *  - window.siteAnalytics.setChoice('granted'|'denied') and .reset() back the privacy page.
+ *  - window.siteAnalytics.setChoice('granted'|'denied') changes the stored choice; .reset() clears it.
  */
 (function () {
   'use strict';
 
   var GA_ID = 'G-3R2W18LWFZ';
   var STORAGE_KEY = 'learn-analytics-consent';
-  var PRIVACY_URL = '/privacy/';
-  var BANNER_SCOPE = 'europe'; // 'europe' (recommended) or 'all'
+  var BANNER_SCOPE = 'europe'; // 'europe' or 'all'
   var CONSENT_REGIONS = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR',
     'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
     'IS', 'LI', 'NO', 'GB', 'CH'];
@@ -113,11 +112,9 @@
     var text = document.createElement('p');
     text.className = 'ga-consent__text';
     text.appendChild(document.createTextNode(
-      'May we use Google Analytics cookies to count visits? Nothing is used for ads. '));
-    var link = document.createElement('a');
-    link.href = PRIVACY_URL;
-    link.appendChild(document.createTextNode('Privacy'));
-    text.appendChild(link);
+      'May we use Google Analytics cookies to count visits? If you accept, Google receives the ' +
+      'pages you view here, your device and browser type, and your rough location. ' +
+      'Nothing is used for ads.'));
     var actions = document.createElement('div');
     actions.className = 'ga-consent__actions';
     actions.appendChild(button('Accept', 'granted', 'ga-consent__button'));
