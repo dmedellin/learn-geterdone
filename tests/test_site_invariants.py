@@ -3973,6 +3973,7 @@ class TestAnalytics(SiteFixture):
         self.assertIn("var GA_ID = '%s';" % ANALYTICS_MEASUREMENT_ID, text)
         self.assertIn("var STORAGE_KEY = '%s';" % ANALYTICS_STORAGE_KEY, text)
         self.assertIn("var BANNER_SCOPE = 'europe';", text)
+        self.assertIn("link.id = 'ga-choices';", text)
         self.assertNotIn("__GA_ID__", text)
         self.assertNotIn("__STORAGE_KEY__", text)
         for label, pattern in (("arrow function", r"=>"), ("let", r"\blet\s"),

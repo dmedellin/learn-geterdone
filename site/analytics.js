@@ -7,6 +7,8 @@
  *  - Everyone else: GA loads with analytics storage granted. Google still applies the
  *    region default below (denied for EEA/UK/CH by IP) if the time-zone guess was wrong.
  *  - Ads storage, ad user data and ad personalisation are always denied; Google signals off.
+ *  - Every page gets an "Analytics choices" footer control that reopens the banner; declining
+ *    there stops Google Analytics at once and deletes its cookies.
  *  - window.siteAnalytics.event(name, params) sends an event only when GA has loaded.
  *  - window.siteAnalytics.setChoice('granted'|'denied') changes the stored choice; .reset() clears it.
  */
@@ -24,6 +26,7 @@
     'Asia/Nicosia', 'Asia/Famagusta'];
 
   var loaded = false;
+  var stopped = false; // declined after loading: nothing more is sent
 
   function readChoice() {
     try { return window.localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
@@ -82,14 +85,30 @@
     if (banner && banner.parentNode) { banner.parentNode.removeChild(banner); }
   }
 
+  function clearCookies() {
+    var names = ['_ga', '_ga_' + GA_ID.slice(2)];
+    var parts = window.location.hostname.split('.');
+    for (var i = 0; i < names.length; i++) {
+      var expired = names[i] + '=; Max-Age=0; path=/';
+      document.cookie = expired;
+      for (var j = 0; j < parts.length - 1; j++) {
+        document.cookie = expired + '; domain=.' + parts.slice(j).join('.');
+      }
+    }
+  }
+
   function setChoice(value) {
+    if (value === 'granted' && gpcOn()) { return; }
     writeChoice(value);
     removeBanner();
-    if (value === 'granted') {
+    stopped = value !== 'granted';
+    window['ga-disable-' + GA_ID] = stopped;
+    if (!stopped) {
       if (loaded) { gtag('consent', 'update', { analytics_storage: 'granted' }); }
       else { load(); }
-    } else if (value === 'denied' && loaded) {
-      gtag('consent', 'update', { analytics_storage: 'denied' });
+    } else {
+      if (loaded) { gtag('consent', 'update', { analytics_storage: 'denied' }); }
+      clearCookies();
     }
   }
 
@@ -98,11 +117,11 @@
     b.type = 'button';
     b.className = className;
     b.appendChild(document.createTextNode(label));
-    b.addEventListener('click', function () { setChoice(value); });
+    b.addEventListener('click', function () { setChoice(value); focusChoices(); });
     return b;
   }
 
-  function showBanner() {
+  function showBanner(reopened) {
     if (document.getElementById('ga-consent')) { return; }
     var box = document.createElement('div');
     box.id = 'ga-consent';
@@ -111,6 +130,10 @@
     box.setAttribute('aria-label', 'Analytics cookies');
     var text = document.createElement('p');
     text.className = 'ga-consent__text';
+    if (reopened) {
+      text.appendChild(document.createTextNode(
+        loaded && !stopped ? 'Analytics is on. ' : 'Analytics is off. '));
+    }
     text.appendChild(document.createTextNode(
       'May we use Google Analytics cookies to count visits? If you accept, Google receives the ' +
       'pages you view here, your device and browser type, and your rough location. ' +
@@ -122,19 +145,54 @@
     box.appendChild(text);
     box.appendChild(actions);
     document.body.appendChild(box);
+    if (reopened) { actions.firstChild.focus(); }
+  }
+
+  function focusChoices() {
+    var link = document.getElementById('ga-choices');
+    if (link) { link.focus({ preventScroll: true }); }
+  }
+
+  // The footer control that lets every visitor change their mind. Added here because
+  // analytics never runs without JavaScript, so the control is not needed without it.
+  function addChoicesLink() {
+    var footers = document.querySelectorAll('footer');
+    var footer = footers[footers.length - 1];
+    if (!footer) {
+      footer = document.createElement('footer');
+      footer.style.cssText = 'padding:1rem;text-align:center';
+      document.body.appendChild(footer);
+    }
+    var link = document.createElement('button');
+    link.type = 'button';
+    link.id = 'ga-choices';
+    link.style.cssText = 'font:inherit;color:inherit;background:none;border:0;padding:0.75rem 0;' +
+      'min-height:2.75rem;text-decoration:underline;cursor:pointer';
+    link.appendChild(document.createTextNode('Analytics choices'));
+    link.addEventListener('click', function () {
+      if (gpcOn()) {
+        link.textContent = 'Analytics is off: your browser asks sites not to track you';
+        return;
+      }
+      removeBanner();
+      showBanner(true);
+    });
+    // Use the footer's own content column when it has one, so the control lines up with the text.
+    (footer.querySelector('.in') || footer).appendChild(link);
   }
 
   function start() {
+    addChoicesLink();
     var choice = readChoice();
     if (gpcOn() || choice === 'denied') { return; }
     if (choice === 'granted') { load(); return; }
-    if (BANNER_SCOPE === 'all' || inEurope()) { showBanner(); return; }
+    if (BANNER_SCOPE === 'all' || inEurope()) { showBanner(false); return; }
     load();
   }
 
   window.siteAnalytics = {
     event: function (name, params) {
-      if (loaded) { gtag('event', name, params || {}); }
+      if (loaded && !stopped) { gtag('event', name, params || {}); }
     },
     setChoice: setChoice,
     choice: function () { return gpcOn() ? 'gpc' : readChoice(); },
