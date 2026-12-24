@@ -59,9 +59,11 @@ class PublishedList(unittest.TestCase):
         for key in self.data["lessons"]:
             page = (site / key / "index.html").read_text(encoding="utf-8")
             self.assertIn('id="watchStage"', page, key)
-        # and a lesson with no entry carries no player at all
-        sample = next(k for k in (L.key(c, l) for _, c, l in L.all_lessons()) if k not in self.data["lessons"])
-        self.assertNotIn('id="watchStage"', (site / sample / "index.html").read_text(encoding="utf-8"))
+        # and a lesson with no entry carries no player at all (once every lesson is
+        # published there is no such lesson left to check)
+        sample = next((k for k in (L.key(c, l) for _, c, l in L.all_lessons()) if k not in self.data["lessons"]), None)
+        if sample is not None:
+            self.assertNotIn('id="watchStage"', (site / sample / "index.html").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
