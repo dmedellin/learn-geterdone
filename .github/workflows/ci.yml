@@ -117,8 +117,8 @@ jobs:
           #                                        course 8's sixteen lessons
           # 128 pages, in path order, plus the two pages of the dated real-data
           # capstone at /paths/trading/iren-analysis-2026-08-16/ -- 130 pages --
-          # plus eight published non-HTML assets (the seven course schemas and
-          # the capstone's dataset).
+          # plus nine published non-HTML assets (the seven course schemas,
+          # the capstone's dataset and the first-party /analytics.js).
           # Same map as REQUIRED_PAGES + NON_HTML_ASSETS in
           # tests/test_site_invariants.py, acceptance.checks in
           # release/contract.json, the publish guard in pages.yml, and the build
@@ -1893,8 +1893,15 @@ jobs:
               missing=1
             fi
           done
+          # The ninth asset is not JSON: the first-party Google Analytics
+          # loader every page but the two sign-in pages references
+          # (AGENTS.md section 2). Checked on its own line, as what it is.
+          if [ ! -s "$WEB_ROOT/analytics.js" ]; then
+            echo "::error file=$WEB_ROOT::missing or empty $WEB_ROOT/analytics.js — every page loads it"
+            missing=1
+          fi
           [ "$missing" -eq 0 ] || exit 1
-          echo "Published URL space: $pages/1711 pages plus 8 assets present under $WEB_ROOT."
+          echo "Published URL space: $pages/1711 pages plus 9 assets present under $WEB_ROOT."
 
       - name: The exact-arithmetic core is correct
         run: |
@@ -2216,6 +2223,16 @@ jobs:
           #    og:url/twitter:url, which describe the page rather than load it.
           METADATA_LINK_RELS = {"canonical", "alternate"}
           METADATA_META_KEYS = {"og:url", "twitter:url"}
+          # 5. Google Analytics 4, reviewed 2026-12-23: the ONE external script.
+          #    Pages load the first-party site/analytics.js with exactly
+          #    <script src="(../)*analytics.js" defer></script>; that file, and
+          #    only that file, may name Google's loader URL below, which it
+          #    fetches at runtime after its consent check. No page names a
+          #    Google URL, no other <script src> is allowed, and the two sign-in
+          #    pages (exception 4) must not load the loader at all.
+          ANALYTICS_LOADER = pathlib.Path("site/analytics.js")
+          ANALYTICS_GTAG_URL = "https://www.googletagmanager.com/gtag/js"
+          ANALYTICS_SRC = re.compile(r"^(?:\.\./)*analytics\.js$")
 
           MARKUP_SUFFIXES = {".html", ".htm", ".svg", ".xhtml"}
           # Published data assets: inspectable source-of-truth files that are served but
@@ -2266,6 +2283,13 @@ jobs:
               # Namespace identifiers and reviewed navigation origins are the
               # only absolute URLs allowed to survive in text, CSS, or script.
               scrubbed = text
+              if path == ANALYTICS_LOADER:
+                  # Exception 5: exactly one occurrence, followed by ?id=.
+                  if scrubbed.count(ANALYTICS_GTAG_URL + "?id=") != 1:
+                      violations.append((path, line, "ANALYTICS_LOADER",
+                                         "site/analytics.js must name %s?id= exactly once"
+                                         % ANALYTICS_GTAG_URL))
+                  scrubbed = scrubbed.replace(ANALYTICS_GTAG_URL + "?id=", "", 1)
               for uri in NAMESPACE_URIS:
                   scrubbed = scrubbed.replace(uri, "")
               for origin in ALLOWED_LINK_ORIGINS:
@@ -2318,6 +2342,14 @@ jobs:
                   values = dict(attrs)
                   rel = values.get("rel", "").lower()
                   meta_key = (values.get("property") or values.get("name") or "").lower()
+                  if tag == "script" and "src" in values and not REMOTE.match(values["src"]):
+                      # A same-origin <script src> is allowed for exception 5
+                      # only, in its exact form; any other is a violation.
+                      if (not ANALYTICS_SRC.match(values["src"]) or "defer" not in values
+                              or set(values) != {"src", "defer"}):
+                          self.bad("SCRIPT_SRC", "<script src=%r> is forbidden; only "
+                                   "<script src=\"(../)*analytics.js\" defer> is allowed"
+                                   % values["src"])
                   for name, value in attrs:
                       if not value:
                           continue
@@ -2383,6 +2415,15 @@ jobs:
               pathlib.Path("site/oauth2/spa/callback/index.html"),
               pathlib.Path("site/progress/index.html"),
           }
+          # Exception 5 never reaches the sign-in pages: an OAuth callback URL
+          # can carry an authorization code, and analytics records page URLs.
+          for auth_page in sorted(AUTH_PAGE_FILES):
+              auth_text = auth_page.read_text(encoding="utf-8", errors="replace")
+              for needle in ("analytics.js", "googletagmanager", "google-analytics", "siteAnalytics"):
+                  if needle in auth_text:
+                      violations.append((auth_page, 1, "ANALYTICS_ON_SIGNIN",
+                                         "sign-in page references %r; analytics must never "
+                                         "load on the sign-in pages" % needle))
           files = [p for p in sorted(pathlib.Path("site").rglob("*"))
                    if p.is_file() and p.suffix.lower() in TEXT_SUFFIXES
                    and p not in AUTH_PAGE_FILES]

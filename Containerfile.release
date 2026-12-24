@@ -38,10 +38,11 @@ COPY site/ ./
 # (sixteen lessons), volume-and-order-flow (sixteen lessons),
 # trading-risk-management (sixteen lessons), backtesting-and-trading-systems
 # (sixteen lessons) and algorithmic-and-automated-trading (sixteen lessons), all
-# listed in the RUN below, along with the eight published non-HTML assets. That
+# listed in the RUN below, along with the nine published non-HTML assets. That
 # is the same map as REQUIRED_PAGES plus NON_HTML_ASSETS in
 # tests/test_site_invariants.py and acceptance.checks in release/contract.json
-# — 1711 pages and 8 assets. Each asset is tested on its own line: a guard that
+# — 1711 pages and 9 assets (the ninth is /analytics.js, the first-party Google
+# Analytics loader; AGENTS.md section 2). Each asset is tested on its own line: a guard that
 # let a JSON file satisfy a page check would stop proving anything about either.
 # The extra two pages and the eighth asset are the CAPSTONE: a dated, real-data
 # worked example published under the path page at
@@ -66,6 +67,7 @@ COPY site/ ./
 # every published file must be world-readable and every directory traversable.
 RUN set -eu; \
     test -f /srv/index.html || { echo "FATAL: missing /srv/index.html (the site index)"; exit 1; }; \
+    test -s /srv/analytics.js || { echo "FATAL: missing or empty /srv/analytics.js (the first-party Google Analytics loader). Every page but the two sign-in pages references it."; exit 1; }; \
     test -f /srv/paths/trading/index.html || { echo "FATAL: missing /srv/paths/trading/index.html (the trading path page). It is published at learn.geterdone.io/paths/trading/ and is the only page that shows all eight courses of the path in one ordered list; the site index links to it, so its absence 404s the only route into the path."; exit 1; }; \
     test -f /srv/paths/trading/iren-analysis-2026-08-16/index.html || { echo "FATAL: missing /srv/paths/trading/iren-analysis-2026-08-16/index.html (the dated real-data capstone, interactive lab). It is published at learn.geterdone.io/paths/trading/iren-analysis-2026-08-16/ and the path page links to it; it is a worked example, not a ninth course."; exit 1; }; \
     test -f /srv/paths/trading/iren-analysis-2026-08-16/slides/index.html || { echo "FATAL: missing /srv/paths/trading/iren-analysis-2026-08-16/slides/index.html (the dated real-data capstone, slide deck)."; exit 1; }; \

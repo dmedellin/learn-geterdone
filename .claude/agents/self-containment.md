@@ -5,8 +5,10 @@ model: sonnet
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
 
-Every page under `site/` must render with **zero network requests**. That is why
-the material works offline and carries no third party. Read `AGENTS.md` §2; it is
+Every page under `site/` must render with **zero network requests**, save one
+named exception: Google Analytics 4 via the first-party `analytics.js`, after
+consent, never on the auth or progress pages (details below). That is why the
+material works offline. Read `AGENTS.md` §2; it is
 normative and this is not a substitute for it.
 
 The rule is declared in four independent places and each must be told separately:
@@ -24,10 +26,18 @@ The rule is declared in four independent places and each must be told separately
 dataset loads nothing; XML namespace identifiers and `rel=canonical` describe
 rather than fetch.
 
-Exactly two pages are exempt, by name — `/oauth2/spa/callback/` and `/progress/` —
+For sign-in, exactly two pages are exempt, by name — `/oauth2/spa/callback/` and `/progress/` —
 and only for `login.microsoftonline.com` and `graph.microsoft.com`. The exemption
 is per page AND per origin. It buys nothing else: those pages still carry the
 pinned palette, both light paths, the shared theme key and a correct canonical.
+
+The one reviewed external script is Google Analytics 4 (`AGENTS.md` §2,
+exception 4): every other page carries exactly one
+`<script src="(../)*analytics.js" defer></script>`, and `site/analytics.js` is
+the only file allowed to name a Google URL (`https://www.googletagmanager.com/gtag/js`,
+loaded after its consent check). The two sign-in pages must never load it, and
+the sign-in CSP must never gain a Google origin. Any second script, origin or
+page is a new review, not an extension of this one.
 
 If a change needs a shared file to save bytes, the answer is no. See the page
 weight note in `AGENTS.md` §1a: the fix for a heavy page is a smaller lab, never

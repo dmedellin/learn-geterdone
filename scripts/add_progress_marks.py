@@ -451,6 +451,27 @@ def ensure_script(text, body):
     return text[:marker] + "  " + block + text[marker:]
 
 
+# The analytics loader (AGENTS.md section 2): one document-relative
+# <script src=".../analytics.js" defer> line just before </head>, the same tag
+# chrome.head() writes on generated pages. Removed and re-inserted on every run,
+# so it is idempotent and always sits in the same place.
+ANALYTICS_TAG_RE = re.compile(r'[ \t]*<script src="(?:\.\./)*analytics\.js" defer></script>\n?')
+
+
+def ensure_analytics(text, relative):
+    text = ANALYTICS_TAG_RE.sub("", text)
+    marker = text.find("</head>")
+    if marker == -1:
+        raise SystemExit("%s: no </head> for the analytics loader" % relative)
+    tag = '<script src="%s%s" defer></script>' % (up_to_root(relative), chrome.ANALYTICS_FILE)
+    line_start = text.rfind("\n", 0, marker) + 1
+    if text[line_start:marker].strip():
+        # </head> shares its line with other markup (the capstone deck's
+        # "</head><body ...>"): put the loader on its own line before it.
+        return text[:marker] + "\n  " + tag + "\n" + text[marker:]
+    return text[:line_start] + "  " + tag + "\n" + text[line_start:]
+
+
 def ensure_masthead(text, relative):
     """The sign-in control, beside the theme toggle, inside one grouped child.
 
@@ -996,8 +1017,9 @@ def ensure_lesson_toggle(text, lesson_id, relative):
         '        <span class="progress-tick" aria-hidden="true">&#10003;</span>'
         '<span id="progressLabel">Mark this lesson complete</span>\n'
         '      </button>\n'
-        '      <p class="progress-note">Kept in this browser only, for you. Nothing is sent anywhere '
-        'and nothing checks it.\n'
+        '      <p class="progress-note">Kept in this browser only, for you, and nothing checks it. '
+        'When analytics is on, marking a lesson done also sends a '
+        'lesson-finished count to Google Analytics; your progress itself is not sent.\n'
         '        <a href="%sprogress/">Carry it to another device</a>.</p>\n'
         '    </div>\n' % up_to_root(relative)
     )
@@ -1115,12 +1137,14 @@ def ensure_path_hooks(text, courses):
 def prepare_lesson(before, relative, course, lesson, courses):
     lesson_id = '"%s/%s"' % (course["slug"], lesson["slug"])
     text = ensure_css(before)
+    text = ensure_analytics(text, relative)
     text = ensure_lesson_toggle(text, lesson_id, relative)
     text = normalize_lesson_ui(text, relative, course, lesson)
     text = annotate(text, "div", "progress", cls="progress-bar")
     text = ensure_feedback_panel(text, "%s/%s" % (course["slug"], lesson["slug"]),
                                  lesson["title"], course["title"])
-    text = ensure_script(text, progress.PROGRESS_JS + (progress.LESSON_JS % lesson_id)
+    text = ensure_script(text, progress.PROGRESS_JS
+                         + (progress.LESSON_JS % {"id": lesson_id, "subject": '"trading"'})
                          + feedback.STORE_JS + feedback.LESSON_JS + SIGNIN_JS
                          + readout.READOUT_JS)
     key = "%s/%s" % (course["slug"], lesson["slug"])
@@ -1306,6 +1330,7 @@ def main():
         relative = "%s/index.html" % course["slug"]
         before = (SITE / relative).read_text(encoding="utf-8")
         text = ensure_css(before)
+        text = ensure_analytics(text, relative)
         text = normalize_course_ui(text, course, courses, course_index)
         text = neutral_catalog_links(text, course)
         text = ensure_course_hooks(text, course["slug"], course["lessons"])
@@ -1320,6 +1345,7 @@ def main():
     # The path page: the same count, per course, on its spine.
     before = (SITE / PATH_PAGE).read_text(encoding="utf-8")
     text = ensure_css(before)
+    text = ensure_analytics(text, PATH_PAGE)
     text = normalize_subject_ui(text, courses)
     text = ensure_path_hooks(text, courses)
     text = ensure_script(text, progress.PROGRESS_JS + PATH_JS + SIGNIN_JS)
@@ -1328,6 +1354,7 @@ def main():
 
     before = (SITE / "index.html").read_text(encoding="utf-8")
     text = ensure_css(before)
+    text = ensure_analytics(text, "index.html")
     text = annotate(text, "footer", "footer")
     save("index.html", text, before)
 
@@ -1340,6 +1367,7 @@ def main():
             continue
         before = (SITE / relative).read_text(encoding="utf-8")
         text = ensure_css(before)
+        text = ensure_analytics(text, relative)
         text = normalize_capstone_ui(text, relative)
         text = ensure_script(text, SIGNIN_JS)
         text = normalize_taxonomy_copy(text, courses)

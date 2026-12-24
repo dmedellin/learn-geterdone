@@ -24,6 +24,12 @@ const cases=[
  ['inert JSON','<script type="application/json">{"text":"fillText"}</script>',null],
  ['unknown type','<script type="application/unknown">'+raw+'</script>','unsupported script classification in canvas source boundary'],
  ['script src','<script src="/anything.js"></script>','external script in canvas source boundary'],
+ ['analytics loader','<script src="../../analytics.js" defer></script>',null],
+ ['analytics loader at the root','<script src="analytics.js" defer></script>',null],
+ ['root-absolute analytics','<script src="/analytics.js" defer></script>','external script in canvas source boundary'],
+ ['analytics without defer','<script src="analytics.js"></script>','external script in canvas source boundary'],
+ ['analytics with a body','<script src="analytics.js" defer>'+raw+'</script>','external script in canvas source boundary'],
+ ['analytics lookalike','<script src="../evil/analytics.js" defer></script>','external script in canvas source boundary'],
  ['inert noscript','<noscript><script>'+raw+'</script></noscript>',null],
  ['text raw owner','<textarea><button onclick="'+raw+'"></textarea>',null],
  ['comment owner','<!--<button onclick="'+raw+'">-->',null]

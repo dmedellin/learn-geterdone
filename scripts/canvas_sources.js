@@ -183,6 +183,12 @@ function htmlParts(source){
   if(tag==='canvas')canvases.push({id:attributes.id||null,attributes,offset:Buffer.byteLength(source.slice(0,start)),start,end:i});
   if(['script','style','textarea','title','noscript'].includes(tag)){
    const re=new RegExp('</'+tag+'\\s*>','ig');re.lastIndex=i;const close=re.exec(source);if(!close)throw Error('unclosed raw HTML element '+tag);
+   // The ONE reviewed external script (AGENTS.md section 2): the first-party
+   // analytics loader, exactly <script src="(../)*analytics.js" defer></script>
+   // with no body. It never touches a canvas, so it is outside this boundary and
+   // takes no script ordinal; any other src, or this one with a body or without
+   // defer, is still the error below.
+   if(tag==='script'&&close.index===i&&Object.keys(attributes).length===2&&Object.hasOwn(attributes,'defer')&&attributes.defer===''&&/^(?:\.\.\/)*analytics\.js$/.test(attributes.src||'')){i=re.lastIndex;continue;}
    if(tag==='script'){
     const type=(attributes.type||'').trim().toLowerCase(),language=(attributes.language||'').trim().toLowerCase();
     const executable=(!type&&!language)||(!type&&SCRIPT_TYPES.has('text/'+language))||SCRIPT_TYPES.has(type)||type==='module';

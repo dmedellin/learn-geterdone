@@ -190,7 +190,8 @@ it separately rather than classifying pages by URL shape.
 `site/` is the document root. Whatever `site/` contains is exactly what `/` serves;
 an extra directory level in `site/` becomes an extra path segment in the public URL.
 
-The full 1,711-page map (plus eight published JSON assets) is in
+The full 1,711-page map (plus nine published assets: eight JSON files and the
+analytics loader, section 2) is in
 [README.md](README.md#url-layout), and it is enforced in five places that must
 agree: `REQUIRED_PAGES` in `tests/test_site_invariants.py`, `scripts/smoke.py`,
 `acceptance.checks` in `release/contract.json` (and in
@@ -477,19 +478,21 @@ eleven-mode lab.
 ## 2. The self-containment invariant (non-negotiable)
 
 **Every page under `site/` must render completely with zero network requests beyond
-the document itself.** No external origin, no CDN, no web font, no analytics, no
-build step, no package manager. CSS goes in `<style>`, JavaScript in `<script>`,
-images inline as SVG or `data:` URIs.
+the document itself.** No external origin, no CDN, no web font, no build step, no
+package manager. CSS goes in `<style>`, JavaScript in `<script>`, images inline as
+SVG or `data:` URIs. The one reviewed exception is analytics (exception 4 below):
+a page still renders completely without it, offline included.
 
 Forbidden anywhere in `site/`:
 
 - absolute `http(s)://` or protocol-relative `//host/` references;
-- `<script src=...>` in any form — all JavaScript is inline;
+- `<script src=...>` in any form — all JavaScript is inline — except the one
+  analytics loader tag in exception 4;
 - `<link>` to a remote origin, and any `@import`;
 - `fetch()`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `sendBeacon`,
   `importScripts`, dynamic `import()`, service workers.
 
-Exactly three narrow exceptions exist, all enforced in
+Exactly four narrow exceptions exist, all enforced in
 `.github/workflows/ci.yml` (step "Self-containment invariant"):
 
 1. **Reviewed navigation origins.** A plain `<a href>` fetches nothing until a
@@ -502,11 +505,28 @@ Exactly three narrow exceptions exist, all enforced in
    that get fetched.
 3. **Same-origin metadata URLs** in `<link rel="canonical">`/`rel="alternate"` and
    `og:url`/`twitter:url`, which describe the page rather than load anything.
+4. **Google Analytics 4, via the first-party `/analytics.js`** (reviewed
+   2026-12-23). Every page except the two sign-in pages carries exactly one
+   document-relative `<script src="(../)*analytics.js" defer></script>` in its
+   `<head>`, written by `chrome.head()` for generated pages and by
+   `scripts/add_progress_marks.py` for the hand-authored ones. `site/analytics.js`
+   is the ONLY file that may name a Google URL, and only
+   `https://www.googletagmanager.com/gtag/js`, which it loads at runtime after
+   its consent check (Global Privacy Control or a stored "denied" stops it;
+   visitors in Europe are asked first). No page names a Google origin, no other
+   `<script src>` is allowed, and `/oauth2/spa/callback/` and `/progress/` never
+   load it: an OAuth callback URL can carry an authorization code, and
+   analytics records page URLs. The one event is `lesson_complete`
+   (`progress.LESSON_JS`), sent when a reader MARKS a lesson; the marks
+   themselves are never sent. `deploy/Caddyfile` adds the Google origins to the
+   main CSP only, never to the sign-in CSP. `TestAnalytics` in
+   `tests/test_site_invariants.py` pins all of it; the canvas source boundary
+   (`scripts/canvas_sources.js`) admits this exact tag and nothing else.
 
 Why this matters beyond principle: the in-container Content-Security-Policy in
-`deploy/Caddyfile` is `default-src 'none'` with no external origins. A page that
-violates the invariant does not degrade — it breaks in production while passing a
-casual local file:// check.
+`deploy/Caddyfile` is `default-src 'none'` with no external origins beyond the
+Google Analytics ones of exception 4. A page that violates the invariant does not
+degrade — it breaks in production while passing a casual local file:// check.
 
 ## 3. The site is served as a container, not as files
 

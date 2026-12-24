@@ -1266,6 +1266,29 @@
       body[data-page-kind="lesson"] [data-ui="breadcrumbs"] > a:nth-child(5)::before { content: "\2039\00a0"; }
       body[data-page-kind="lesson"] [data-ui="breadcrumbs"] { margin: 12px 0 4px; }
     }
+    /* Consent banner, drawn by the first-party analytics loader only where
+       consent is asked first (never on the two sign-in pages). It inverts the
+       page's own ink (--text on --bg), so it reads at body-text contrast in
+       both themes, and Accept and Decline are the same control. Tokens only:
+       these rules also ride into the trading pages through
+       add_progress_marks.py. */
+    .ga-consent {
+      position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 1000;
+      max-width: 36rem; margin: 0 auto; padding: 14px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+      background: var(--text); color: var(--bg);
+      border: 1px solid var(--line-strong); border-radius: 16px;
+      font-size: .94rem; line-height: 1.45;
+    }
+    .ga-consent__text { margin: 0; flex: 1 1 16rem; }
+    .ga-consent__text a { color: inherit; text-decoration: underline; }
+    .ga-consent__actions { display: flex; gap: 8px; }
+    .ga-consent__button {
+      font: inherit; min-height: 44px; padding: 8px 16px; cursor: pointer;
+      border: 1px solid currentColor; border-radius: 10px; background: transparent; color: inherit;
+    }
+    .ga-consent__button:focus-visible, .ga-consent__text a:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+    @media print { .ga-consent { display: none; } }
 
     body[data-page-kind] .reading-col { max-width: 38rem; margin-inline: auto; }
     body[data-page-kind] .reading p, body[data-page-kind] .reading li,
@@ -1416,6 +1439,7 @@
       } catch (e) { /* Storage can be unavailable (private mode, file://). */ }
     })();
   </script>
+  <script src="../../analytics.js" defer></script>
 </head>
 <body data-page-kind="lesson">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -1548,7 +1572,7 @@ n even → radicand ≥ 0;   n odd → any real</div><figcaption>Four facts abou
       <button class="progress-toggle" id="progressToggle" type="button" aria-pressed="false">
         <span class="progress-tick" aria-hidden="true">&#10003;</span><span id="progressLabel">Mark this lesson complete</span>
       </button>
-      <p class="progress-note">Kept in this browser only, for you. Nothing is sent anywhere and nothing checks it.
+      <p class="progress-note">Kept in this browser only, for you, and nothing checks it. When analytics is on, marking a lesson done also sends a lesson-finished count to Google Analytics; your progress itself is not sent.
         <a href="../../progress/">Carry it to another device</a>.</p>
     </div>
 
@@ -2259,6 +2283,7 @@ n even → radicand ≥ 0;   n odd → any real</div><figcaption>Four facts abou
     var button = document.getElementById('progressToggle');
     if (!button || !window.learnProgress) return;
     var id = "rational-and-radical-expressions/simplifying-radical-expressions";
+    var subject = "algebra";
     var label = document.getElementById('progressLabel');
     function paint() {
       var on = window.learnProgress.done(id);
@@ -2266,7 +2291,16 @@ n even → radicand ≥ 0;   n odd → any real</div><figcaption>Four facts abou
       button.setAttribute('aria-pressed', on ? 'true' : 'false');
       label.textContent = on ? 'Marked complete' : 'Mark this lesson complete';
     }
-    button.addEventListener('click', function () { window.learnProgress.toggle(id); paint(); });
+    function counted() {
+      if (!window.siteAnalytics) return;
+      var parts = id.split('/');
+      window.siteAnalytics.event('lesson_complete', { subject: subject, course: parts[0], lesson: parts[1] });
+    }
+    button.addEventListener('click', function () {
+      var on = window.learnProgress.toggle(id);
+      paint();
+      if (on) counted();
+    });
     paint();
   })();
 

@@ -7,7 +7,9 @@ progress must not delete your notes, and a lesson can carry open
 recommendations long after it has been ticked.
 
 STILL ZERO NETWORK REQUESTS. Every page under site/ renders without contacting
-anyone, and this changes nothing about that. Recommendations live in
+anyone (the one named exception, consent-gated Google Analytics via the
+first-party analytics.js, AGENTS.md section 2, never receives recommendations),
+and this changes nothing about that. Recommendations live in
 localStorage, and EXPORT is a local file: the text is put in a Blob and handed
 to an <a download>. No request leaves the page -- `fetch`, XHR, WebSocket,
 EventSource, sendBeacon and importScripts are all still absent, which is what

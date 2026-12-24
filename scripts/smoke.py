@@ -126,6 +126,7 @@ USER_AGENT = "learn-geterdone-smoke/1"
 #                                                course 8's sixteen lessons, in order
 #     /algorithmic-and-automated-trading/automated-trading-system-schema.json
 #                                                published JSON asset
+#     /analytics.js                              the first-party analytics loader
 #
 # The path page is NOT a course home and NOT a lesson. It is probed by its own
 # check id (trading-path) with its own markers, because it is the only page that
@@ -170,6 +171,7 @@ COURSE_7_PATH = "/backtesting-and-trading-systems/"
 SYSTEM_SPEC_SCHEMA_PATH = COURSE_7_PATH + "trading-system-specification-schema.json"
 COURSE_8_PATH = "/algorithmic-and-automated-trading/"
 AUTOMATED_SYSTEM_SCHEMA_PATH = COURSE_8_PATH + "automated-trading-system-schema.json"
+ANALYTICS_LOADER_PATH = "/analytics.js"
 
 # The capstone: a dated, REAL-DATA worked example published UNDER the path page.
 # Two documents and one dataset. They are not a ninth course and not lessons, so
@@ -2819,6 +2821,15 @@ PUBLISHED_ASSETS = (
         CAPSTONE_DATASET_PATH,
         ('"ticker": "IREN"', '"analysis_date": "2026-08-16"'),
     ),
+    # Not data: the first-party Google Analytics loader every page but the two
+    # sign-in pages references (AGENTS.md section 2). Served as JavaScript, and
+    # checked as JavaScript -- the markers are its configured measurement ID and
+    # consent key, which no page body carries.
+    (
+        "analytics-loader",
+        ANALYTICS_LOADER_PATH,
+        ("var GA_ID = 'G-3R2W18LWFZ';", "var STORAGE_KEY = 'learn-analytics-consent';"),
+    ),
 )
 
 
@@ -3567,6 +3578,13 @@ class Smoke:
             if not self.assert_same_origin_chain(check, response):
                 continue
             if not self.assert_status(check, response, 200):
+                continue
+            if path.endswith(".js"):
+                # The analytics loader is the one script asset: it is checked
+                # as JavaScript, never parsed as JSON.
+                self.assert_header(check, response, "Content-Type", "javascript", "contains")
+                for marker in markers:
+                    self.assert_contains(check, response, marker, "asset marker")
                 continue
             self.assert_header(check, response, "Content-Type", "json", "contains")
             for marker in markers:
