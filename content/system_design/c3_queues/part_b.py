@@ -85,9 +85,9 @@ LESSONS = [
                          "multiple of the service time the design is willing to pay. A plan "
                          "that names 80% has chosen `k = 5`, whether or not anybody said so.")),
             ("p", "The curve also explains a familiar and confusing incident shape. A service "
-                  "at `ρ = 1/2` absorbs a doubling of traffic and moves from `2S` to `4S`, "
-                  "which nobody notices. The same doubling at `ρ = 9/10` is not survivable at "
-                  "all: `ρ` would be `9/5`, above one, and there is no response time to quote "
+                  "at `ρ = 1/2` absorbs a 50% rise in traffic and moves to `ρ = 3/4`, from "
+                  "`2S` to `4S`, which nobody notices. The same 50% rise at `ρ = 9/10` is not "
+                  "survivable at all: `ρ` would be `27/20`, above one, and there is no response time to quote "
                   "&mdash; only the growth rate of &ldquo;λ, μ and ρ&rdquo;. Two systems, the "
                   "same relative "
                   "traffic change, and entirely different outcomes."),

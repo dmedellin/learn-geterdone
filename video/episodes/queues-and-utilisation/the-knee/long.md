@@ -38,9 +38,9 @@ Tolerating twice the service time means running at a half. Four times means thre
 @art capacity-target
 This is where a capacity plan's target utilisation comes from. A plan that names eighty percent has chosen k of five, whether or not anybody said so.
 
-@chapter The same doubling
+@chapter The same surge
 @art doubling-two-ways
-A service at a half absorbs a doubling of traffic and moves from two service times to four, which nobody notices. The same doubling at nine tenths isn't survivable at all. Rho would be nine fifths, above one, and there's no response time to quote, only a growth rate.
+A service at a half absorbs a fifty percent rise in traffic and moves to three quarters, from two service times to four, which nobody notices. The same rise at nine tenths isn't survivable at all. Rho would be twenty seven twentieths, above one, and there's no response time to quote, only a growth rate.
 
 @chapter Caveats
 @art tail-beyond-mean
